@@ -10,6 +10,8 @@ files:
 extraResources:
   - from: knowledge
     to: knowledge
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
   - from: dist-mcp/server.mjs
     to: mcp/server.mjs
   - from: dist-mcp/sandbox-worker.mjs
