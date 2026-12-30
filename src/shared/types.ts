@@ -22,8 +22,19 @@ export type ProviderId = 'claude-code' | 'anthropic' | 'openai' | 'gemini' | 'op
 export type KeyedProvider = 'anthropic' | 'openai' | 'gemini' | 'openrouter';
 
 /** Один вызов инструмента: что модель искала или читала и чем это кончилось. */
-export interface ToolStep { name: string; detail: string; state: 'run' | 'ok' | 'fail'; ids: string[] }
-export interface ChatMessage { role: 'user' | 'assistant'; content: string; model?: string; steps?: ToolStep[] }
+export interface ToolStep {
+  name: string; detail: string; state: 'run' | 'ok' | 'fail'; ids: string[];
+  /** Вывод run_command, обрезанный главным процессом, и код выхода. */
+  output?: string; exitCode?: number;
+}
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  model?: string;
+  steps?: ToolStep[];
+  /** id агента, написавшего сообщение. Нет поля: писал человек. */
+  from?: string;
+}
 export interface Chat { id: string; title: string; updatedAt: number; messages: ChatMessage[] }
 
 export interface McpServerConfig {
@@ -46,7 +57,7 @@ export interface AppConfig {
 }
 
 export interface ToolSpec { name: string; description: string; inputSchema: Record<string, unknown> }
-export interface ToolOutput { text: string; readIds: string[]; isError?: boolean }
+export interface ToolOutput { text: string; readIds: string[]; isError?: boolean; exitCode?: number }
 
 /** По виду ошибки интерфейс решает, какую кнопку предложить. */
 export type ErrorKind = 'no-key' | 'bad-key' | 'no-claude' | 'claude-login' | 'no-ollama' | 'limit' | 'network' | 'other';

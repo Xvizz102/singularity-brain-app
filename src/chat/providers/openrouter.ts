@@ -16,15 +16,16 @@ export function openrouterProvider(apiKey: string, baseURL = 'https://openrouter
         ...o.messages.map((m) => ({ role: m.role, content: m.content })),
       ];
       const tools = o.tools.map((t) => ({ type: 'function' as const, function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
-      for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-        const stream = await client.chat.completions.create({ model: o.model, messages, ...(tools.length ? { tools } : {}), stream: true }, { signal: o.signal });
+      for (let round = 0; round < (o.maxRounds ?? MAX_TOOL_ROUNDS); round++) {
+        const stream = await client.chat.completions.create({ model: o.model, messages, ...(tools.length ? { tools } : {}), stream: true, stream_options: { include_usage: true }, ...(o.effort ? { reasoning: { effort: o.effort } } : {}) }, { signal: o.signal });
         let text = '';
         const calls: { id: string; name: string; args: string }[] = [];
         const reasoning: unknown[] = [];
         for await (const chunk of stream) {
           const failure = (chunk as { error?: { message?: string } }).error;
           if (failure) throw new Error(failure.message ?? 'OpenRouter не смог ответить');
-          const delta = chunk.choices[0]?.delta;
+          if (chunk.usage) o.onUsage?.({ input: chunk.usage.prompt_tokens, output: chunk.usage.completion_tokens });
+          const delta = chunk.choices?.[0]?.delta;
           if (!delta) continue;
           if (delta.content) { text += delta.content; o.onText(delta.content); }
           const details = (delta as { reasoning_details?: unknown[] }).reasoning_details;
