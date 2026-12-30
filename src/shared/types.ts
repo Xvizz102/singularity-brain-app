@@ -1,13 +1,10 @@
-export type NoteKind = 'do' | 'dont' | 'reference' | 'checklist';
-export const NOTE_KINDS: NoteKind[] = ['do', 'dont', 'reference', 'checklist'];
+/** Узел дерева скиллов: скилл целиком или его раздел (id вида «ветка/имя#раздел»). */
+export type NoteKind = 'skill' | 'section';
 
-/** title и body английские: их читают модели. ru: то, что видит человек; без <slug>.ru.md совпадает с ними. */
+/** category это ветка дерева. body на английском. */
 export interface Note {
   id: string; title: string; category: string; kind: NoteKind;
   tags: string[]; links: string[]; sources: string[]; body: string;
-  ru: { title: string; body: string };
-  /** Русский текст правили, а английский нет. */
-  stale?: boolean;
 }
 
 /** Контракт между базой и сценой (docs/PLAN.md). */
