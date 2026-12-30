@@ -25,6 +25,8 @@ export function runCommand(command: string, cwd: string, timeoutMs: number, sign
     signal.addEventListener('abort', kill, { once: true });
     const done = () => { clearTimeout(timer); signal.removeEventListener('abort', kill); };
     child.on('error', (e) => { done(); reject(e); });
+    // Потомок, ушедший из группы, держит вывод открытым: через секунду после выхода перестаём его ждать.
+    child.on('exit', () => setTimeout(() => { child.stdout.destroy(); child.stderr.destroy(); }, 1000).unref());
     child.on('close', (code) => { done(); resolve({ code, output: output + note }); });
   });
 }

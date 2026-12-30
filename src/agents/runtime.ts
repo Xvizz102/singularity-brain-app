@@ -94,6 +94,8 @@ export class Runtime {
         this.agents.set(a.id, a);
         this.recover(a);
       }
+      // Без чата проекта он не работает: потерянная запись создаётся заново.
+      if (!this.agents.has(p.coordinatorId)) this.addCoordinator(p);
     }
   }
 
@@ -131,8 +133,12 @@ export class Runtime {
     };
     this.projects.set(p.id, p);
     this.d.store.saveProject(p);
-    this.add({ id: p.coordinatorId, projectId: p.id, role: 'coordinator', title: 'Чат проекта', model, permission: 'edits' });
+    this.addCoordinator(p);
     return this.publicProject(p);
+  }
+
+  private addCoordinator(p: ProjectRecord): void {
+    this.add({ id: p.coordinatorId, projectId: p.id, role: 'coordinator', title: 'Чат проекта', model: p.defaults.coordinator, permission: 'edits' });
   }
 
   updateProject(id: Id, patch: ProjectPatch & { folder?: string | null }): Project {
@@ -384,6 +390,8 @@ export class Runtime {
         },
         callTool: async (name, args) => {
           signal.throwIfAborted();
+          // Claude Code ведёт свой цикл и maxRounds не знает, поэтому вызовы считаются и здесь.
+          if (run.steps.length >= this.limits.rounds * 4) return fail('Слишком много вызовов за один ход: заверши ответ');
           const step: ToolStep = { name, detail: stepDetail(args), state: 'run', ids: [] };
           const index = run.steps.push(step) - 1;
           const show = () => {
