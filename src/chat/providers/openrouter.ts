@@ -17,7 +17,7 @@ export function openrouterProvider(apiKey: string, baseURL = 'https://openrouter
       ];
       const tools = o.tools.map((t) => ({ type: 'function' as const, function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
       for (let round = 0; round < (o.maxRounds ?? MAX_TOOL_ROUNDS); round++) {
-        const stream = await client.chat.completions.create({ model: o.model, messages, tools, stream: true, stream_options: { include_usage: true }, ...(o.effort ? { reasoning: { effort: o.effort } } : {}) }, { signal: o.signal });
+        const stream = await client.chat.completions.create({ model: o.model, messages, ...(tools.length ? { tools } : {}), stream: true, stream_options: { include_usage: true }, ...(o.effort ? { reasoning: { effort: o.effort } } : {}) }, { signal: o.signal });
         let text = '';
         const calls: { id: string; name: string; args: string }[] = [];
         const reasoning: unknown[] = [];
