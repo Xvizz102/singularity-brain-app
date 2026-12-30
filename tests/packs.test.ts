@@ -192,7 +192,7 @@ describe('установка', () => {
     const call = (agentId: string) => tools.call('plugin_install', { stack: 'godot', name: '7' }, { projectId: 'p', agentId, signal: new AbortController().signal });
     expect((await call('planner')).isError).toBe(true);
     const planner = { projectId: 'p', agentId: 'planner', signal: new AbortController().signal };
-    const created = await tools.call('skill_create', { name: 'n', description: 'd', body: 'b', example: { task: 't', expect: ['x'] } }, planner);
+    const created = await tools.call('own_skill_create', { name: 'n', description: 'd', body: 'b', example: { task: 't', expect: ['x'] } }, planner);
     expect(created.isError).toBe(true);
     expect(skills.list()).toEqual([]);
     expect(titles).toEqual([]);
