@@ -1,80 +1,146 @@
 import { existsSync } from 'node:fs';
 import MiniSearch from 'minisearch';
 import type { Graph, Note, NoteKind } from '../shared/types';
-import { loadKnowledge, type CategoryMeta } from './load';
-import { normalize, stem } from './stem';
+import { term } from './stem';
+import { loadTree, tokens, type Skill, type Tree } from './tree';
 
-const COLORS = ['#c084fc', '#60a5fa', '#34d399', '#f472b6', '#fbbf24', '#22d3ee', '#fb7185', '#a3e635', '#818cf8', '#f97316'];
-
-export const categoryTitle = (id: string): string => {
-  const words = id.replace(/^\d+-/, '').replaceAll('-', ' ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
+export const BRANCH_STYLE: Record<string, { title: string; color: string }> = {
+  coordinator: { title: 'Координатор', color: '#c084fc' },
+  official: { title: 'Официальное', color: '#60a5fa' },
+  commercial: { title: 'Коммерция', color: '#34d399' },
+  entertainment: { title: 'Развлечения', color: '#f472b6' },
+  shared: { title: 'Общее', color: '#fbbf24' },
 };
-
-/** en: для моделей, ru: для человека. */
-export type Lang = 'en' | 'ru';
 
 export interface SearchHit { id: string; title: string; category: string; kind: NoteKind; snippet: string }
 
+export interface Route {
+  skills: { id: string; why: string; read: string[]; tokens: number }[];
+  /** Когда уверенности нет: индекс ветки или корня, модель выбирает сама. */
+  index?: string;
+  next: string;
+}
+
+/** Какие разделы нужны по виду работы: проверяющему не нужны шаги. */
+const REVIEW = /^\s*(please\s+)?(review|check|audit|verify|critique)\b/i;
+const BUILD_SECTIONS = ['inputs', 'steps', 'decisions', 'do-not', 'example', 'done-when'];
+const REVIEW_SECTIONS = ['do-not', 'done-when'];
+
+const asNotes = (s: Skill): Note[] => [
+  { id: s.id, title: s.title, category: s.branch, kind: 'skill', tags: [], links: [], sources: s.sources, body: s.body },
+  ...s.sections.map((p): Note => ({ id: `${s.id}#${p.id}`, title: p.title, category: s.branch, kind: 'section', tags: [], links: [], sources: [], body: p.body })),
+];
+
 export class KnowledgeBase {
-  private byId: Map<string, Note>;
-  private index: MiniSearch<Note>;
+  private byId: Map<string, Skill>;
+  private notes: Map<string, Note>;
+  private index: MiniSearch<Skill>;
 
-  constructor(readonly notes: Note[], readonly errors: string[] = [], private meta: CategoryMeta = {}) {
-    this.byId = new Map(notes.map((n) => [n.id, n]));
-    this.index = new MiniSearch<Note>({
-      fields: ['title', 'titleRu', 'tags', 'body', 'bodyRu'],
-      extractField: (n, field) => (field === 'titleRu' ? n.ru.title : field === 'bodyRu' ? n.ru.body : n[field as 'id']),
-      processTerm: (term) => stem(normalize(term)),
-      searchOptions: { boost: { title: 4, titleRu: 4, tags: 3 }, prefix: true, fuzzy: 0.15 },
+  constructor(private tree: Tree = { index: '', branches: [], skills: [], errors: [] }) {
+    this.byId = new Map(tree.skills.map((s) => [s.id, s]));
+    this.notes = new Map(tree.skills.flatMap(asNotes).map((n) => [n.id, n]));
+    this.index = new MiniSearch<Skill>({
+      fields: ['name', 'description', 'inputs', 'body'],
+      extractField: (s, field) => (field === 'inputs' ? s.inputs.join(' ') : s[field as 'id']),
+      processTerm: term,
+      searchOptions: { boost: { name: 4, description: 3, inputs: 2 }, prefix: true, fuzzy: 0.15 },
     });
-    this.index.addAll(notes);
+    this.index.addAll(tree.skills);
   }
 
-  /** required: папку выбрал человек, и её отсутствие это ошибка. Встроенной пустой папки установщик не кладёт. */
+  /** required: папку выбрал человек, и её отсутствие это ошибка. */
   static load(dir: string, required = false): KnowledgeBase {
-    if (!required && !existsSync(dir)) return new KnowledgeBase([]);
-    const { notes, errors, categories } = loadKnowledge(dir);
-    return new KnowledgeBase(notes, errors, categories);
+    return !required && !existsSync(dir) ? new KnowledgeBase() : new KnowledgeBase(loadTree(dir));
   }
 
-  get(id: string): Note | undefined { return this.byId.get(id); }
+  get errors(): string[] { return this.tree.errors; }
+  get skills(): Skill[] { return this.tree.skills; }
+  skill(id: string): Skill | undefined { return this.byId.get(id); }
+  /** Скилл или его раздел в том виде, в каком его показывает приложение. */
+  get(id: string): Note | undefined { return this.notes.get(id); }
 
-  categories(lang: Lang = 'en'): { id: string; title: string; color: string; count: number }[] {
-    const counts = new Map<string, number>();
-    for (const n of this.notes) counts.set(n.category, (counts.get(n.category) ?? 0) + 1);
-    return [...counts.keys()].sort().map((id, i) => ({
-      id, title: (lang === 'ru' ? this.meta[id]?.titleRu : undefined) ?? this.meta[id]?.title ?? categoryTitle(id), color: this.meta[id]?.color ?? COLORS[i % COLORS.length], count: counts.get(id)!,
-    }));
+  /** Скиллы, которые этот упоминает в тексте. */
+  links(id: string): string[] {
+    const body = this.byId.get(id)?.body ?? '';
+    return this.tree.skills.filter((s) => s.id !== id && body.includes(`\`${s.id}\``)).map((s) => s.id);
   }
 
-  /** Граф видит только человек, поэтому названия русские. */
+  categories(): { id: string; title: string; color: string; count: number; tokens: number }[] {
+    return this.tree.branches.map(({ id }) => {
+      const skills = this.tree.skills.filter((s) => s.branch === id);
+      return { id, ...BRANCH_STYLE[id], count: skills.length, tokens: skills.reduce((sum, s) => sum + s.tokens, 0) };
+    });
+  }
+
+  /** Ветка → скилл → раздел. */
   graph(): Graph {
-    const edges = new Map<string, { from: string; to: string }>();
-    for (const n of this.notes) {
-      for (const to of n.links) {
-        if (to === n.id || !this.byId.has(to)) continue;
-        edges.set([n.id, to].sort().join(' '), { from: n.id, to });
-      }
+    const nodes = [...this.notes.values()].map(({ id, title, category, kind }) => ({ id, title, category, kind }));
+    const edges = this.tree.skills.flatMap((s) => [
+      ...s.sections.map((p) => ({ from: s.id, to: `${s.id}#${p.id}` })),
+      ...this.links(s.id).map((to) => ({ from: s.id, to })),
+    ]);
+    return { center: { id: 'center', title: 'Singularity Brain' }, categories: this.categories(), nodes, edges };
+  }
+
+  search(query: string, limit = 10): SearchHit[] {
+    return this.index.search(query.slice(0, 500)).slice(0, limit).map((r) => {
+      const s = this.byId.get(r.id as string)!;
+      return { id: s.id, title: s.title, category: s.branch, kind: 'skill', snippet: s.description.slice(0, 200) };
+    });
+  }
+
+  /** Выбор скилла под задачу без вызова модели. */
+  route(task: string): Route {
+    const sections = REVIEW.test(task) ? REVIEW_SECTIONS : BUILD_SECTIONS;
+    // Уверенность даёт только то, что сказано в названии, описании и inputs: в теле слова слишком общие.
+    const found = this.index.search(task.slice(0, 500)).map((r) => ({
+      score: r.score,
+      skill: this.byId.get(r.id as string)!,
+      strong: Object.entries(r.match).filter(([, fields]) => fields.some((f) => f !== 'body')).map(([word]) => word),
+    }));
+    const top = found[0];
+    const sure = top && (top.strong.length >= 2 || (top.strong.length === 1 && top.score >= 1.5 * (found[1]?.score ?? 0)));
+    if (!sure) {
+      const branch = top && this.tree.branches.find((b) => b.id === top.skill.branch);
+      return {
+        skills: [],
+        index: branch ? `${this.tree.index}\n\n${branch.index}` : this.tree.index,
+        next: 'No confident match. Pick a skill id from the index and call read_skill, or call route again with the task in plain English.',
+      };
     }
     return {
-      center: { id: 'center', title: 'Singularity Brain' },
-      categories: this.categories('ru'),
-      nodes: this.notes.map(({ id, ru, category, kind }) => ({ id, title: ru.title, category, kind })),
-      edges: [...edges.values()],
+      skills: found.filter((f) => f === top || (f.strong.length >= 2 && f.score >= 0.6 * top.score)).slice(0, 3).map(({ skill, strong }) => {
+        const read = skill.sections.filter((p) => sections.includes(p.id));
+        return { id: skill.id, why: `matches: ${strong.join(', ')}`, read: read.map((p) => p.id), tokens: read.reduce((sum, p) => sum + p.tokens, 0) };
+      }),
+      next: 'Call read_skill(id, sections). Omit sections to read the whole skill.',
     };
   }
 
-  search(query: string, opts: { limit?: number; kind?: NoteKind; category?: string; lang?: Lang } = {}): SearchHit[] {
-    const hits: SearchHit[] = [];
-    for (const result of this.index.search(query.slice(0, 500))) {
-      const n = this.byId.get(result.id as string)!;
-      if (opts.kind && n.kind !== opts.kind) continue;
-      if (opts.category && n.category !== opts.category) continue;
-      const text = opts.lang === 'ru' ? n.ru : n;
-      hits.push({ id: n.id, title: text.title, category: n.category, kind: n.kind, snippet: text.body.replace(/\s+/g, ' ').slice(0, 200) });
-      if (hits.length >= (opts.limit ?? 10)) break;
-    }
-    return hits;
+  /**
+   * Тело скилла или названные разделы и references. seen: что уже отдано в этом ходу,
+   * повтор возвращает одну строку.
+   */
+  read(id: string, wanted: string[] | undefined, seen?: Set<string>): { text: string; ids: string[] } | { error: string } {
+    const skill = this.byId.get(id);
+    if (!skill) return { error: `No skill «${id}». Call route(task) to get ids.` };
+    const parts = [...skill.sections, ...skill.references];
+    const names = wanted?.length ? wanted : skill.sections.map((s) => s.id);
+    const unknown = names.filter((n) => !parts.some((p) => p.id === n));
+    if (unknown.length) return { error: `No section ${unknown.join(', ')} in ${id}. Available: ${parts.map((p) => p.id).join(', ')}` };
+    const picked = parts.filter((p) => names.includes(p.id));
+    const fresh = picked.filter((p) => !seen?.has(`${id}#${p.id}`));
+    if (!fresh.length) return { text: `already read: ${id} ${names.join(', ')}`, ids: [] };
+    for (const p of fresh) seen?.add(`${id}#${p.id}`);
+    const rest = parts.filter((p) => !names.includes(p.id) && !seen?.has(`${id}#${p.id}`));
+    const header = [
+      `Read ${id}: ${fresh.map((p) => p.id).join(', ')} (~${fresh.reduce((sum, p) => sum + p.tokens, 0)} tokens).`,
+      rest.length ? `Not read: ${rest.map((p) => `${p.id} (~${p.tokens})`).join(', ')}.` : 'Nothing else in this skill.',
+    ].join(' ');
+    // Без разделов отдаётся всё тело, вместе с вводной до первого заголовка.
+    const body = !wanted?.length && fresh.length === picked.length ? skill.body : fresh.map((p) => p.body).join('\n\n');
+    return { text: `${header}\n\n${body}`, ids: [id, ...fresh.filter((p) => !p.id.startsWith('references/')).map((p) => `${id}#${p.id}`)] };
   }
 }
+
+export { tokens };

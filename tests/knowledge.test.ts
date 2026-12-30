@@ -1,65 +1,92 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KnowledgeBase } from '../src/knowledge/base';
-import { loadKnowledge } from '../src/knowledge/load';
+import { checkTree, loadTree, tokens } from '../src/knowledge/tree';
 import { callKnowledgeTool } from '../src/tools/knowledge';
+import { skillText, tree } from './knowledge-fixture';
 
-const FIXTURES = join(import.meta.dirname, 'fixtures/knowledge');
+const SHIPPED = join(import.meta.dirname, '../knowledge');
 
-describe('база знаний', () => {
-  const base = KnowledgeBase.load(FIXTURES);
+describe('поставка', () => {
+  const loaded = loadTree(SHIPPED);
+  const base = new KnowledgeBase(loaded);
 
-  it('грузит заметки и собирает граф', () => {
-    expect(base.errors).toEqual([]);
+  it('укладывается в пределы и индексы совпадают с папками', () => {
+    expect(checkTree(loaded)).toEqual([]);
+    expect(loaded.skills).toHaveLength(5);
+  });
+
+  it('только на английском', () => {
+    expect(loaded.skills.filter((s) => /[а-яё]/i.test(s.text)).map((s) => s.id)).toEqual([]);
+  });
+
+  it('route находит каждый пробный скилл за один вызов и до 1000 токенов', () => {
+    const cases: [string, string][] = [
+      ['Build a website for a dental clinic company', 'official/company-site'],
+      ['Landing page so people sign up for our invoicing app', 'commercial/landing-page'],
+      ['New players quit our game during the tutorial in the first minutes', 'entertainment/game-first-five-minutes'],
+      ['Write the task message for a worker agent', 'coordinator/write-task-brief'],
+      ['Should I split this request between several agents and how to review their result', 'coordinator/split-and-review'],
+    ];
+    for (const [task, id] of cases) {
+      const result = callKnowledgeTool(base, 'route', { task });
+      expect(JSON.parse(result.text).skills[0]?.id, task).toBe(id);
+      expect(tokens(result.text)).toBeLessThan(1000);
+    }
+  });
+
+  it('без уверенности отдаёт индекс, а не первый попавшийся скилл', () => {
+    const data = JSON.parse(callKnowledgeTool(base, 'route', { task: 'zzz qqq' }).text);
+    expect(data.skills).toEqual([]);
+    expect(data.index).toContain('`official`');
+  });
+});
+
+describe('read_skill', () => {
+  const base = KnowledgeBase.load(tree());
+
+  it('отдаёт названные разделы и говорит, что осталось', () => {
+    const r = callKnowledgeTool(base, 'read_skill', { id: 'official/company-site', sections: ['do-not'] });
+    expect(r.text).toMatch(/^Read official\/company-site: do-not \(~\d+ tokens\)\. Not read: use-when/);
+    expect(r.text).not.toContain('exact number');
+    expect(r.readIds).toEqual(['official/company-site', 'official/company-site#do-not']);
+  });
+
+  it('повтор в том же ходу это одна строка', () => {
+    const seen = new Set<string>();
+    const args = { id: 'official/company-site', sections: ['steps'] };
+    callKnowledgeTool(base, 'read_skill', args, seen);
+    expect(callKnowledgeTool(base, 'read_skill', args, seen).text).toBe('already read: official/company-site steps');
+    expect(callKnowledgeTool(base, 'read_skill', { id: 'official/company-site' }, seen).text).not.toContain('exact number');
+  });
+
+  it('чужие id и аргументы отклоняются', () => {
+    for (const [name, args] of [['read_skill', { id: '../../etc/passwd' }], ['read_skill', { id: 'official/company-site', sections: ['nope'] }], ['route', { task: 1 }], ['constructor', {}]] as const) {
+      expect(callKnowledgeTool(base, name, args).isError, name).toBe(true);
+    }
+  });
+
+  it('граф: ветка, скилл, раздел', () => {
     const graph = base.graph();
-    expect(graph.nodes).toHaveLength(3);
-    expect(graph.categories.map((c) => c.count)).toEqual([2, 1]);
-    expect(graph.edges).toHaveLength(1);
+    expect(graph.categories.map((c) => c.id)).toEqual(['official', 'entertainment']);
+    expect(graph.nodes.filter((n) => n.kind === 'skill')).toHaveLength(2);
+    expect(graph.edges).toContainEqual({ from: 'official/company-site', to: 'official/company-site#steps' });
   });
+});
 
-  it('ищет и отдаёт заметки и чек-листы', () => {
-    expect(base.search('отступы формы').length).toBeGreaterThan(0);
-    expect(callKnowledgeTool(base, 'get_note', { id: 'spacing-scale' }).readIds).toEqual(['spacing-scale']);
-    expect(JSON.parse(callKnowledgeTool(base, 'get_checklist', { task: 'контраст' }).text)[0].id).toBe('contrast-check');
-    expect(callKnowledgeTool(base, 'get_note', { id: '../../etc/passwd' }).isError).toBe(true);
-    expect(callKnowledgeTool(base, 'search_knowledge', { query: 1 }).isError).toBe(true);
-    expect(callKnowledgeTool(base, 'constructor', {}).isError).toBe(true);
-  });
-
-  it('без подходящего чек-листа отдаёт пустой список и доступные, а не чужие', () => {
-    for (const args of [{ task: 'zzzqqq' }, { category: '02-layout' }, { task: 'контраст', category: '02-layout' }]) {
-      const result = callKnowledgeTool(base, 'get_checklist', args);
-      const data = JSON.parse(result.text);
-      expect(data.checklists).toEqual([]);
-      expect(data.available.map((a: { id: string }) => a.id)).toEqual(['contrast-check']);
-      expect(result.readIds).toEqual([]);
-    }
-  });
-
-  it('берёт названия и цвета из categories.json и называет плохую запись', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'kb-'));
-    for (const category of ['02-layout', '05-color']) {
-      mkdirSync(join(dir, category));
-      writeFileSync(join(dir, category, `n${category.slice(0, 2)}.md`), `---\nid: n${category.slice(0, 2)}\ntitle: N\ncategory: ${category}\nkind: do\n---\ntext`);
-    }
-    writeFileSync(join(dir, 'categories.json'), JSON.stringify({ '02-layout': { title: 'Композиция', color: '#8f7bff' }, '05-color': { color: 'red' } }));
-    const kb = KnowledgeBase.load(dir);
-    expect(kb.categories().map((c) => c.title)).toEqual(['Композиция', 'Color']);
-    expect(kb.categories()[0].color).toBe('#8f7bff');
-    expect(kb.errors.join()).toContain('05-color');
-    expect(KnowledgeBase.load(join(dir, 'нет'), true).errors).toHaveLength(1);
-  });
-
-  it('называет файл и причину для битой заметки', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'kb-'));
-    mkdirSync(join(dir, '01-x'));
-    writeFileSync(join(dir, '01-x/broken.md'), '---\nid: [\n---\ntext');
-    writeFileSync(join(dir, '01-x/link.md'), '---\nid: link\ntitle: L\ncategory: 01-x\nkind: do\nlinks: [nope]\n---\ntext');
-    const { notes, errors } = loadKnowledge(dir);
-    expect(notes).toHaveLength(1);
-    expect(errors.join('\n')).toContain('01-x/broken.md');
-    expect(errors.join('\n')).toContain('01-x/link.md: ссылка на несуществующую заметку «nope»');
+describe('проверка пределов', () => {
+  it('называет скилл и причину', () => {
+    const dir = tree({
+      'official/company-site/SKILL.md': skillText('official', 'company-site', 'd').replace('## Example\nExample text.\n', ''),
+      'official/short/SKILL.md': '---\nid: official/short\nname: short\ndescription: d\nbranch: official\ninputs: [a]\n---\n\ntext',
+      'official/broken/SKILL.md': 'no frontmatter',
+      'official/company-site/references/extra.md': '# Extra\ntext',
+    });
+    const errors = checkTree(loadTree(dir)).join('\n');
+    expect(errors).toContain('official/company-site: Нет разделов: example');
+    expect(errors).toContain('official/company-site: references/extra.md');
+    expect(errors).toContain('official/short: Тело около');
+    expect(errors).toContain('official/broken: SKILL.md has no frontmatter');
+    expect(errors).toContain('official/INDEX.md: нет строки про official/short');
   });
 });

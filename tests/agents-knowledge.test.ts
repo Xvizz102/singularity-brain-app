@@ -18,8 +18,8 @@ async function run(permission: 'edits' | 'plan') {
   let note = '';
   const h = harness(async (o) => {
     names = o.tools.map((t) => t.name);
-    note = (await o.callTool('get_note', { id: 'spacing-scale' })).text;
-    await o.callTool('propose_note', { noteId: 'spacing-scale', en: { title: 'T', body: 'B' }, reason: 'r' });
+    note = (await o.callTool('read_skill', { id: 'official/company-site' })).text;
+    await o.callTool('propose_skill', { id: 'official/company-site', text: knowledge.base().skill('official/company-site')!.text, reason: 'r' });
   }, { toolbox });
   const project = h.runtime.createProject('p');
   h.runtime.updateProject(project.id, { permission });
@@ -32,13 +32,13 @@ async function run(permission: 'edits' | 'plan') {
 describe('агенты проектов и база', () => {
   it('читают английский и предлагают от своего имени', async () => {
     const r = await run('edits');
-    expect(r.note).not.toMatch(/"title":"[^"]*[а-я]/i);
+    expect(r.note).toContain('# Company website');
     expect(r.proposals.map((p) => p.agentId)).toEqual([r.thread.id]);
   });
 
   it('в режиме plan предложения закрыты', async () => {
     const r = await run('plan');
-    expect(r.names).not.toContain('propose_note');
+    expect(r.names).not.toContain('propose_skill');
     expect(r.proposals).toEqual([]);
   });
 });

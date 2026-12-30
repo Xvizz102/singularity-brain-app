@@ -220,13 +220,9 @@ function main(): void {
     knowledge = loadStore();
     return { ...graphState(), knowledgeDir: config.knowledgeDir };
   });
-  // Человеку отдаётся русский текст.
-  handle('note:get', z.string(), (id) => {
-    const note = knowledge.base().get(id);
-    return note ? { ...note, ...note.ru } : null;
-  });
-  handle('note:search', z.string().max(500), (q) => knowledge.base().search(q, { lang: 'ru' }));
-  registerKnowledgeIpc(handle, { store: () => knowledge, provider, providerId, changed: knowledgeChanged });
+  handle('note:get', z.string(), (id) => knowledge.base().get(id) ?? null);
+  handle('note:search', z.string().max(500), (q) => knowledge.base().search(q));
+  registerKnowledgeIpc(handle, { store: () => knowledge, changed: knowledgeChanged });
   // Предложения от внешнего MCP-агента появляются на диске: сообщаем странице.
   let proposalsSeen = knowledge.proposals().length;
   const proposalsTimer = setInterval(() => {

@@ -1,37 +1,25 @@
 /**
- * Слои базы: встроенная папка только читается, правки человека лежат в overlay поверх неё и переживают обновления.
- * overlay/notes/<категория>/<id>.md и .ru.md, meta/<id>.json, history/<id>/<версия>.json, proposals/<uuid>.json.
+ * Слои базы: встроенное дерево только читается, правки человека лежат в overlay поверх него и переживают обновления.
+ * overlay/skills/<ветка>/<имя>/SKILL.md, meta/<ключ>.json, history/<ключ>/<версия>.json, proposals/<uuid>.json.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
-import type { ChangedNote, LangText, NoteDoc, NoteDraft, NoteMeta, NoteProposal, NoteVersion, NoteVersionInfo } from '../shared/knowledge-ipc';
-import { NOTE_KINDS, type Note, type NoteKind } from '../shared/types';
+import type { ChangedNote, NoteDoc, NoteProposal, NoteVersion, NoteVersionInfo } from '../shared/knowledge-ipc';
 import { KnowledgeBase } from './base';
-import { loadKnowledge, type CategoryMeta } from './load';
+import { BRANCHES, checkSkill, loadSkills, loadTree, readSkill, SKILL_ID, type Skill, type Tree } from './tree';
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VERSION_ID = /^\d{13}-[0-9a-f]{8}$/;
 export const MAX_PROPOSALS = 100;
 
-export const slugSchema = z.string().max(80).regex(SLUG, 'id: a-z, 0-9 и дефисы');
-export const textSchema = z.object({ title: z.string().trim().min(1).max(200), body: z.string().trim().min(1).max(60_000) });
-export const metaShape = {
-  tags: z.array(z.string().min(1).max(60)).max(30).optional(),
-  links: z.array(slugSchema).max(50).optional(),
-  sources: z.array(z.string().max(500).regex(/^https?:\/\//, 'источник: адрес http(s)')).max(30).optional(),
-};
-const kindSchema = z.enum(NOTE_KINDS as [NoteKind, ...NoteKind[]]);
+export const skillIdSchema = z.string().max(120).regex(SKILL_ID, 'id: ветка/имя из a-z, 0-9 и дефисов');
+export const skillTextSchema = z.string().trim().min(1).max(40_000);
 
 export const proposalSchema = z.object({
-  noteId: slugSchema.describe('Note id. A new id creates a note, an existing one edits it'),
-  category: z.string().max(80).optional().describe('Category folder, required for a new note'),
-  kind: kindSchema.optional().describe('Required for a new note'),
-  ru: textSchema.optional().describe('Russian text for the human'),
-  en: textSchema.optional().describe('English text for models: short imperative instructions'),
+  id: skillIdSchema.describe('branch/skill-name. A new id creates a skill, an existing one replaces it'),
+  text: skillTextSchema.describe('The whole SKILL.md in English, with frontmatter (id, name, description, branch, inputs, sources)'),
   reason: z.string().trim().min(1).max(1000).describe('Why this should be in the base'),
-  ...metaShape,
 });
 
 /** Где лежат правки для этой папки базы. */
@@ -39,27 +27,33 @@ export function overlayKey(chosenDir: string | undefined): string {
   return chosenDir ? createHash('sha256').update(resolve(chosenDir)).digest('hex').slice(0, 12) : 'builtin';
 }
 
-interface Meta { baseHash?: string; stale?: boolean; removed?: boolean }
+interface Meta { baseHash?: string; removed?: boolean }
 
-const hashNote = (n: Note): string =>
-  createHash('sha256').update(JSON.stringify([n.title, n.body, n.ru.title, n.ru.body, n.category, n.kind, n.tags, n.links, n.sources])).digest('hex');
-const metaOf = ({ category, kind, tags, links, sources }: NoteMeta): NoteMeta => ({ category, kind, tags, links, sources });
-const langs = (n: Note) => ({ ru: { ...n.ru }, en: { title: n.title, body: n.body } });
+const hash = (text: string): string => createHash('sha256').update(text).digest('hex');
+const key = (id: string): string => id.replace('/', '__');
 
 function readJson<T>(path: string, fallback: T): T {
   try { return JSON.parse(readFileSync(path, 'utf8')) as T; } catch { return fallback; }
 }
 
-/** Через временный файл: прерванная запись не оставит половину заметки. */
+/** Через временный файл: прерванная запись не оставит половину скилла. */
 function write(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(`${path}.tmp`, text);
   renameSync(`${path}.tmp`, path);
 }
 
+/** Бросает, если текст не читается как SKILL.md с этим id. Пределы не блокируют: они в issues. */
+function parse(id: string, text: string): Skill {
+  const [branch, name] = skillIdSchema.parse(id).split('/');
+  if (!(BRANCHES as readonly string[]).includes(branch)) throw new Error(`Нет ветки «${branch}»`);
+  const skill = readSkill(id, skillTextSchema.parse(text));
+  if (skill.name !== name) throw new Error(`name во frontmatter должен быть «${name}»`);
+  return skill;
+}
+
 export class KnowledgeStore {
-  private builtin = new Map<string, Note>();
-  private meta: CategoryMeta = {};
+  private builtin = new Map<string, Skill>();
   private current!: KnowledgeBase;
   private stamp = 0;
 
@@ -78,110 +72,100 @@ export class KnowledgeStore {
 
   reload(): KnowledgeBase {
     this.stamp = this.readStamp();
-    const loaded = !this.required && !existsSync(this.baseDir) ? { notes: [], errors: [], categories: {} } : loadKnowledge(this.baseDir);
-    this.meta = loaded.categories;
-    this.builtin = new Map(loaded.notes.map((n) => [n.id, n]));
-    const errors = [...loaded.errors];
+    const tree: Tree = !this.required && !existsSync(this.baseDir) ? { index: '', branches: [], skills: [], errors: [] } : loadTree(this.baseDir);
+    this.builtin = new Map(tree.skills.map((s) => [s.id, s]));
+    const errors = [...tree.errors];
     const merged = new Map(this.builtin);
     for (const id of this.builtin.keys()) if (this.readMeta(id).removed) merged.delete(id);
-    const notesDir = join(this.overlayDir, 'notes');
-    if (existsSync(notesDir)) {
-      const own = loadKnowledge(notesDir, { checkLinks: false });
-      errors.push(...own.errors.map((e) => `правки: ${e}`));
-      for (const note of own.notes) {
-        const meta = this.readMeta(note.id);
-        if (meta.removed) continue;
-        merged.set(note.id, meta.stale ? { ...note, stale: true } : note);
-      }
+    const own: string[] = [];
+    for (const skill of loadSkills(join(this.overlayDir, 'skills'), own)) {
+      if (this.readMeta(skill.id).removed) continue;
+      // references есть только у встроенного: человек правит SKILL.md.
+      merged.set(skill.id, readSkill(skill.id, skill.text, this.builtin.get(skill.id)?.references));
     }
-    const notes = [...merged.values()].sort((a, b) => a.category.localeCompare(b.category) || a.id.localeCompare(b.id));
-    return (this.current = new KnowledgeBase(notes, errors, this.meta));
+    errors.push(...own.map((e) => `правки: ${e}`));
+    const skills = [...merged.values()].sort((a, b) => a.id.localeCompare(b.id));
+    const known = new Set(tree.branches.map((b) => b.id));
+    const added = [...new Set(skills.map((s) => s.branch))].filter((b) => !known.has(b)).map((id) => ({ id, index: '' }));
+    // Индекс ветки дополняется строками о своих скиллах, чтобы route и модель их видели.
+    const branches = [...tree.branches, ...added].map((b) => {
+      const extra = skills.filter((s) => s.branch === b.id && !b.index.includes(`\`${s.id}\``)).map((s) => `- ${s.description} → \`${s.id}\``);
+      return { ...b, index: [b.index, ...extra].filter(Boolean).join('\n') };
+    });
+    return (this.current = new KnowledgeBase({ index: tree.index, branches, skills, errors }));
   }
 
   doc(id: string): NoteDoc | null {
-    const note = this.current.get(id);
-    if (!note) return null;
+    const skill = this.current.skill(id);
+    if (!skill) return null;
     const original = this.builtin.get(id);
+    const origin = !original ? 'own' : existsSync(this.file(id)) ? 'edited' : 'builtin';
     const meta = this.readMeta(id);
-    const origin = !original ? 'own' : existsSync(this.file(note, 'md')) ? 'edited' : 'builtin';
+    const part = ({ id: part, title, tokens }: { id: string; title: string; tokens: number }) => ({ id: part, title, tokens });
     return {
-      id, ...metaOf(note), ...langs(note), stale: Boolean(note.stale), origin,
-      ...(origin === 'edited' ? { original: langs(original!) } : {}),
-      baseChanged: origin === 'edited' && meta.baseHash !== undefined && meta.baseHash !== hashNote(original!),
+      id, category: skill.branch, name: skill.name, title: skill.title, description: skill.description,
+      inputs: skill.inputs, sources: skill.sources, tokens: skill.tokens,
+      sections: skill.sections.map((s) => ({ ...part(s), id: `${id}#${s.id}`, body: s.body })),
+      references: skill.references.map(part),
+      links: this.current.links(id),
+      backlinks: this.current.skills.filter((s) => this.current.links(s.id).includes(id)).map((s) => s.id),
+      text: skill.text, origin,
+      ...(origin === 'edited' ? { original: original!.text } : {}),
+      baseChanged: origin === 'edited' && meta.baseHash !== undefined && meta.baseHash !== hash(original!.text),
+      issues: checkSkill(skill),
     };
   }
 
-  categories(): { id: string; title: string; titleEn: string }[] {
-    const ids = new Set([...Object.keys(this.meta), ...this.current.notes.map((n) => n.category)]);
-    const en = new Map(this.current.categories('en').map((c) => [c.id, c.title]));
-    const ru = new Map(this.current.categories('ru').map((c) => [c.id, c.title]));
-    return [...ids].sort().map((id) => ({
-      id, title: ru.get(id) ?? this.meta[id]?.titleRu ?? id, titleEn: en.get(id) ?? this.meta[id]?.title ?? id,
-    }));
+  categories(): { id: string; title: string; count: number; tokens: number }[] {
+    return this.current.categories().map(({ id, title, count, tokens }) => ({ id, title, count, tokens }));
   }
 
-  save(input: NoteDraft & { id: string }): NoteDoc {
-    const id = slugSchema.parse(input.id);
-    const note = this.current.get(id);
-    if (!note) throw new Error(`Заметки «${id}» нет в базе`);
-    const ru = textSchema.parse(input.ru);
-    const en = input.en ? textSchema.parse(input.en) : { title: note.title, body: note.body };
-    const ruChanged = ru.title !== note.ru.title || ru.body !== note.ru.body;
-    const stale = input.en ? false : ruChanged || Boolean(note.stale);
-    return this.put({ ...note, ...this.cleanMeta(input, note), title: en.title, body: en.body, ru, stale }, 'save');
+  save(input: { id: string; text: string }): NoteDoc {
+    if (!this.current.skill(input.id)) throw new Error(`Скилла «${input.id}» нет в базе`);
+    return this.put(parse(input.id, input.text), 'save');
   }
 
-  create(input: NoteDraft & { id?: string; category: string; kind: NoteKind }): NoteDoc {
-    const ru = textSchema.parse(input.ru);
-    const en = input.en ? textSchema.parse(input.en) : undefined;
-    const id = input.id ? slugSchema.parse(input.id) : this.freeId(en?.title);
-    if (this.current.get(id) || this.builtin.has(id)) throw new Error(`id «${id}» уже занят`);
-    if (!this.categories().some((c) => c.id === input.category)) throw new Error(`Нет категории «${input.category}»`);
-    const meta = this.cleanMeta(input, { category: input.category, kind: kindSchema.parse(input.kind), tags: [], links: [], sources: [] });
-    return this.put({ id, ...meta, title: (en ?? ru).title, body: (en ?? ru).body, ru, stale: !en }, 'create');
+  create(input: { category: string; text: string }): NoteDoc {
+    const id = `${input.category}/${readSkill(`${input.category}/x`, skillTextSchema.parse(input.text)).name}`;
+    const skill = parse(id, input.text);
+    if (this.current.skill(id) || this.builtin.has(id)) throw new Error(`id «${id}» уже занят`);
+    return this.put(skill, 'create');
   }
 
   remove(id: string): void {
-    const note = this.current.get(slugSchema.parse(id));
-    if (!note) throw new Error(`Заметки «${id}» нет в базе`);
-    this.snapshot(note, 'remove');
-    this.drop(note);
+    const skill = this.current.skill(skillIdSchema.parse(id));
+    if (!skill) throw new Error(`Скилла «${id}» нет в базе`);
+    this.snapshot(skill, 'remove');
+    this.drop(id);
     if (this.builtin.has(id)) this.writeMeta(id, { removed: true });
     this.changed();
   }
 
   /** Вернуть встроенный вариант: и после правки, и после скрытия. */
   reset(id: string): NoteDoc {
-    const original = this.builtin.get(slugSchema.parse(id));
-    if (!original) throw new Error('У этой заметки нет встроенного варианта');
-    const note = this.current.get(id);
-    if (note) {
-      this.snapshot(note, 'reset');
-      this.drop(note);
-    }
-    rmSync(join(this.overlayDir, 'meta', `${id}.json`), { force: true });
+    if (!this.builtin.has(skillIdSchema.parse(id))) throw new Error('У этого скилла нет встроенного варианта');
+    const skill = this.current.skill(id);
+    if (skill) this.snapshot(skill, 'reset');
+    this.drop(id);
     this.changed();
     return this.doc(id)!;
   }
 
-  /** Правленые и свои заметки, свежие сверху. */
+  /** Правленые и свои скиллы, свежие сверху. */
   changedNotes(): ChangedNote[] {
-    return this.current.notes.flatMap(({ id, ru }) => {
-      const { origin, stale, baseChanged } = this.doc(id)!;
+    return this.current.skills.flatMap(({ id, title }) => {
+      const { origin, baseChanged } = this.doc(id)!;
       if (origin === 'builtin') return [];
-      // Имя версии начинается со времени записи, читать сами версии не нужно.
-      const dir = join(this.overlayDir, 'history', id);
-      const last = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).sort().at(-1) : undefined;
-      return [{ id, title: ru.title, origin, stale, baseChanged, at: last ? Number(last.slice(0, 13)) : 0 }];
+      return [{ id, title, origin, baseChanged, at: this.versions(id)[0]?.at ?? 0 }];
     }).sort((a, b) => b.at - a.at);
   }
 
   removed(): { id: string; title: string }[] {
-    return [...this.builtin.values()].filter((n) => !this.current.get(n.id)).map((n) => ({ id: n.id, title: n.ru.title }));
+    return [...this.builtin.values()].filter((s) => !this.current.skill(s.id)).map((s) => ({ id: s.id, title: s.title }));
   }
 
   versions(id: string): NoteVersionInfo[] {
-    const dir = join(this.overlayDir, 'history', slugSchema.parse(id));
+    const dir = join(this.overlayDir, 'history', key(skillIdSchema.parse(id)));
     if (!existsSync(dir)) return [];
     return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().reverse().flatMap((f) => {
       const v = readJson<NoteVersion | null>(join(dir, f), null);
@@ -191,16 +175,13 @@ export class KnowledgeStore {
 
   version(id: string, versionId: string): NoteVersion {
     if (!VERSION_ID.test(versionId)) throw new Error('Нет такой версии');
-    const v = readJson<NoteVersion | null>(join(this.overlayDir, 'history', slugSchema.parse(id), `${versionId}.json`), null);
+    const v = readJson<NoteVersion | null>(join(this.overlayDir, 'history', key(skillIdSchema.parse(id)), `${versionId}.json`), null);
     if (!v) throw new Error('Нет такой версии');
     return v;
   }
 
   restore(id: string, versionId: string): NoteDoc {
-    const v = this.version(id, versionId);
-    const current = this.current.get(id);
-    if (current) this.drop(current);
-    return this.put({ id, ...metaOf(v), title: v.en.title, body: v.en.body, ru: v.ru, stale: v.stale }, 'restore');
+    return this.put(parse(id, this.version(id, versionId).text), 'restore');
   }
 
   proposals(): NoteProposal[] {
@@ -214,40 +195,25 @@ export class KnowledgeStore {
   /** Предложение агента. В базу ничего не пишет. */
   propose(raw: unknown, agentId: string): NoteProposal {
     const p = proposalSchema.parse(raw);
-    const note = this.refresh().get(p.noteId);
-    if (!note && this.builtin.has(p.noteId)) throw new Error(`Заметка «${p.noteId}» скрыта человеком, предложения к ней не принимаются`);
-    if (!p.ru && !p.en) throw new Error('Нужен текст: ru, en или оба');
-    if (!note && (!p.category || !p.kind)) throw new Error('Для новой заметки нужны category и kind');
-    const category = note?.category ?? p.category!;
-    if (!this.categories().some((c) => c.id === category)) throw new Error(`Нет категории «${category}»`);
+    const exists = Boolean(this.refresh().skill(p.id));
+    if (!exists && this.builtin.has(p.id)) throw new Error(`Скилл «${p.id}» скрыт человеком, предложения к нему не принимаются`);
+    parse(p.id, p.text);
     if (this.proposals().length >= MAX_PROPOSALS) throw new Error('Очередь предложений полна: человек ещё не разобрал прошлые');
     const proposal: NoteProposal = {
-      id: randomUUID(), createdAt: Date.now(), agentId: agentId.slice(0, 100), type: note ? 'edit' : 'new', noteId: p.noteId,
-      meta: {
-        category, kind: p.kind ?? note!.kind, tags: p.tags ?? note?.tags ?? [], links: p.links ?? note?.links ?? [], sources: p.sources ?? note?.sources ?? [],
-      },
-      ru: p.ru, en: p.en, reason: p.reason,
+      id: randomUUID(), createdAt: Date.now(), agentId: agentId.slice(0, 100), type: exists ? 'edit' : 'new',
+      noteId: p.id, text: p.text, reason: p.reason,
     };
     write(join(this.overlayDir, 'proposals', `${proposal.id}.json`), JSON.stringify(proposal, null, 2));
     return proposal;
   }
 
-  accept(proposalId: string, edits: { ru?: LangText; en?: LangText } = {}): NoteDoc {
+  accept(proposalId: string, text?: string): NoteDoc {
     const p = this.proposals().find((x) => x.id === proposalId);
     if (!p) throw new Error('Предложение уже разобрано');
-    const ru = edits.ru ?? p.ru;
-    const en = edits.en ?? p.en;
-    const exists = Boolean(this.current.get(p.noteId));
-    if (p.type === 'new' && exists) throw new Error(`Заметка «${p.noteId}» уже появилась в базе`);
-    let doc: NoteDoc;
-    if (exists) {
-      const note = this.current.get(p.noteId)!;
-      if (!ru) throw new Error('Агент прислал только английский: добавьте русский текст');
-      if (note.category !== p.meta.category) throw new Error('Заметка переехала в другую категорию, предложение устарело');
-      doc = this.save({ id: p.noteId, ...p.meta, ru, en });
-    } else {
-      doc = this.create({ id: p.noteId, ...p.meta, ru: ru ?? en!, en });
-    }
+    const exists = Boolean(this.current.skill(p.noteId));
+    if (p.type === 'new' && exists) throw new Error(`Скилл «${p.noteId}» уже появился в базе`);
+    if (p.type === 'edit' && !exists) throw new Error(`Скилла «${p.noteId}» больше нет в базе`);
+    const doc = this.put(parse(p.noteId, text ?? p.text), exists ? 'save' : 'create');
     this.reject(proposalId);
     return doc;
   }
@@ -257,51 +223,31 @@ export class KnowledgeStore {
     rmSync(join(this.overlayDir, 'proposals', `${proposalId}.json`), { force: true });
   }
 
-  private cleanMeta(input: Partial<NoteMeta>, fallback: NoteMeta): NoteMeta {
-    const parsed = z.object(metaShape).parse({ tags: input.tags, links: input.links, sources: input.sources });
-    return {
-      category: fallback.category,
-      kind: input.kind ? kindSchema.parse(input.kind) : fallback.kind,
-      tags: parsed.tags ?? fallback.tags, links: parsed.links ?? fallback.links, sources: parsed.sources ?? fallback.sources,
-    };
-  }
+  private file(id: string): string { return join(this.overlayDir, 'skills', id, 'SKILL.md'); }
 
-  private freeId(title = ''): string {
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');
-    if (slug && !this.current.get(slug) && !this.builtin.has(slug)) return slug;
-    return `note-${randomUUID().slice(0, 8)}`;
-  }
-
-  private file(note: Note, ext: 'md' | 'ru.md'): string {
-    return join(this.overlayDir, 'notes', note.category, `${note.id}.${ext}`);
-  }
-
-  private put(note: Note, action: NoteVersion['action']): NoteDoc {
-    const list = (v: string[]) => JSON.stringify(v);
-    write(this.file(note, 'ru.md'), `---\ntitle: ${JSON.stringify(note.ru.title)}\n---\n\n${note.ru.body}\n`);
-    write(this.file(note, 'md'), `---\nid: ${note.id}\ntitle: ${JSON.stringify(note.title)}\ncategory: ${note.category}\nkind: ${note.kind}\ntags: ${list(note.tags)}\nlinks: ${list(note.links)}\nsources: ${list(note.sources)}\n---\n\n${note.body}\n`);
-    const original = this.builtin.get(note.id);
-    this.writeMeta(note.id, { stale: note.stale || undefined, baseHash: original && hashNote(original) });
-    this.snapshot(note, action);
+  private put(skill: Skill, action: NoteVersion['action']): NoteDoc {
+    write(this.file(skill.id), skill.text);
+    const original = this.builtin.get(skill.id);
+    this.writeMeta(skill.id, { baseHash: original && hash(original.text) });
+    this.snapshot(skill, action);
     this.changed();
-    return this.doc(note.id)!;
+    return this.doc(skill.id)!;
   }
 
-  private drop(note: Note): void {
-    rmSync(this.file(note, 'md'), { force: true });
-    rmSync(this.file(note, 'ru.md'), { force: true });
-    rmSync(join(this.overlayDir, 'meta', `${note.id}.json`), { force: true });
+  private drop(id: string): void {
+    rmSync(join(this.overlayDir, 'skills', id), { recursive: true, force: true });
+    rmSync(join(this.overlayDir, 'meta', `${key(id)}.json`), { force: true });
   }
 
-  private snapshot(note: Note, action: NoteVersion['action']): void {
+  private snapshot(skill: Skill, action: NoteVersion['action']): void {
     const at = Date.now();
     const versionId = `${at}-${randomUUID().slice(0, 8)}`;
-    const version: NoteVersion = { versionId, at, action, title: note.ru.title, ...metaOf(note), ...langs(note), stale: Boolean(note.stale) };
-    write(join(this.overlayDir, 'history', note.id, `${versionId}.json`), JSON.stringify(version));
+    const version: NoteVersion = { versionId, at, action, title: skill.title, text: skill.text };
+    write(join(this.overlayDir, 'history', key(skill.id), `${versionId}.json`), JSON.stringify(version));
   }
 
-  private readMeta(id: string): Meta { return readJson<Meta>(join(this.overlayDir, 'meta', `${id}.json`), {}); }
-  private writeMeta(id: string, meta: Meta): void { write(join(this.overlayDir, 'meta', `${id}.json`), JSON.stringify(meta)); }
+  private readMeta(id: string): Meta { return readJson<Meta>(join(this.overlayDir, 'meta', `${key(id)}.json`), {}); }
+  private writeMeta(id: string, meta: Meta): void { write(join(this.overlayDir, 'meta', `${key(id)}.json`), JSON.stringify(meta)); }
 
   private readStamp(): number {
     try { return statSync(join(this.overlayDir, 'stamp')).mtimeMs; } catch { return 0; }

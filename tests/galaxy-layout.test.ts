@@ -7,9 +7,9 @@ const base: Graph = {
   center: { id: 'x', title: 'X' },
   categories: [{ id: 'a', title: 'A', color: '#ff0000', count: 3 }],
   nodes: [
-    { id: 'n1', title: '1', category: 'a', kind: 'do' }, { id: 'n2', title: '2', category: 'a', kind: 'do' },
-    { id: 'n3', title: '3', category: 'a', kind: 'dont' }, { id: 'n1', title: 'повтор', category: 'a', kind: 'do' },
-    { id: 'n4', title: '4', category: 'нет такой', kind: 'reference' },
+    { id: 'n1', title: '1', category: 'a', kind: 'skill' }, { id: 'n2', title: '2', category: 'a', kind: 'skill' },
+    { id: 'n3', title: '3', category: 'a', kind: 'section' }, { id: 'n1', title: 'повтор', category: 'a', kind: 'skill' },
+    { id: 'n4', title: '4', category: 'нет такой', kind: 'section' },
   ],
   edges: [
     { from: 'n1', to: 'n2' }, { from: 'n2', to: 'n1' }, { from: 'n1', to: 'n1' }, { from: 'n1', to: 'призрак' }, { from: 'n1', to: 'n3' },

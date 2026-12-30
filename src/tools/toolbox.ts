@@ -36,9 +36,8 @@ export const scriptToolSpecs = (canSave: boolean): ToolSpec[] => [
 ];
 
 export const proposeSpec: ToolSpec = {
-  name: 'propose_note',
-  description:
-    'Propose a new knowledge note or an edit of one. Nothing changes until the human approves it. Write en as short imperative instructions and ru for the human.',
+  name: 'propose_skill',
+  description: 'Propose a new skill for the knowledge base or a replacement of one. Nothing changes until the human approves it.',
   inputSchema: toInputSchema(proposalSchema),
 };
 
@@ -46,6 +45,8 @@ export interface ToolboxOptions {
   base: () => KnowledgeBase;
   /** Кладёт предложение в очередь на согласование. Без него инструмента нет. */
   propose?: (args: unknown) => { id: string };
+  /** false: один Toolbox на всё время работы (MCP-сервер), повторы не отсекаются. */
+  dedupe?: boolean;
   store: ScriptStore;
   workerPath: string | URL;
   external: ExternalTools;
@@ -57,6 +58,9 @@ export interface ToolboxOptions {
 
 /** Все инструменты, которые видит модель: база знаний (только чтение) и скрипты. */
 export class Toolbox {
+  /** Toolbox живёт один ход, поэтому повторное чтение раздела отдаётся одной строкой. */
+  private seen = new Set<string>();
+
   constructor(private o: ToolboxOptions) {}
 
   specs(): ToolSpec[] {
@@ -69,9 +73,9 @@ export class Toolbox {
 
   async call(name: string, args: unknown, signal: AbortSignal = new AbortController().signal): Promise<ToolOutput> {
     const fail = (text: string): ToolOutput => ({ text, readIds: [], isError: true });
-    if (knowledgeToolSpecs.some((s) => s.name === name)) return callKnowledgeTool(this.o.base(), name, args);
+    if (knowledgeToolSpecs.some((s) => s.name === name)) return callKnowledgeTool(this.o.base(), name, args, this.o.dedupe === false ? undefined : this.seen);
     if (!this.specs().some((s) => s.name === name)) return fail(`Нет инструмента «${name}»`);
-    if (name === 'propose_note') {
+    if (name === 'propose_skill') {
       try {
         this.o.propose!(args);
         return { text: 'Предложение отправлено человеку на согласование. В базе пока ничего не изменилось.', readIds: [] };
@@ -109,7 +113,7 @@ export class Toolbox {
         if (server !== 'brain') return this.o.external.call(server, tool, callArgs, callSignal);
         const result = callKnowledgeTool(this.o.base(), tool, callArgs);
         // Подсвечиваем только прочитанное целиком: поиск внутри скрипта модель не видит.
-        if (tool !== 'search_knowledge') for (const id of result.readIds) readIds.add(id);
+        if (tool !== 'route') for (const id of result.readIds) readIds.add(id);
         return result;
       },
     };
