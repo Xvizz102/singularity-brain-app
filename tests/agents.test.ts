@@ -113,6 +113,24 @@ describe('права', () => {
     expect(h.runtime.get(thread.id)!.messages.at(-1)!.steps![1]).toMatchObject({ exitCode: 0, output: expect.stringContaining('один') });
   });
 
+  it('в режиме edits «всегда» нет, а выданное раньше не действует', async () => {
+    const offered: (string | undefined)[] = [];
+    const h = harness(async (o) => { await o.callTool('run_command', { command: 'echo один' }); }, {
+      confirm: async (approval, always) => { offered.push(always); expect(approval.detail).toContain('меняет сам'); return 'always'; },
+    });
+    const { project, thread } = threadIn(h, folderWith(), 'ask');
+    await h.runtime.send(thread.id, 'раз');
+    await h.runtime.send(thread.id, 'два');
+    expect(offered).toHaveLength(1);
+    h.runtime.updateProject(project.id, { permission: 'edits' });
+    await h.runtime.send(thread.id, 'три');
+    await h.runtime.send(thread.id, 'четыре');
+    expect(offered).toEqual([expect.any(String), undefined, undefined]);
+    h.runtime.updateProject(project.id, { permission: 'ask' });
+    await h.runtime.send(thread.id, 'пять');
+    expect(offered).toHaveLength(4);
+  });
+
   it('отказ не меняет файл', async () => {
     const folder = folderWith({ 'a.txt': 'было' });
     const h = harness(async (o) => { await o.callTool('edit_file', { path: 'a.txt', old: 'было', new: 'стало' }); });
@@ -250,6 +268,37 @@ describe('пределы', () => {
     await h.runtime.send(thread.id, 'два');
     expect(calls).toBe(1);
     expect(h.events.some((e) => e.type === 'error' && e.kind === 'limit')).toBe(true);
+  });
+
+  it('чтение кэша не тратит предел', async () => {
+    const h = harness((o) => { o.onUsage!({ input: 100, output: 50, cached: 1_000_000 }); o.onText('ок'); });
+    const { project, thread } = threadIn(h);
+    h.runtime.updateProject(project.id, { tokenLimit: 1000 });
+    for (const text of ['раз', 'два']) await h.runtime.send(thread.id, text);
+    expect(h.runtime.get(thread.id)!.state).toBe('done');
+    expect(h.runtime.get(thread.id)!.usage).toEqual({ input: 200, output: 100, cached: 2_000_000 });
+  });
+
+  it('после поднятия предела агент продолжает с того же места', async () => {
+    const seen: string[] = [];
+    let turn = 0;
+    const h = harness(async (o) => {
+      seen.push(o.messages.map((m) => m.content).join('|'));
+      if (turn++) return o.onText('доделал');
+      o.onText('половина');
+      o.onUsage!({ input: 900, output: 200 });
+      await o.callTool('list_agents', {});
+    });
+    const { project, thread } = threadIn(h);
+    h.runtime.updateProject(project.id, { tokenLimit: 1000 });
+    await h.runtime.send(thread.id, 'задача');
+    expect(h.runtime.get(thread.id)!.state).toBe('failed');
+    h.runtime.updateProject(project.id, { tokenLimit: 5000 });
+    h.runtime.resume(thread.id);
+    await idle(h.runtime);
+    expect(h.runtime.get(thread.id)!.state).toBe('done');
+    expect(seen[1]).toContain('задача|половина|');
+    expect(h.runtime.get(thread.id)!.messages.at(-1)!.content).toBe('доделал');
   });
 
   it('агенты не гоняют друг друга бесконечно', async () => {

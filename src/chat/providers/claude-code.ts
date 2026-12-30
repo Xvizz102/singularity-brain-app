@@ -91,7 +91,7 @@ export function claudeCodeProvider(): Provider {
             } else if (event.type === 'result') {
               finished = true;
               const u = event.usage;
-              if (u) o.onUsage?.({ input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens ?? 0 });
+              if (u) o.onUsage?.({ input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), output: u.output_tokens ?? 0, cached: u.cache_read_input_tokens ?? 0 });
               if (event.is_error) failure = String(event.result ?? event.subtype);
             }
           });

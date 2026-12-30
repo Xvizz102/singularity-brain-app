@@ -37,7 +37,7 @@ export interface RuntimeDeps {
   store: AgentStore;
   provider(id: ProviderId): Provider;
   /** Инструменты базы и скриптов; servers: внешние MCP-серверы, доступные этому агенту. */
-  toolbox(options: { approve: Approve; servers: string[]; canSave: boolean }): Toolbox;
+  toolbox(options: { agentId: Id; approve: Approve; servers: string[]; canSave: boolean }): Toolbox;
   /** Диалог главного процесса. always: что именно разрешается навсегда; без него такой кнопки нет. */
   confirm(approval: Approval, always: string | undefined, signal: AbortSignal): Promise<Answer>;
   approveExternal: Approve;
@@ -145,6 +145,8 @@ export class Runtime {
     const p = this.project(id);
     const { folder, ...rest } = patch;
     Object.assign(p, rest);
+    // Пока файлы меняются без вопросов, прежние разрешения на команды теряют смысл и после возврата.
+    if (rest.permission === 'edits') p.allowedCommands = [];
     if (folder !== undefined) {
       if (folder === null) delete p.folder;
       else p.folder = folder;
@@ -359,6 +361,7 @@ export class Runtime {
       a.messages.push(...a.inbox);
       a.inbox = [];
       a.state = 'working';
+      this.d.emit({ type: 'turn', agentId: a.id });
       this.save(a);
       if (this.overLimit(p)) throw new Error('Исчерпан предел токенов проекта');
       // Ходы без текста не должны ломать чередование ролей.
@@ -382,8 +385,8 @@ export class Runtime {
           run.answer += delta;
           this.d.emit({ type: 'text', agentId: a.id, delta });
         },
-        onUsage: ({ input, output }) => {
-          a.usage = { input: a.usage.input + input, output: a.usage.output + output };
+        onUsage: ({ input, output, cached = 0 }) => {
+          a.usage = { input: a.usage.input + input, output: a.usage.output + output, cached: (a.usage.cached ?? 0) + cached };
           p.used += input + output;
           if (this.agents.has(a.id)) this.d.store.saveProject(p);
           if (this.overLimit(p)) run.abort.abort('limit');
@@ -471,10 +474,10 @@ export class Runtime {
 
   private async waiting<T>(a: AgentRecord, approval: Approval, decide: () => Promise<T>, signal: AbortSignal): Promise<T> {
     signal.throwIfAborted();
-    a.state = 'needs_you';
-    this.save(a);
     this.pending.set(approval.id, approval);
     this.d.emit({ type: 'approval', approval });
+    a.state = 'needs_you';
+    this.save(a);
     try {
       const answer = await decide();
       signal.throwIfAborted();
@@ -497,6 +500,7 @@ export class Runtime {
     });
     const planning = scope().permission === 'plan';
     const toolbox = this.d.toolbox({
+      agentId: a.id,
       // В режиме планирования внешние инструменты недоступны, даже разрешённые «всегда».
       servers: planning ? [] : p.mcpServers,
       canSave: !planning,
@@ -653,13 +657,17 @@ export class Runtime {
       }
       case 'run_command': {
         const command: string = args.command;
-        if (!p.allowedCommands.includes(command)) {
+        // Там, где файлы меняются без вопросов, та же строка может запустить уже другой код.
+        const lasting = p.permission !== 'edits';
+        if (!lasting || !p.allowedCommands.includes(command)) {
           const answer = await this.ask(
-            a, name, 'выполнить команду', `${preview(command)}\n\nВ папке: ${folder}\nКоманда выполняется с вашими правами и не ограничена этой папкой.`,
-            'Всегда разрешать ровно эту команду', signal,
+            a, name, 'выполнить команду',
+            `${preview(command)}\n\nВ папке: ${folder}\nКоманда выполняется с вашими правами и не ограничена этой папкой. ` +
+              'Она может запускать файлы, которые агент меняет сам (например, package.json или скрипты).',
+            lasting ? 'Всегда разрешать ровно эту команду' : undefined, signal,
           );
           if (answer === 'deny') return fail('Человек не разрешил команду');
-          if (answer === 'always') { p.allowedCommands.push(command); this.d.store.saveProject(p); }
+          if (answer === 'always' && lasting) { p.allowedCommands.push(command); this.d.store.saveProject(p); }
         }
         const result = await runCommand(command, folder, (args.timeout_seconds ?? 60) * 1000, signal);
         return { text: `Код ${result.code}\n${result.output}`, readIds: [], isError: result.code !== 0, exitCode: result.code ?? undefined };
