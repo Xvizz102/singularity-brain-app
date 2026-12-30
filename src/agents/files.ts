@@ -21,13 +21,13 @@ const real = (path: string): string => {
  * чтобы поведение не зависело от того, где запущено приложение.
  */
 export function resolveInside(root: string, path: unknown, protectedDirs: string[] = [], write = false): string {
-  if (typeof path !== 'string' || path.includes('\0')) throw new Error('Неверный путь');
+  if (typeof path !== 'string' || path.includes('\0')) throw new Error('Bad path');
   const normal = path.replace(/\\/g, '/');
-  if (normal.startsWith('/') || /^[a-z]:/i.test(normal)) throw new Error('Нужен путь относительно папки проекта');
+  if (normal.startsWith('/') || /^[a-z]:/i.test(normal)) throw new Error('Path must be relative to the project folder');
   const parts = normal.split('/').filter((p) => p && p !== '.');
   for (const p of parts) {
     // «..», потоки NTFS, имена устройств и хвостовые точки и пробелы, которые Windows отбрасывает.
-    if (p === '..' || p.includes(':') || /[. ]$/.test(p) || RESERVED.test(p)) throw new Error(`Недопустимое имя в пути: ${p}`);
+    if (p === '..' || p.includes(':') || /[. ]$/.test(p) || RESERVED.test(p)) throw new Error(`Forbidden name in path: ${p}`);
   }
   const base = realpathSync.native(root);
   let current = base;
@@ -44,14 +44,14 @@ export function resolveInside(root: string, path: unknown, protectedDirs: string
     try {
       current = realpathSync.native(next);
     } catch {
-      throw new Error(link ? 'Ссылка ведёт в никуда' : 'Путь недоступен');
+      throw new Error(link ? 'Dangling link' : 'Path is not accessible');
     }
-    if (!within(base, current)) throw new Error('Путь выходит за папку проекта');
+    if (!within(base, current)) throw new Error('Path leaves the project folder');
   }
-  if (!within(base, current)) throw new Error('Путь выходит за папку проекта');
-  if (protectedDirs.some((d) => within(real(d), current))) throw new Error('Это служебная папка приложения');
+  if (!within(base, current)) throw new Error('Path leaves the project folder');
+  if (protectedDirs.some((d) => within(real(d), current))) throw new Error('This is an app folder');
   // Из .git запускаются хуки, поэтому агенты туда не пишут.
-  if (write && relative(base, current).split(sep).some((p) => /^(\.git|git~\d+)$/i.test(p))) throw new Error('Писать в .git нельзя');
+  if (write && relative(base, current).split(sep).some((p) => /^(\.git|git~\d+)$/i.test(p))) throw new Error('Writing into .git is forbidden');
   return current;
 }
 
@@ -60,25 +60,25 @@ export function readText(path: string): string | null {
   let size: number;
   try {
     const info = statSync(path);
-    if (!info.isFile()) throw new Error('Это не файл');
+    if (!info.isFile()) throw new Error('Not a file');
     size = info.size;
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw e;
   }
-  if (size > MAX_FILE) throw new Error('Файл больше 1 МБ');
+  if (size > MAX_FILE) throw new Error('File is over 1 MB');
   const bytes = readFileSync(path);
-  if (bytes.includes(0)) throw new Error('Двоичный файл');
+  if (bytes.includes(0)) throw new Error('Binary file');
   try {
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch {
-    throw new Error('Файл не в UTF-8');
+    throw new Error('File is not UTF-8');
   }
 }
 
 /** Через временный файл: ссылка на месте цели заменяется, а не перезаписывает то, куда ведёт. */
 export function writeText(path: string, text: string): void {
-  if (text.length > MAX_FILE) throw new Error('Слишком большой файл');
+  if (text.length > MAX_FILE) throw new Error('Content is too large');
   mkdirSync(dirname(path), { recursive: true });
   let mode = 0o644;
   try { mode = statSync(path).mode & 0o777; } catch { /* новый файл */ }

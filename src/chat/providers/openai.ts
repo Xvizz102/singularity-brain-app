@@ -34,7 +34,10 @@ export function openaiProvider(apiKey: string, baseURL?: string): Provider {
           else if (event.type === 'response.completed') {
             output = event.response.output;
             const u = event.response.usage;
-            if (u) o.onUsage?.({ input: u.input_tokens, output: u.output_tokens });
+            if (u) {
+              const cached = u.input_tokens_details?.cached_tokens ?? 0;
+              o.onUsage?.({ input: u.input_tokens - cached, output: u.output_tokens, cached });
+            }
           }
           else if (event.type === 'response.incomplete') {
             o.onText('\n\n_Ответ обрезан провайдером._');

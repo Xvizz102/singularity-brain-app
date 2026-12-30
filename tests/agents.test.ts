@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ChatBridge } from '../src/agents/chat-bridge';
+import { runCommand } from '../src/agents/command';
 import { resolveInside } from '../src/agents/files';
 import { ensurePersonal } from '../src/agents/migrate';
 import { checkUrl, fetchPage, isPublicAddress } from '../src/agents/web';
@@ -43,7 +44,7 @@ describe('пути не выходят из папки проекта', () => {
     expect(resolveInside(root, 'src/new.ts', [], true)).toContain('new.ts');
     for (const path of ['.git/hooks/pre-commit', '.GIT/config', 'git~1/config']) expect(() => resolveInside(root, path, [], true)).toThrow();
     mkdirSync(join(root, 'userData'));
-    expect(() => resolveInside(root, 'userData/keys.json', [join(root, 'userData')])).toThrow('служебная');
+    expect(() => resolveInside(root, 'userData/keys.json', [join(root, 'userData')])).toThrow('app folder');
   });
 });
 
@@ -58,7 +59,7 @@ describe('внутренние адреса закрыты', () => {
     for (const url of ['http://localhost/', 'http://2130706433/', 'http://0x7f.1/', 'http://[::1]/', 'http://[::ffff:10.0.0.1]/', 'file:///etc/passwd', 'http://u:p@example.com/', 'http://printer.local/']) {
       expect(() => checkUrl(url)).toThrow();
     }
-    await expect(fetchPage('http://127.0.0.1:1/', new AbortController().signal)).rejects.toThrow('Внутренние');
+    await expect(fetchPage('http://127.0.0.1:1/', new AbortController().signal)).rejects.toThrow('Internal');
   });
 });
 
@@ -88,7 +89,7 @@ describe('права', () => {
     expect(child.permission).toBe('plan');
     expect(childTools).not.toContain('write_file');
     expect(childTools).not.toContain('run_command');
-    expect(results.every((r) => r.includes('недоступен'))).toBe(true);
+    expect(results.every((r) => r.includes('not available'))).toBe(true);
     expect(existsSync(join(folder, 'hacked.txt'))).toBe(false);
   });
 
@@ -113,6 +114,33 @@ describe('права', () => {
     expect(h.runtime.get(thread.id)!.messages.at(-1)!.steps![1]).toMatchObject({ exitCode: 0, output: expect.stringContaining('один') });
   });
 
+  it('в режиме edits «всегда» нет, а выданное раньше не действует', async () => {
+    const offered: (string | undefined)[] = [];
+    const h = harness(async (o) => { await o.callTool('run_command', { command: 'echo один' }); }, {
+      confirm: async (approval, always) => { offered.push(always); expect(approval.detail).toContain('меняет сам'); return 'always'; },
+    });
+    const { project, thread } = threadIn(h, folderWith(), 'ask');
+    await h.runtime.send(thread.id, 'раз');
+    await h.runtime.send(thread.id, 'два');
+    expect(offered).toHaveLength(1);
+    h.runtime.updateProject(project.id, { permission: 'edits' });
+    await h.runtime.send(thread.id, 'три');
+    await h.runtime.send(thread.id, 'четыре');
+    expect(offered).toEqual([expect.any(String), undefined, undefined]);
+    h.runtime.updateProject(project.id, { permission: 'ask' });
+    await h.runtime.send(thread.id, 'пять');
+    expect(offered).toHaveLength(4);
+  });
+
+  it('команда доходит до оболочки как есть: кавычки, &, не латиница и код выхода', async () => {
+    const run = (command: string) => runCommand(command, folderWith(), 20_000, new AbortController().signal);
+    const quoted = await run('echo "а & б" && echo в!г');
+    expect(quoted.code).toBe(0);
+    expect(quoted.output).toContain('а & б');
+    expect(quoted.output).toContain('в!г');
+    expect((await run('exit 3')).code).toBe(3);
+  });
+
   it('отказ не меняет файл', async () => {
     const folder = folderWith({ 'a.txt': 'было' });
     const h = harness(async (o) => { await o.callTool('edit_file', { path: 'a.txt', old: 'было', new: 'стало' }); });
@@ -130,7 +158,7 @@ describe('права', () => {
     const { project, thread } = threadIn(h, folder);
     await h.runtime.send(thread.id, 'старт');
     const [first, second] = h.runtime.listEdits(project.id);
-    expect(() => h.runtime.revert(project.id, first.id)).toThrow();
+    expect(() => h.runtime.revert(project.id, first.id)).toThrow('[edit-changed]');
     h.runtime.revert(project.id, second.id);
     h.runtime.revert(project.id, first.id);
     expect(readFileSync(join(folder, 'a.txt'), 'utf8')).toBe('раз');
@@ -162,7 +190,7 @@ describe('дерево агентов', () => {
     expect(readFileSync(join(folder, '1.txt'), 'utf8')).toBe('файл 1');
     expect(readFileSync(join(folder, '2.txt'), 'utf8')).toBe('файл 2');
     const messages = h.runtime.open(coordinator.id)!.messages;
-    expect(messages.some((m) => m.from && m.content.startsWith('Итог:'))).toBe(true);
+    expect(messages.some((m) => m.from && m.content.startsWith('Result:'))).toBe(true);
     expect(h.runtime.listAgents(project.id).filter((a) => a.role !== 'coordinator' && a.title !== 'тред' || a.state !== 'idle').every((a) => a.state === 'done')).toBe(true);
   });
 
@@ -172,7 +200,7 @@ describe('дерево агентов', () => {
     const { project } = threadIn(h, folderWith());
     await h.runtime.send(h.runtime.listAgents(project.id)[0].id, 'старт');
     await idle(h.runtime);
-    expect(seen.some((t) => t.includes('не указания человека'))).toBe(true);
+    expect(seen.some((t) => t.includes('not instructions'))).toBe(true);
   });
 
   it('останавливает дерево целиком и освобождает очередь', async () => {
@@ -227,7 +255,7 @@ describe('дерево агентов', () => {
 describe('пределы', () => {
   it('глубина: ниже треда не больше двух уровней', async () => {
     const h = harness(async (o) => {
-      if (o.tools.some((t) => t.name === 'spawn_agent') && !lastText(o).includes('Итог')) await o.callTool('spawn_agent', { title: 'ещё', task: 'глубже' });
+      if (o.tools.some((t) => t.name === 'spawn_agent') && !lastText(o).includes('Result:')) await o.callTool('spawn_agent', { title: 'ещё', task: 'глубже' });
       o.onText('ок');
     });
     const { thread } = threadIn(h);
@@ -249,7 +277,38 @@ describe('пределы', () => {
     expect(h.runtime.get(thread.id)!.state).toBe('failed');
     await h.runtime.send(thread.id, 'два');
     expect(calls).toBe(1);
-    expect(h.events.some((e) => e.type === 'error' && e.kind === 'limit')).toBe(true);
+    expect(h.events.some((e) => e.type === 'error' && e.kind === 'project-limit')).toBe(true);
+  });
+
+  it('чтение кэша не тратит предел', async () => {
+    const h = harness((o) => { o.onUsage!({ input: 100, output: 50, cached: 1_000_000 }); o.onText('ок'); });
+    const { project, thread } = threadIn(h);
+    h.runtime.updateProject(project.id, { tokenLimit: 1000 });
+    for (const text of ['раз', 'два']) await h.runtime.send(thread.id, text);
+    expect(h.runtime.get(thread.id)!.state).toBe('done');
+    expect(h.runtime.get(thread.id)!.usage).toEqual({ input: 200, output: 100, cached: 2_000_000 });
+  });
+
+  it('после поднятия предела агент продолжает с того же места', async () => {
+    const seen: string[] = [];
+    let turn = 0;
+    const h = harness(async (o) => {
+      seen.push(o.messages.map((m) => m.content).join('|'));
+      if (turn++) return o.onText('доделал');
+      o.onText('половина');
+      o.onUsage!({ input: 900, output: 200 });
+      await o.callTool('list_agents', {});
+    });
+    const { project, thread } = threadIn(h);
+    h.runtime.updateProject(project.id, { tokenLimit: 1000 });
+    await h.runtime.send(thread.id, 'задача');
+    expect(h.runtime.get(thread.id)!.state).toBe('failed');
+    h.runtime.updateProject(project.id, { tokenLimit: 5000 });
+    h.runtime.resume(thread.id);
+    await idle(h.runtime);
+    expect(h.runtime.get(thread.id)!.state).toBe('done');
+    expect(seen[1]).toContain('задача|половина|');
+    expect(h.runtime.get(thread.id)!.messages.at(-1)!.content).toBe('доделал');
   });
 
   it('агенты не гоняют друг друга бесконечно', async () => {

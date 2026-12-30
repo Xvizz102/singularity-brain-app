@@ -10,10 +10,20 @@ export function runCommand(command: string, cwd: string, timeoutMs: number, sign
   return new Promise((resolve, reject) => {
     const windows = process.platform === 'win32';
     // На Unix своя группа процессов: остановка убивает всё дерево.
-    const child = spawn(command, { cwd, env, shell: true, detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    // На Unix своя группа процессов: остановка убивает всё дерево.
+    const options = { cwd, detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] as ['ignore', 'pipe', 'pipe'] };
+    // cmd пишет в кодировке OEM и запоминает её на всю строку, поэтому после chcp нужен новый cmd.
+    // Команда идёт через переменную с отложенной подстановкой: внешний cmd её кавычки и & не разбирает.
+    const child = windows
+      ? spawn(process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/v:on', '/c', '"chcp 65001 >nul & cmd /d /s /c "!SB_COMMAND!""'],
+        { ...options, env: { ...env, SB_COMMAND: command }, windowsVerbatimArguments: true })
+      : spawn(command, { ...options, env, shell: true });
     let output = '';
     let note = '';
-    const add = (d: Buffer) => { output = (output + d.toString()).slice(-MAX_OUTPUT); };
+    // setEncoding не разрывает букву на границе порций.
+    const add = (d: string) => { output = (output + d).slice(-MAX_OUTPUT); };
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     child.stdout.on('data', add);
     child.stderr.on('data', add);
     const kill = () => {
@@ -21,7 +31,7 @@ export function runCommand(command: string, cwd: string, timeoutMs: number, sign
       if (windows) spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true });
       else try { process.kill(-child.pid, 'SIGKILL'); } catch { /* уже завершилась */ }
     };
-    const timer = setTimeout(() => { note = `\n[остановлена по таймауту ${timeoutMs / 1000} с]`; kill(); }, timeoutMs);
+    const timer = setTimeout(() => { note = `\n[killed after ${timeoutMs / 1000}s timeout]`; kill(); }, timeoutMs);
     signal.addEventListener('abort', kill, { once: true });
     const done = () => { clearTimeout(timer); signal.removeEventListener('abort', kill); };
     child.on('error', (e) => { done(); reject(e); });
