@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { describePlan, inside, Installer } from '../src/packs/install';
 import { offerRollback } from '../src/packs';
+import { errorCode } from '../src/packs/errors';
 import { PackLibrary } from '../src/packs/library';
 import { compare } from '../src/packs/search';
 import { createToolPack, type PacksDeps } from '../src/packs/tools';
@@ -212,4 +213,20 @@ it('всё, что видит модель, на английском', () => {
   skills.create({ name: 'demo', description: 'd', body: 'b' }, { tainted: true, active: true });
   const pack = createToolPack({ skills, packs: { list: () => [] }, projectDir: () => '/p' } as unknown as PacksDeps);
   expect(JSON.stringify(pack.specs('p')) + pack.promptSection('p')).not.toMatch(/[а-яё]/i);
+});
+
+it('коды ошибок для экрана', () => {
+  const cases: [string, string][] = [
+    ['plan-expired', 'Plan expired, make a new one'],
+    ['needs-scripts', 'This package cannot be installed without running its scripts'],
+    ['install-failed-restored', 'Install aborted, project restored: registry.npmjs.org returned 404'],
+    ['install-failed-broken', 'Install failed (boom) and so did the restore: x. Rollback can be retried.'],
+    ['no-godot', 'No project.godot in the folder'], ['no-addons', 'Archive has no addons/ folder'],
+    ['not-npm', 'Project uses yarn.lock: only npm is supported'], ['server-exists', 'Server "a" already exists in .mcp.json'],
+    ['preview-expired', 'Preview expired, open the repository again'], ['bad-url', 'Expected https://github.com/owner/repo'],
+    ['repo-missing', 'github.com returned 404'], ['archive-bad', 'Unsafe path in archive: "../x"'], ['archive-bad', 'Archive looks like a decompression bomb'],
+    ['too-big', 'Archive expands to too much data'], ['offline', 'fetch failed'], ['not-found', 'registry.npmjs.org returned 404'],
+  ];
+  for (const [code, message] of cases) expect([message, errorCode(message)]).toEqual([message, code]);
+  expect(errorCode('something else')).toBeUndefined();
 });
