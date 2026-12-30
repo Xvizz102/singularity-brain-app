@@ -16,7 +16,7 @@ export function ollamaProvider(baseURL = 'http://127.0.0.1:11434'): Provider {
     async run(o: RunOptions) {
       const messages: OllamaMessage[] = [{ role: 'system', content: o.system }, ...o.messages.map((m) => ({ role: m.role, content: m.content }))];
       const tools = o.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
-      for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      for (let round = 0; round < (o.maxRounds ?? MAX_TOOL_ROUNDS); round++) {
         const response = await fetch(`${baseURL}/api/chat`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -27,7 +27,8 @@ export function ollamaProvider(baseURL = 'http://127.0.0.1:11434'): Provider {
         const reply: OllamaMessage = { role: 'assistant', content: '', thinking: '', tool_calls: [] };
         const consume = (line: string) => {
           if (!line.trim()) return;
-          const chunk = JSON.parse(line) as { error?: string; message?: Partial<OllamaMessage> };
+          const chunk = JSON.parse(line) as { error?: string; message?: Partial<OllamaMessage>; done?: boolean; prompt_eval_count?: number; eval_count?: number };
+          if (chunk.done && chunk.eval_count !== undefined) o.onUsage?.({ input: chunk.prompt_eval_count ?? 0, output: chunk.eval_count });
           if (chunk.error) throw new Error(chunk.error);
           if (chunk.message?.content) { reply.content += chunk.message.content; o.onText(chunk.message.content); }
           reply.thinking += chunk.message?.thinking ?? '';

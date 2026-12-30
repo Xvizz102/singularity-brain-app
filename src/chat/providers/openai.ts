@@ -19,18 +19,26 @@ export function openaiProvider(apiKey: string, baseURL?: string): Provider {
       const input: OpenAI.Responses.ResponseInputItem[] = o.messages.map((m) => ({ role: m.role, content: m.content }));
       const tools = o.tools.map((t) => ({ type: 'function' as const, name: t.name, description: t.description, parameters: t.inputSchema, strict: false }));
       const reasoning = /^(gpt-[5-9]|o\d)/.test(o.model);
-      for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      for (let round = 0; round < (o.maxRounds ?? MAX_TOOL_ROUNDS); round++) {
         const stream = await client.responses.create(
           {
             model: o.model, instructions: o.system, input, tools, stream: true, store: false,
             ...(reasoning ? { include: ['reasoning.encrypted_content' as const] } : {}),
+            ...(reasoning && o.effort ? { reasoning: { effort: o.effort } } : {}),
           },
           { signal: o.signal },
         );
         let output: OpenAI.Responses.ResponseOutputItem[] | undefined;
         for await (const event of stream) {
           if (event.type === 'response.output_text.delta') o.onText(event.delta);
-          else if (event.type === 'response.completed') output = event.response.output;
+          else if (event.type === 'response.completed') {
+            output = event.response.output;
+            const u = event.response.usage;
+            if (u) {
+              const cached = u.input_tokens_details?.cached_tokens ?? 0;
+              o.onUsage?.({ input: u.input_tokens - cached, output: u.output_tokens, cached });
+            }
+          }
           else if (event.type === 'response.incomplete') {
             o.onText('\n\n_Ответ обрезан провайдером._');
             return;

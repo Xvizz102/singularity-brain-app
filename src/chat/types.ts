@@ -1,3 +1,4 @@
+import type { Effort, Usage } from '../shared/agents';
 import type { ChatMessage, ToolSpec } from '../shared/types';
 
 export interface RunOptions {
@@ -8,6 +9,10 @@ export interface RunOptions {
   callTool(name: string, args: unknown): Promise<{ text: string; isError?: boolean }>;
   onText(delta: string): void;
   signal: AbortSignal;
+  effort?: Effort;
+  /** Сколько раз подряд модель может звать инструменты. */
+  maxRounds?: number;
+  onUsage?(usage: Usage): void;
 }
 
 export interface Provider {
