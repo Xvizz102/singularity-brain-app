@@ -99,7 +99,10 @@ export function walk(root: string, dir: string, max = 2000): { files: string[]; 
   const queue = [dir];
   while (queue.length) {
     const at = queue.shift()!;
-    for (const entry of readdirSync(at, { withFileTypes: true })) {
+    let entries;
+    // Одна закрытая подпапка не должна ронять весь обход.
+    try { entries = readdirSync(at, { withFileTypes: true }); } catch (e) { if (at === dir) throw e; continue; }
+    for (const entry of entries) {
       if (entry.isDirectory() && !SKIP.has(entry.name)) queue.push(join(at, entry.name));
       else if (entry.isFile()) {
         if (files.length >= max) return { files, cut: true };
