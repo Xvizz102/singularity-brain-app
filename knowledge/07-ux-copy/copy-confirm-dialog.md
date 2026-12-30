@@ -1,6 +1,6 @@
 ---
 id: copy-confirm-dialog
-title: "Диалог называет объект и последствие"
+title: "A dialog names the object and the consequence"
 category: 07-ux-copy
 kind: do
 tags: ["copy", "components"]
@@ -8,17 +8,17 @@ links: ["confirm-destructive", "button-verb"]
 sources: ["https://www.nngroup.com/articles/confirmation-dialog/"]
 ---
 
-## Правило
-Заголовок с действием, последствие одной фразой, кнопки с глаголами.
+## Rule
+Title with the action, consequence in one sentence, buttons with verbs.
 
-## Почему
-Yes/No требуют перечитывать вопрос.
+## Why
+Yes/No forces rereading the question.
 
-## Хорошо
-«Удалить файл? Вернуть будет нельзя.» «Удалить» / «Оставить».
+## Good
+"Delete the file? It cannot be restored." "Delete" / "Keep".
 
-## Плохо
-«Вы уверены?» «Да» / «Нет».
+## Bad
+"Are you sure?" "Yes" / "No".
 
-## Как проверить
-По одним кнопкам понятен выбор.
+## How to check
+The choice is clear from the buttons alone.

@@ -1,6 +1,6 @@
 ---
 id: game-no-mixed-styles
-title: "Не смешивай стили ассетов"
+title: "Do not mix asset styles"
 category: 17-game-art
 kind: dont
 tags: ["games", "art", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["game-art-bible"]
 sources: []
 ---
 
-## Правило
-Без смеси фотореализма, пиксель-арта и случайных генераций.
+## Rule
+No mix of photorealism, pixel art and random generations.
 
-## Почему
-Это выдаёт сборку из стоков и генератора.
+## Why
+It gives away an assembly of stock and generator output.
 
-## Хорошо
-Один пиксельный масштаб везде.
+## Good
+One pixel scale everywhere.
 
-## Плохо
-Пиксели разного размера и глянцевые 3D-иконки.
+## Bad
+Pixels of different sizes and glossy 3D icons.
 
-## Как проверить
-Скриншот похож на одну игру.
+## How to check
+A screenshot looks like one game.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

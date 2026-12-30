@@ -1,6 +1,6 @@
 ---
 id: proximity-grouping
-title: "Связанное ближе, чужое дальше"
+title: "Related closer, unrelated farther"
 category: 02-layout
 kind: do
 tags: ["layout", "hierarchy"]
@@ -8,20 +8,20 @@ links: ["spacing-scale", "form-single-column"]
 sources: []
 ---
 
-## Правило
-Расстояние внутри группы меньше расстояния между группами, минимум в 2 раза.
+## Rule
+Spacing inside a group is smaller than between groups, by at least 2x.
 
-## Почему
-Близость читается раньше рамок и заголовков.
+## Why
+Proximity reads before borders and headings.
 
-## Хорошо
-8px между label и полем, 24px между полями.
+## Good
+8px between label and field, 24px between fields.
 
-## Плохо
-Везде по 16px, непонятно, чья подпись.
+## Bad
+16px everywhere, unclear whose label is whose.
 
-## Как проверить
-Прищурься или размой скриншот: группы должны различаться.
+## How to check
+Squint or blur the screenshot: groups must be distinguishable.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

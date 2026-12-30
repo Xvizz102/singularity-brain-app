@@ -1,6 +1,6 @@
 ---
 id: game-pause-anywhere
-title: "Пауза и свой темп"
+title: "Pause and your own pace"
 category: 15-game-core-loop
 kind: do
 tags: ["games", "feel", "mobile"]
@@ -8,17 +8,17 @@ links: ["game-save-everything"]
 sources: ["https://gameaccessibilityguidelines.com/basic/"]
 ---
 
-## Правило
-Одиночную игру можно поставить на паузу; текст ждёт игрока.
+## Rule
+A single-player game can be paused; text waits for the player.
 
-## Почему
-Телефон звонит, люди читают по-разному.
+## Why
+Phones ring, people read at different speeds.
 
-## Хорошо
-Свернул, вернулся на паузе.
+## Good
+Minimized, came back to a paused game.
 
-## Плохо
-Диалог уезжает по таймеру.
+## Bad
+Dialogue moves on by timer.
 
-## Как проверить
-Сверни приложение посреди боя.
+## How to check
+Minimize the app mid-fight.

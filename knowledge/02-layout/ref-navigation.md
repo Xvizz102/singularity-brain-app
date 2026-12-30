@@ -1,6 +1,6 @@
 ---
 id: ref-navigation
-title: "Эталон: навигация"
+title: "Reference: navigation"
 category: 02-layout
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["size-classes", "safe-areas", "focus-visible", "name-role-value", "targe
 sources: []
 ---
 
-## Структура сверху вниз
-Ссылка «к содержимому», nav с 4 разделами, текущий отмечен `aria-current`, затем main.
+## Structure, top to bottom
+"Skip to content" link, nav with 4 sections, current one marked with `aria-current`, then main.
 
-## Размеры и отступы
-Пункт от 44px. Боковая панель 14rem.
+## Sizes and spacing
+Item at least 44px. Sidebar 14rem.
 
-## Шрифты
+## Fonts
 16px.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Текущий: фон, жирность и `aria-current="page"`. Фокус виден.
+## States
+Current: background, weight and `aria-current="page"`. Focus is visible.
 
-## Телефон и компьютер
-375: нижняя панель. От 52rem: боковая слева.
+## Phone and desktop
+375: bottom bar. From 52rem: left sidebar.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -68,8 +67,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Из клавиатуры skip-ссылка первая.
+## How to check
+From the keyboard the skip link comes first.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

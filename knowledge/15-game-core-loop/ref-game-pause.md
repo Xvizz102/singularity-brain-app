@@ -1,6 +1,6 @@
 ---
 id: ref-game-pause
-title: "Эталон: пауза"
+title: "Reference: pause"
 category: 15-game-core-loop
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-pause-anywhere", "dialog-native", "game-save-everything"]
 sources: []
 ---
 
-## Структура сверху вниз
-«Пауза», «Продолжить», «Настройки», «Выйти в меню» с пояснением о сохранении.
+## Structure, top to bottom
+"Pause", "Continue", "Settings", "Quit to menu" with a note about saving.
 
-## Размеры и отступы
-Кнопки 48px на всю ширину панели 20rem.
+## Sizes and spacing
+48px buttons at full width of a 20rem panel.
 
-## Шрифты
-20px заголовок.
+## Fonts
+20px heading.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Открывается по кнопке, Escape и при сворачивании; после «Продолжить» отсчёт, если игра быстрая.
+## States
+Opens by button, Escape and on minimize; after "Continue" a countdown if the game is fast.
 
-## Телефон и компьютер
-Панель по центру на всех ширинах.
+## Phone and desktop
+Centered panel at all widths.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -62,8 +61,8 @@ dialog{width:min(20rem,100% - 2rem);background:var(--panel);color:var(--text);bo
 </html>
 ```
 
-## Как проверить
-Сверни игру: она на паузе.
+## How to check
+Minimize the game: it is paused.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

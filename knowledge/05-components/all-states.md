@@ -1,6 +1,6 @@
 ---
 id: all-states
-title: "У компонента есть все состояния"
+title: "A component has all states"
 category: 05-components
 kind: do
 tags: ["components", "states"]
@@ -8,20 +8,20 @@ links: ["empty-states", "loading-feedback", "disabled-avoid"]
 sources: []
 ---
 
-## Правило
-Описаны default, hover, focus, active, disabled, loading, empty, error.
+## Rule
+default, hover, focus, active, disabled, loading, empty, error are described.
 
-## Почему
-Забытое состояние всплывает у пользователя.
+## Why
+A forgotten state surfaces at the user's end.
 
-## Хорошо
-Список с пустым, загрузочным и ошибочным видом.
+## Good
+A list with empty, loading and error views.
 
-## Плохо
-Только «счастливый» макет.
+## Bad
+Only the "happy path" mockup.
 
-## Как проверить
-Открой каждое состояние в сторибуке или тестом.
+## How to check
+Open every state in Storybook or by test.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

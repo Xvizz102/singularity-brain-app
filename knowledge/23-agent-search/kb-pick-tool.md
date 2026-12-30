@@ -1,6 +1,6 @@
 ---
 id: kb-pick-tool
-title: "Выбирай инструмент базы по вопросу"
+title: "Pick the knowledge tool by the question"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base", "mcp"]
@@ -8,17 +8,17 @@ links: ["kb-run-brief", "kb-checklist-trap", "kb-cite-id"]
 sources: ["https://modelcontextprotocol.io/specification/2025-06-18/server/tools"]
 ---
 
-## Правило
-Не знаешь разделы: `list_categories`. Ищешь правило: `search_knowledge`. Знаешь id: `get_note`. Перед сдачей: `get_checklist`.
+## Rule
+Do not know the sections: `list_categories`. Looking for a rule: `search_knowledge`. Know the id: `get_note`. Before handing over: `get_checklist`.
 
-## Почему
-Поиск отдаёт только начало текста, полное правило лежит в `get_note`.
+## Why
+Search returns only the start of the text; the full rule is in `get_note`.
 
-## Хорошо
-`search_knowledge {"query":"CSRF"}`, затем `get_note {"id":"csrf-protection"}`.
+## Good
+`search_knowledge {"query":"CSRF"}`, then `get_note {"id":"csrf-protection"}`.
 
-## Плохо
-Применить правило по первым 200 символам из выдачи.
+## Bad
+Applying a rule from the first 200 characters of the results.
 
-## Как проверить
-Каждое применённое правило прочитано через `get_note` или `brief`.
+## How to check
+Every applied rule was read via `get_note` or `brief`.

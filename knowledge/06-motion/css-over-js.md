@@ -1,6 +1,6 @@
 ---
 id: css-over-js
-title: "Сначала CSS-анимации"
+title: "CSS animations first"
 category: 06-motion
 kind: do
 tags: ["motion", "performance"]
@@ -8,17 +8,17 @@ links: ["animate-transform-opacity"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance"]
 ---
 
-## Правило
-CSS transitions/animations, JS через `requestAnimationFrame` только для сложного.
+## Rule
+CSS transitions/animations; JS via `requestAnimationFrame` only for complex cases.
 
-## Почему
-Так советует MDN; rAF встаёт в фоновой вкладке, setInterval нет.
+## Why
+MDN advises this; rAF pauses in a background tab, setInterval does not.
 
-## Хорошо
+## Good
 `transition: opacity 150ms`.
 
-## Плохо
-`setInterval` двигает `style.left`.
+## Bad
+`setInterval` moving `style.left`.
 
-## Как проверить
-Поиск `setInterval` рядом со `style`.
+## How to check
+Search for `setInterval` next to `style`.

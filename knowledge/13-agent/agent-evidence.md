@@ -1,6 +1,6 @@
 ---
 id: agent-evidence
-title: "Показывай вывод, а не слова"
+title: "Show output, not words"
 category: 13-agent
 kind: do
 tags: ["agent"]
@@ -8,17 +8,17 @@ links: ["agent-define-done", "agent-report-honestly"]
 sources: ["https://code.claude.com/docs/en/best-practices"]
 ---
 
-## Правило
-В отчёте команда и результат.
+## Rule
+The report has the command and the result.
 
-## Почему
-«Все тесты прошли» без вывода не проверить.
+## Why
+"All tests passed" without output cannot be verified.
 
-## Хорошо
-«`npm test`: 41 passed, 0 failed».
+## Good
+"`npm test`: 41 passed, 0 failed".
 
-## Плохо
-«Всё протестировано».
+## Bad
+"Everything is tested".
 
-## Как проверить
-Каждое утверждение с доказательством.
+## How to check
+Every claim has evidence.

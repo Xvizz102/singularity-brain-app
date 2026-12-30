@@ -6,3 +6,4 @@ export const sharedDir = (): string => process.env.SINGULARITY_HOME || join(home
 export const scriptsDir = (): string => join(sharedDir(), 'scripts');
 export const sharedConfigPath = (): string => join(sharedDir(), 'config.json');
 export const activityPath = (): string => join(sharedDir(), 'activity.jsonl');
+export const overlayDir = (key: string): string => join(sharedDir(), 'overlay', key);

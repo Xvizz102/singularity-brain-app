@@ -1,6 +1,6 @@
 ---
 id: ref-game-level-select
-title: "Эталон: выбор уровня"
+title: "Reference: level select"
 category: 16-game-progression-economy
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-progression-needed", "color-not-only", "game-early-levels-cheap"]
 sources: []
 ---
 
-## Структура сверху вниз
-Название мира, прогресс, сетка уровней (номер, звёзды или замок), «Играть» следующий.
+## Structure, top to bottom
+World name, progress, grid of levels (number, stars or lock), "Play" the next one.
 
-## Размеры и отступы
-Ячейка от 72px, gap 12px.
+## Sizes and spacing
+Cell at least 72px, gap 12px.
 
-## Шрифты
-Номер 20px.
+## Fonts
+Number 20px.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Пройден (звёзды), текущий (рамка и слово), закрыт (замок и условие открытия).
+## States
+Cleared (stars), current (border and word), locked (lock and unlock condition).
 
-## Телефон и компьютер
-375: 4 колонки. 1440: колонка 36rem.
+## Phone and desktop
+375: 4 columns. 1440: 36rem column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -62,8 +61,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Понятно, что открыть и как, без подсказок.
+## How to check
+It is clear what to open and how, without hints.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

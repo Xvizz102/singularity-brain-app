@@ -1,6 +1,6 @@
 ---
 id: code-find-callers
-title: "Перед правкой найди все вызовы"
+title: "Find all callers before editing"
 category: 23-agent-search
 kind: do
 tags: ["search", "code"]
@@ -8,17 +8,17 @@ links: ["code-find-by-name", "small-changes"]
 sources: ["https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md", "https://docs.github.com/en/search-github/github-code-search/understanding-github-code-search-syntax"]
 ---
 
-## Правило
-`rg -nF 'имя('` и `rg -n -w 'имя'` по всему репозиторию, включая тесты и конфиги.
+## Rule
+`rg -nF 'имя('` and `rg -n -w 'имя'` across the whole repository, tests and configs included.
 
-## Почему
-Пропущенный вызов ломается после мержа.
+## Why
+A missed call breaks after merge.
 
-## Хорошо
+## Good
 `rg -nF 'loadKnowledge(' src tests scripts`.
 
-## Плохо
-Поменять сигнатуру, посмотрев один файл.
+## Bad
+Changing a signature after looking at one file.
 
-## Как проверить
-Число найденных мест совпадает с числом проверенных.
+## How to check
+The number of places found equals the number checked.

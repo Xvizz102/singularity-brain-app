@@ -12,7 +12,7 @@ const MODES: { id: PermissionMode; title: string; text: string }[] = [
 ];
 
 /** Всё о проекте на одном экране. Поля сохраняются сами, когда из них выходят. */
-export const projectScreen: Factory = (el, context) => {
+export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) => {
   let saved = 0, run = 0;
   const status = h('p', { class: 'state good', role: 'status' });
 
@@ -23,7 +23,9 @@ export const projectScreen: Factory = (el, context) => {
     if (mine !== run || !fresh) return;
     context.world.setProject(fresh);
     const servers = (await brain.settings()).mcpServers.map((s) => s.name);
-    if (mine === run) render(fresh, servers);
+    if (mine !== run) return;
+    render(fresh, servers);
+    if (view.focus) { const limit = el.querySelector<HTMLInputElement>('#token-limit')!; limit.scrollIntoView({ block: 'center' }); limit.focus(); delete view.focus; }
   }
   async function save(p: Project, patch: ProjectPatch): Promise<Project> {
     try {
@@ -85,7 +87,7 @@ export const projectScreen: Factory = (el, context) => {
         h('section', {}, h('h2', {}, 'MCP-серверы'), ...(tools.length ? tools : [h('p', { class: 'soft' }, 'Подключённых серверов нет. Их добавляют в общих настройках.')])),
         spending(p),
         h('section', {}, h('h2', {}, 'Убрать проект'), h('div', { class: 'row' },
-          h('button', { type: 'button', on: { click: () => void save(p, { archived: true }).then(() => context.go({ name: 'galaxy' })) } }, 'В архив'),
+          h('button', { type: 'button', on: { click: () => void save(p, { archived: true }).then(() => { context.go({ name: 'galaxy' }); context.gone(); }) } }, 'В архив'),
           h('button', { type: 'button', class: 'danger', on: { click: () => void remove(p) } }, 'Удалить проект')),
         h('p', { class: 'soft' }, 'Архив прячет проект из списка, вернуть его можно через быстрый переход. Файлы в папке не трогает ни то, ни другое.'))));
   }
@@ -93,22 +95,24 @@ export const projectScreen: Factory = (el, context) => {
   function spending(p: Project): HTMLElement {
     const { input, output } = context.world.usage(p.id), total = input + output;
     const top = context.world.inProject(p.id).sort((a, b) => cost(b) - cost(a)).filter((a) => cost(a) > 0).slice(0, 5);
-    const limit = h('input', { type: 'number', min: '0', step: '100000', inputMode: 'numeric', value: p.tokenLimit ? String(p.tokenLimit) : '', placeholder: 'По умолчанию' });
-    limit.addEventListener('change', () => void save(p, { tokenLimit: Number(limit.value) || undefined }).then((next) => { p = next; }));
+    const limit = h('input', { id: 'token-limit', type: 'number', min: '1000', step: '100000', inputMode: 'numeric', value: p.tokenLimit ? String(p.tokenLimit) : '', placeholder: 'По умолчанию' });
+    limit.addEventListener('change', () => void save(p, { tokenLimit: limit.value ? Math.max(1000, Math.round(Number(limit.value))) : undefined }).then((next) => { p = next; }));
     return h('section', {}, h('h2', {}, 'Расход токенов'),
       h('p', {}, h('b', { class: 'big' }, tokens(total)), h('span', { class: 'soft' }, ` прочитано ${tokens(input)}, написано ${tokens(output)}`)),
       p.tokenLimit ? h('div', { class: 'meter', role: 'meter', 'aria-label': 'Израсходовано от предела', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.min(100, Math.round((total / p.tokenLimit) * 100))) }, bar(total / p.tokenLimit, total / p.tokenLimit > 0.85)) : '',
       top.length > 0 && h('ul', { class: 'spend' }, ...top.map((a) => h('li', {}, h('button', { type: 'button', on: { click: () => context.open(a.id) } }, stateMark(a), h('span', {}, a.title), h('small', {}, tokens(cost(a)))), h('div', { class: 'meter' }, bar(cost(a) / cost(top[0])))))),
-      field('Предел на проект', limit, 'Когда токены кончатся, агенты остановятся и спросят вас.'));
+      field('Предел на проект', limit, 'Сколько токенов можно потратить всего. Когда они кончатся, агенты остановятся, пока вы не поднимете предел.'));
   }
   const cost = (a: AgentInfo) => a.usage.input + a.usage.output;
   const bar = (part: number, hot = false) => { const i = h('i', { class: hot ? 'hot' : '' }); i.style.width = `${Math.min(100, part * 100)}%`; return i; };
 
   async function remove(p: Project): Promise<void> {
-    if (!confirm(`Удалить проект «${p.name}»? Пропадут все его чаты и память. Файлы в папке останутся.`)) return;
-    await brain.deleteProject(p.id);
+    // Спрашивает и может отказать главный процесс, поэтому итог проверяем по списку.
+    try { await brain.deleteProject(p.id); } catch (e) { status.className = 'state bad'; status.textContent = errorText(e); return; }
+    if ((await brain.projects()).some((x) => x.id === p.id)) return;
     context.world.removeProject(p.id);
     context.go({ name: 'galaxy' });
+    context.gone();
   }
   return { draw, switched: () => void draw(), leave: () => { (document.activeElement as HTMLElement | null)?.blur?.(); return true; } };
 };

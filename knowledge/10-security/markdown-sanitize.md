@@ -1,6 +1,6 @@
 ---
 id: markdown-sanitize
-title: "Санируй вывод модели и Markdown"
+title: "Sanitize model output and Markdown"
 category: 10-security
 kind: do
 tags: ["security", "xss", "llm"]
@@ -8,17 +8,17 @@ links: ["no-innerhtml", "prompt-injection"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html", "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"]
 ---
 
-## Правило
-HTML из Markdown чистится; внешние картинки из ответов модели не грузятся сами.
+## Rule
+HTML from Markdown is cleaned; external images from model replies do not load by themselves.
 
-## Почему
-Картинка с данными в URL уносит секрет.
+## Why
+An image with data in its URL carries a secret away.
 
-## Хорошо
-Рендер через sanitizer и allowlist URL.
+## Good
+Render through a sanitizer and a URL allowlist.
 
-## Плохо
-Ответ модели прямо в DOM.
+## Bad
+Model reply straight into the DOM.
 
-## Как проверить
-Вставь `<img src=x onerror=alert(1)>`.
+## How to check
+Insert `<img src=x onerror=alert(1)>`.

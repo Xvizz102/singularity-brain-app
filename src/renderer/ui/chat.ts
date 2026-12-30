@@ -2,7 +2,7 @@ import type { Agent, AgentInfo, Id } from '../../shared/agents';
 import type { ChatMessage, ErrorKind } from '../../shared/types';
 import { renderMarkdown } from '../markdown';
 import type { World } from '../world';
-import { $, brain, copyButton, errorText, h, icon, iconButton, label, stateMark, STATES } from './dom';
+import { $, brain, copyButton, errorText, h, icon, iconButton, label, stateMark, STATES, tokens } from './dom';
 import { explain, type ModelPicker, modelLabel, modelText } from './models';
 import { stepsBlock } from './steps';
 
@@ -14,7 +14,7 @@ const EXAMPLES: Record<string, string[]> = {
   thread: ['Прочитай файлы проекта и предложи план', 'Найди в базе правила для этой задачи'],
 };
 
-interface Hooks { settings(): void; open(id: Id): void; asked(id: Id): void; remove(id: Id): void; crew(): void }
+interface Hooks { settings(): void; open(id: Id): void; asked(id: Id): void; remove(id: Id): void; crew(): void; limit(): void }
 
 /** Чат выбранного агента: координатора, треда или субагента. */
 export class ChatPanel {
@@ -141,7 +141,7 @@ export class ChatPanel {
       ...(back ? [iconButton('back', `Вернуться: ${back.role === 'coordinator' ? 'координатор' : back.title}`, () => this.on.open(back.id))] : []),
       h('div', { class: 'who' },
         h('h2', {}, stateMark(agent), h('span', { title: agent.title }, agent.role === 'coordinator' ? project?.name ?? agent.title : agent.title)),
-        h('p', {}, [STATES[agent.state], agent.role === 'coordinator' ? 'координатор' : `${agent.role === 'subagent' ? 'субагент' : 'тред'} в «${project?.name ?? ''}»`].join(', '))),
+        h('p', {}, [this.world.pending(agent) ? 'Ждёт своих агентов' : STATES[agent.state], agent.role === 'coordinator' ? 'координатор' : `${agent.role === 'subagent' ? 'субагент' : 'тред'} в «${project?.name ?? ''}»`].join(', '))),
       ...(agent.role === 'coordinator' ? [] : [iconButton('trash', 'Удалить', () => this.on.remove(agent.id))]),
       h('button', { type: 'button', class: 'icon', id: 'hide-chat', 'data-hide-chat': '' }, icon('hide')));
     label($('hide-chat'), 'hide', 'Свернуть чат');
@@ -162,7 +162,7 @@ export class ChatPanel {
       h('div', { class: `ask ${cls}`, role: 'status' }, h('div', {}, h('b', {}, title), h('p', {}, text)), ...buttons);
     $('attention').replaceChildren(...(
       agent.state === 'needs_you' ? [approval
-        ? strip('', 'Ждёт разрешения в системном окне', approval.summary)
+        ? strip('', 'Ждёт разрешения в системном окне', this.world.request(agent.id)!)
         : strip('', 'Агент ждёт ответа', 'Напишите его в поле ниже, и работа продолжится.')]
       : agent.state === 'stopped' ? [strip('calm', 'Остановлен', 'Переписка сохранена, можно продолжить с того же места.', h('button', { type: 'button', on: { click: () => void brain.resumeAgent(agent.id) } }, 'Продолжить'))]
       : []));
@@ -170,7 +170,7 @@ export class ChatPanel {
 
   /** Пока агент занят и поле пустое, на месте отправки стоит остановка. */
   private buttons(): void {
-    const working = this.info?.state === 'working' || this.info?.state === 'needs_you', empty = !input.value.trim();
+    const info = this.info, working = Boolean(info && (info.state === 'working' || (info.state === 'needs_you' && this.world.approvalOf(info.id)) || (info.role !== 'coordinator' && this.world.pending(info)))), empty = !input.value.trim();
     $('stop').hidden = !(working && empty);
     $('send').hidden = working && empty;
     $('composer').toggleAttribute('inert', !this.agent);
@@ -241,12 +241,23 @@ export class ChatPanel {
   }
 
   private failure(f: { kind: ErrorKind; message: string }, agent: AgentInfo): HTMLElement {
+    const again = (text: string, cls = '') => h('button', { type: 'button', class: cls, on: { click: () => { this.world.failures.delete(agent.id); this.render(); void brain.resumeAgent(agent.id); } } }, text);
+    // Предел проекта и пауза это не лимит провайдера: сменой модели их не обойти.
+    if (f.kind === 'limit' && /предел токенов/i.test(f.message)) {
+      const { input: read, output } = this.world.usage(agent.projectId), limit = this.world.project(agent.projectId)?.tokenLimit;
+      return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, 'Проект потратил все токены'),
+        h('p', {}, `Израсходовано ${tokens(read + output)}${limit ? ` при пределе ${tokens(limit)}` : ''}. Поднимите предел в настройках проекта, потом нажмите «Продолжить».`),
+        h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', on: { click: this.on.limit } }, 'Поднять предел'), again('Продолжить')));
+    }
+    if (f.kind === 'limit' && /без человека/.test(f.message)) {
+      return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, 'Агенты взяли паузу'), h('p', {}, 'Они долго работали без вас. Проверьте, туда ли всё идёт, и продолжите.'), h('div', { class: 'row' }, again('Продолжить', 'primary')));
+    }
     const t = explain(f.kind, agent.model.provider, f.message);
     return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, t.title), h('p', {}, t.text),
       h('div', { class: 'row' },
         t.action === 'settings' && h('button', { type: 'button', class: 'primary', on: { click: this.on.settings } }, 'Открыть ключи'),
         t.action === 'models' && h('button', { type: 'button', class: 'primary', on: { click: () => $('model-button').click() } }, 'Выбрать модель'),
-        h('button', { type: 'button', on: { click: () => { this.world.failures.delete(agent.id); this.render(); void brain.resumeAgent(agent.id); } } }, 'Повторить')));
+        again('Повторить')));
   }
 
   private empty(agent: AgentInfo): HTMLElement {

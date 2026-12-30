@@ -1,6 +1,6 @@
 ---
 id: game-progression-needed
-title: "У игрока растёт что-то заметное"
+title: "Something visible grows for the player"
 category: 16-game-progression-economy
 kind: do
 tags: ["games", "progression"]
@@ -8,17 +8,17 @@ links: ["game-early-levels-cheap", "game-core-three-parts"]
 sources: ["https://create.roblox.com/docs/production/game-design/core-loops"]
 ---
 
-## Правило
-Уровни, инструменты или территории, меняющие игру.
+## Rule
+Levels, tools or areas that change the game.
 
-## Почему
-Цикл без прогрессии повторяется впустую.
+## Why
+A loop without progression repeats for nothing.
 
-## Хорошо
-Новая удочка открывает новый пруд.
+## Good
+A new rod opens a new pond.
 
-## Плохо
-Растёт только число очков.
+## Bad
+Only the score number grows.
 
-## Как проверить
-Чем 10-я минута отличается от первой.
+## How to check
+How minute 10 differs from the first one.

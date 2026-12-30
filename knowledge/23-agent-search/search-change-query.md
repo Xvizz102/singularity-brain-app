@@ -1,6 +1,6 @@
 ---
 id: search-change-query
-title: "Не повторяй тот же запрос"
+title: "Do not repeat the same query"
 category: 23-agent-search
 kind: dont
 tags: ["search", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["kb-empty-result", "code-stop-rule"]
 sources: []
 ---
 
-## Правило
-После неудачи меняй слова, источник или инструмент.
+## Rule
+After a failure change the words, the source or the tool.
 
-## Почему
-Тот же вход даёт тот же выход.
+## Why
+The same input gives the same output.
 
-## Хорошо
-Полная фраза, потом кусок ошибки, потом issues.
+## Good
+Full phrase, then a piece of the error, then issues.
 
-## Плохо
-Пять одинаковых вызовов подряд.
+## Bad
+Five identical calls in a row.
 
-## Как проверить
-В истории нет двух одинаковых неудачных запросов.
+## How to check
+History has no two identical failed queries.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

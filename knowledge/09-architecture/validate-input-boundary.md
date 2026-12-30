@@ -1,6 +1,6 @@
 ---
 id: validate-input-boundary
-title: "Разбирай данные на границе"
+title: "Parse data at the boundary"
 category: 09-architecture
 kind: do
 tags: ["code", "security"]
@@ -8,17 +8,17 @@ links: ["validate-server-side", "no-any"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"]
 ---
 
-## Правило
-Всё извне проходит схему; при провале отклоняется целиком.
+## Rule
+Everything from outside passes a schema; on failure it is rejected as a whole.
 
-## Почему
-Внутри код может доверять типам.
+## Why
+Inside, the code can trust the types.
 
-## Хорошо
+## Good
 `const order = OrderSchema.parse(body)`.
 
-## Плохо
+## Bad
 `const order = body as Order`.
 
-## Как проверить
-Пошли мусор в каждый вход.
+## How to check
+Send garbage into every input.

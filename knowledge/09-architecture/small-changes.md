@@ -1,6 +1,6 @@
 ---
 id: small-changes
-title: "Маленький самодостаточный дифф"
+title: "Small self-contained diff"
 category: 09-architecture
 kind: do
 tags: ["code", "process"]
@@ -8,17 +8,17 @@ links: ["review-looks-for", "agent-small-steps"]
 sources: ["https://google.github.io/eng-practices/review/developer/small-cls.html"]
 ---
 
-## Правило
-Одно изменение за раз; около 100 строк нормально, 1000 обычно слишком.
+## Rule
+One change at a time; about 100 lines is normal, 1000 is usually too many.
 
-## Почему
-Маленькое ревьюят внимательно и откатывают без боли.
+## Why
+Small changes get careful review and painless rollback.
 
-## Хорошо
-Отдельно рефакторинг, отдельно фича.
+## Good
+Refactoring separate, feature separate.
 
-## Плохо
-40 файлов «поправил всё».
+## Bad
+40 files of "fixed everything".
 
-## Как проверить
+## How to check
 `git diff --stat`.

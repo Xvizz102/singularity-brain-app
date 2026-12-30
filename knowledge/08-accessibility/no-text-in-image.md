@@ -1,6 +1,6 @@
 ---
 id: no-text-in-image
-title: "Не вшивай текст в картинки"
+title: "Do not bake text into images"
 category: 08-accessibility
 kind: dont
 tags: ["a11y", "images"]
@@ -8,17 +8,17 @@ links: ["alt-text", "zoom-200"]
 sources: ["https://www.w3.org/TR/WCAG22/#non-text-content"]
 ---
 
-## Правило
-Текст верстай текстом.
+## Rule
+Set text as text.
 
-## Почему
-Его не увеличить, не перевести и не прочитать скринридером.
+## Why
+Image text cannot be enlarged, translated or read by a screen reader.
 
-## Хорошо
-Заголовок HTML поверх фона.
+## Good
+An HTML heading over a background.
 
-## Плохо
-Баннер PNG с ценой.
+## Bad
+A PNG banner with a price.
 
-## Как проверить
-Выдели текст мышью.
+## How to check
+Select the text with the mouse.

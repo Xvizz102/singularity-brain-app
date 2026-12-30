@@ -1,6 +1,6 @@
 ---
 id: game-measure-retention
-title: "Меряй D1, D7, D30"
+title: "Measure D1, D7, D30"
 category: 19-game-retention-social
 kind: do
 tags: ["games", "retention", "analytics"]
@@ -8,17 +8,17 @@ links: ["game-update-cadence", "ftue-under-5-min"]
 sources: ["https://create.roblox.com/docs/production/analytics/retention"]
 ---
 
-## Правило
-Считай возвраты на 1, 7 и 30 день по когортам.
+## Rule
+Count returns on day 1, 7 and 30 by cohort.
 
-## Почему
-Показывают, где игра теряет людей.
+## Why
+They show where the game loses people.
 
-## Хорошо
-D1 упал после нового обучения, откатили.
+## Good
+D1 dropped after a new tutorial, rolled back.
 
-## Плохо
-Только число установок.
+## Bad
+Only the number of installs.
 
-## Как проверить
-Дашборд когорт есть до запуска.
+## How to check
+A cohort dashboard exists before launch.

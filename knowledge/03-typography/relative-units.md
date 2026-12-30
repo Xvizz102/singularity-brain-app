@@ -1,6 +1,6 @@
 ---
 id: relative-units
-title: "Размеры шрифта в rem"
+title: "Font sizes in rem"
 category: 03-typography
 kind: do
 tags: ["typography", "a11y", "css"]
@@ -8,17 +8,17 @@ links: ["zoom-200", "fluid-type-clamp"]
 sources: ["https://www.w3.org/TR/WCAG22/#resize-text"]
 ---
 
-## Правило
-Задавай `font-size` в относительных единицах, чтобы текст рос до 200% без потерь.
+## Rule
+Set `font-size` in relative units so text grows to 200% without loss.
 
-## Почему
-WCAG 1.4.4 требует увеличения текста до 200%.
+## Why
+WCAG 1.4.4 requires text to scale up to 200%.
 
-## Хорошо
+## Good
 `font-size: 1.125rem`.
 
-## Плохо
-`font-size: 4vw` без границ или `user-scalable=no`.
+## Bad
+Unbounded `font-size: 4vw` or `user-scalable=no`.
 
-## Как проверить
-Увеличь шрифт браузера вдвое: ничего не обрезано.
+## How to check
+Double the browser font size: nothing is clipped.

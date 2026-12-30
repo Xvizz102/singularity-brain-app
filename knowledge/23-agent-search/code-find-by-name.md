@@ -1,6 +1,6 @@
 ---
 id: code-find-by-name
-title: "По имени: сначала файлы, потом строки"
+title: "By name: files first, then lines"
 category: 23-agent-search
 kind: do
 tags: ["search", "code"]
@@ -8,17 +8,17 @@ links: ["code-narrow-scope", "code-find-callers"]
 sources: ["https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md"]
 ---
 
-## Правило
-`rg --files | rg -i имя` для файлов, `rg -n 'имя'` для мест.
+## Rule
+`rg --files | rg -i имя` for files, `rg -n 'имя'` for locations.
 
-## Почему
-Список дешевле чтения.
+## Why
+A list is cheaper than reading.
 
-## Хорошо
-`rg --files knowledge | rg -i login` находит `ref-login.md`.
+## Good
+`rg --files knowledge | rg -i login` finds `ref-login.md`.
 
-## Плохо
-Открывать папки по одной.
+## Bad
+Opening folders one by one.
 
-## Как проверить
-Перед чтением есть список кандидатов.
+## How to check
+There is a candidate list before reading.

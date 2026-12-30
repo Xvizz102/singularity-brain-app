@@ -1,6 +1,6 @@
 ---
 id: undo-over-confirm
-title: "Отмена лучше вопроса"
+title: "Undo beats asking"
 category: 05-components
 kind: do
 tags: ["components"]
@@ -8,17 +8,17 @@ links: ["confirm-destructive"]
 sources: ["https://www.nngroup.com/articles/confirmation-dialog/"]
 ---
 
-## Правило
-Где можно, выполняй сразу и давай «Отменить».
+## Rule
+Where possible, act immediately and offer "Undo".
 
-## Почему
-Не тормозит и спасает от ошибки.
+## Why
+No friction, and it saves from mistakes.
 
-## Хорошо
-«Письмо в архиве. Отменить».
+## Good
+"Email archived. Undo".
 
-## Плохо
-Диалог на каждый архив.
+## Bad
+A dialog for every archive.
 
-## Как проверить
-Удали и верни элемент.
+## How to check
+Delete and restore an item.

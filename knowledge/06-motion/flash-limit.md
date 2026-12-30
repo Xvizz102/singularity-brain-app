@@ -1,6 +1,6 @@
 ---
 id: flash-limit
-title: "Не мигай чаще 3 раз в секунду"
+title: "No flashing more than 3 times a second"
 category: 06-motion
 kind: dont
 tags: ["motion", "a11y", "games"]
@@ -8,17 +8,17 @@ links: ["no-autoplay-motion"]
 sources: ["https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold"]
 ---
 
-## Правило
-Не больше трёх вспышек за любую секунду.
+## Rule
+No more than three flashes in any one second.
 
-## Почему
-WCAG 2.3.1, риск приступа.
+## Why
+WCAG 2.3.1, seizure risk.
 
-## Хорошо
-Попадание подсвечивается одним мягким пульсом.
+## Good
+A hit is shown with one soft pulse.
 
-## Плохо
-Стробоскоп на весь экран при уроне.
+## Bad
+Full-screen strobe on damage.
 
-## Как проверить
-Запиши видео и посчитай кадры вспышек.
+## How to check
+Record video and count the flash frames.

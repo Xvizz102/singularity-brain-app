@@ -1,6 +1,6 @@
 ---
 id: test-pyramid
-title: "Много unit, мало e2e"
+title: "Many unit, few e2e"
 category: 12-testing
 kind: do
 tags: ["testing"]
@@ -8,17 +8,17 @@ links: ["test-public-interface", "e2e-critical-only"]
 sources: ["https://martinfowler.com/articles/practical-test-pyramid.html"]
 ---
 
-## Правило
-Быстрых мелких больше всего, сквозных единицы.
+## Rule
+Fast small tests are the most numerous, end-to-end ones are a handful.
 
-## Почему
-E2E медленные и хрупкие.
+## Why
+E2E are slow and brittle.
 
-## Хорошо
-Правила расчёта в unit.
+## Good
+Calculation rules in unit tests.
 
-## Плохо
-Каждая ветка через браузер.
+## Bad
+Every branch through the browser.
 
-## Как проверить
-Время прогона и соотношение файлов.
+## How to check
+Run time and file ratio.

@@ -1,6 +1,6 @@
 ---
 id: game-difficulty-options
-title: "Выбор сложности и скорости"
+title: "Choice of difficulty and speed"
 category: 15-game-core-loop
 kind: do
 tags: ["games", "a11y", "balance"]
@@ -8,17 +8,17 @@ links: ["reduced-motion"]
 sources: ["https://gameaccessibilityguidelines.com/basic/"]
 ---
 
-## Правило
-Дай несколько уровней и, где можно, замедление.
+## Rule
+Offer several levels and, where possible, slow-down.
 
-## Почему
-Моторика и опыт разные.
+## Why
+Motor skills and experience differ.
 
-## Хорошо
-Сложность меняется в любой момент.
+## Good
+Difficulty can be changed at any time.
 
-## Плохо
-Один уровень, выбранный разработчиком.
+## Bad
+One level chosen by the developer.
 
-## Как проверить
-Пройди уровень на самой лёгкой настройке.
+## How to check
+Clear a level on the easiest setting.

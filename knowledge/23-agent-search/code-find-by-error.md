@@ -1,6 +1,6 @@
 ---
 id: code-find-by-error
-title: "По ошибке: ищи неизменяемую часть"
+title: "By error: search the invariant part"
 category: 23-agent-search
 kind: do
 tags: ["search", "code", "debug"]
@@ -8,17 +8,17 @@ links: ["agent-root-cause"]
 sources: ["https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md"]
 ---
 
-## Правило
-Выкинь пути, числа и имена, ищи постоянный кусок с `-F`.
+## Rule
+Drop paths, numbers and names, search the constant piece with `-F`.
 
-## Почему
-Текст собирается из шаблона, целиком в коде его нет.
+## Why
+The text is assembled from a template, so the whole line is not in the code.
 
-## Хорошо
+## Good
 `rg -nF 'битая ссылка' knowledge/validate.py`.
 
-## Плохо
-Искать всю строку лога с путём и номером.
+## Bad
+Searching the whole log line with path and number.
 
-## Как проверить
-Найдено место, где сообщение формируется.
+## How to check
+The place where the message is formed is found.

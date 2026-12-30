@@ -9,7 +9,7 @@ export type View =
   | { name: 'agents'; all?: boolean }
   | { name: 'edits'; agentId?: Id }
   | { name: 'commands' }
-  | { name: 'project' }
+  | { name: 'project'; focus?: 'limit' }
   | { name: 'notes'; edit?: string; create?: boolean; proposal?: string }
   | { name: 'skills'; id?: Id }
   | { name: 'plugins'; url?: string };
@@ -23,6 +23,8 @@ export interface Context {
   go(view: View): void;
   note(id: string): void;
   removeAgent(id: Id): Promise<void>;
+  /** Проект удалён или в архиве: открыть другой. */
+  gone(): void;
   galaxy(): GalaxyHandle | undefined;
   /** Число у раздела в левой панели. */
   badges(next: { proposals?: number; skills?: number }): void;

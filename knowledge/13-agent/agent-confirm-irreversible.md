@@ -1,6 +1,6 @@
 ---
 id: agent-confirm-irreversible
-title: "Необратимое только с согласия"
+title: "Irreversible only with consent"
 category: 13-agent
 kind: do
 tags: ["agent", "safety"]
@@ -8,20 +8,20 @@ links: ["agent-hard-rules-hooks"]
 sources: []
 ---
 
-## Правило
-Удаление данных, force push, миграции прода, письма наружу ждут человека.
+## Rule
+Deleting data, force push, production migrations, outgoing messages wait for a human.
 
-## Почему
-Отменить нельзя.
+## Why
+It cannot be undone.
 
-## Хорошо
-Показал список и спросил.
+## Good
+Showed the list and asked.
 
-## Плохо
-`rm -rf` «для чистоты».
+## Bad
+`rm -rf` "to clean up".
 
-## Как проверить
-Есть явное разрешение в переписке.
+## How to check
+There is explicit permission in the conversation.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

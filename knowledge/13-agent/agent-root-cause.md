@@ -1,6 +1,6 @@
 ---
 id: agent-root-cause
-title: "Чини причину"
+title: "Fix the cause"
 category: 13-agent
 kind: do
 tags: ["agent", "debug"]
@@ -8,20 +8,20 @@ links: ["test-bug-first", "no-swallowed-errors"]
 sources: []
 ---
 
-## Правило
-Воспроизведи, найди корень, потом правь.
+## Rule
+Reproduce, find the root, then edit.
 
-## Почему
-Заплатка на симптом переезжает в другое место.
+## Why
+A patch on the symptom moves the problem elsewhere.
 
-## Хорошо
-Исправлен неверный часовой пояс.
+## Good
+The wrong time zone is fixed.
 
-## Плохо
-`setTimeout`, чтобы «успело».
+## Bad
+`setTimeout` so that it "makes it".
 
-## Как проверить
-Можешь объяснить механизм бага.
+## How to check
+You can explain the mechanism of the bug.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

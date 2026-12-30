@@ -1,6 +1,6 @@
 ---
 id: status-messages
-title: "Объявляй статусы без смены фокуса"
+title: "Announce statuses without moving focus"
 category: 08-accessibility
 kind: do
 tags: ["a11y"]
@@ -8,17 +8,17 @@ links: ["loading-feedback"]
 sources: ["https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"]
 ---
 
-## Правило
-Результат через `role="status"`, срочную ошибку `role="alert"`.
+## Rule
+Results via `role="status"`, an urgent error via `role="alert"`.
 
-## Почему
+## Why
 WCAG 4.1.3.
 
-## Хорошо
-«Найдено 5 результатов» в `role=status`.
+## Good
+"5 results found" in `role=status`.
 
-## Плохо
-Тост, который слышно только глазами.
+## Bad
+A toast perceivable only by sight.
 
-## Как проверить
-NVDA или VoiceOver: статус озвучен.
+## How to check
+NVDA or VoiceOver: the status is spoken.

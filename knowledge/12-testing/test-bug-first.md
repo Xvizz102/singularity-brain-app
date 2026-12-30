@@ -1,6 +1,6 @@
 ---
 id: test-bug-first
-title: "Баг сначала в тесте"
+title: "Bug in a test first"
 category: 12-testing
 kind: do
 tags: ["testing", "debug"]
@@ -8,17 +8,17 @@ links: ["test-would-fail", "agent-root-cause"]
 sources: ["https://martinfowler.com/articles/practical-test-pyramid.html"]
 ---
 
-## Правило
-Воспроизведи тестом низкого уровня, потом чини.
+## Rule
+Reproduce it with a low-level test, then fix.
 
-## Почему
-Доказывает причину и не даёт вернуться.
+## Why
+It proves the cause and keeps the bug from returning.
 
-## Хорошо
-Красный тест, фикс, зелёный.
+## Good
+Red test, fix, green.
 
-## Плохо
-Правка наугад.
+## Bad
+Editing by guesswork.
 
-## Как проверить
-В истории тест падал.
+## How to check
+In history the test was failing.

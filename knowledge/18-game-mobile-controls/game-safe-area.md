@@ -1,6 +1,6 @@
 ---
 id: game-safe-area
-title: "Управление вне выреза и жестов"
+title: "Controls outside cutout and gestures"
 category: 18-game-mobile-controls
 kind: do
 tags: ["games", "mobile", "layout"]
@@ -8,17 +8,17 @@ links: ["safe-areas"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/game-controls"]
 ---
 
-## Правило
-Не ставь кнопки под Dynamic Island и Home indicator.
+## Rule
+Do not place buttons under the Dynamic Island or Home indicator.
 
-## Почему
-Система перехватит жест.
+## Why
+The system will capture the gesture.
 
-## Хорошо
-Отступ по safe area.
+## Good
+Inset by safe area.
 
-## Плохо
-Кнопка у самого низа.
+## Bad
+A button at the very bottom.
 
-## Как проверить
-Симулятор с вырезом, обе ориентации.
+## How to check
+Simulator with a cutout, both orientations.

@@ -1,6 +1,6 @@
 ---
 id: agent-report-honestly
-title: "Говори, что не сделано"
+title: "Say what was not done"
 category: 13-agent
 kind: do
 tags: ["agent"]
@@ -8,20 +8,20 @@ links: ["agent-evidence", "never-weaken-tests"]
 sources: []
 ---
 
-## Правило
-Пропущенные шаги, непроверенное и догадки называй прямо.
+## Rule
+State skipped steps, unverified items and guesses directly.
 
-## Почему
-Ложное «готово» дороже признания.
+## Why
+A false "done" costs more than an admission.
 
-## Хорошо
-«iOS не проверял, нет устройства».
+## Good
+"Did not check iOS, no device".
 
-## Плохо
-Молча пропустить.
+## Bad
+Skip it silently.
 
-## Как проверить
-В отчёте есть раздел ограничений или их правда нет.
+## How to check
+The report has a limitations section, or there really are none.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

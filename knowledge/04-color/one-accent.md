@@ -1,6 +1,6 @@
 ---
 id: one-accent
-title: "Акцент означает «можно нажать»"
+title: "Accent means \"clickable\""
 category: 04-color
 kind: do
 tags: ["color", "hierarchy"]
@@ -8,20 +8,20 @@ links: ["limited-palette", "one-primary-action"]
 sources: []
 ---
 
-## Правило
-Не трать акцентный цвет на декор.
+## Rule
+Do not spend the accent color on decoration.
 
-## Почему
-Иначе кликабельное не отличить от украшения.
+## Why
+Otherwise clickable things cannot be told from ornament.
 
-## Хорошо
-Синие только ссылки и главная кнопка.
+## Good
+Only links and the primary button are blue.
 
-## Плохо
-Синие заголовки, которые не нажимаются.
+## Bad
+Blue headings that do nothing on click.
 
-## Как проверить
-Всё акцентное на экране интерактивно или выделено.
+## How to check
+Everything accented on screen is interactive or selected.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

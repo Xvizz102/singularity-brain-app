@@ -1,6 +1,6 @@
 ---
 id: no-placeholder-label
-title: "Placeholder не заменяет label"
+title: "Placeholder does not replace a label"
 category: 05-components
 kind: dont
 tags: ["components", "forms", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["form-labels"]
 sources: ["https://www.nngroup.com/articles/web-form-design/"]
 ---
 
-## Правило
-Placeholder только для примера формата, если он вообще нужен.
+## Rule
+Placeholder only for a format example, if needed at all.
 
-## Почему
-Он пропадает при вводе, человек забывает, что заполняет.
+## Why
+It disappears on typing, the person forgets what they are filling in.
 
-## Хорошо
-Label «Телефон», подсказка под полем.
+## Good
+Label "Phone", hint under the field.
 
-## Плохо
-Четыре пустых поля с серыми словами внутри.
+## Bad
+Four empty fields with gray words inside.
 
-## Как проверить
-Заполни форму: всё ещё понятно, где что.
+## How to check
+Fill in the form: it is still clear what is where.

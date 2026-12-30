@@ -1,6 +1,6 @@
 ---
 id: kb-empty-result
-title: "Пустая выдача: меняй запрос, потом скажи"
+title: "Empty results: change the query, then say so"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base"]
@@ -8,20 +8,20 @@ links: ["kb-short-stems", "search-change-query"]
 sources: []
 ---
 
-## Правило
-Укороти до основы, убери `kind` и `category`, попробуй синоним и английский термин, открой `list_categories`.
+## Rule
+Shorten to the stem, drop `kind` and `category`, try a synonym and the English term, open `list_categories`.
 
-## Почему
-Пусто часто значит «другими словами», а не «правила нет».
+## Why
+Empty often means "in other words", not "there is no rule".
 
-## Хорошо
-После трёх вариантов: «в базе правила про это не нашёл, делаю по своему суждению».
+## Good
+After three variants: "found no rule about this in the base, using my own judgment".
 
-## Плохо
-Придумать id правила.
+## Bad
+Inventing a rule id.
 
-## Как проверить
-Есть минимум два разных запроса до вывода «нет».
+## How to check
+At least two different queries before concluding "no".
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

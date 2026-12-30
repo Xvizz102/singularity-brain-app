@@ -1,6 +1,6 @@
 ---
 id: reduced-motion
-title: "Уважай prefers-reduced-motion"
+title: "Respect prefers-reduced-motion"
 category: 06-motion
 kind: do
 tags: ["motion", "a11y"]
@@ -8,17 +8,17 @@ links: ["no-autoplay-motion", "game-difficulty-options"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"]
 ---
 
-## Правило
-При `reduce` убирай или заменяй движение, масштабирование и параллакс.
+## Rule
+On `reduce`, remove or replace motion, scaling and parallax.
 
-## Почему
-Крупное движение вызывает вестибулярные симптомы.
+## Why
+Large motion causes vestibular symptoms.
 
-## Хорошо
+## Good
 `@media (prefers-reduced-motion: reduce) { .panel { animation: fade .2s } }`.
 
-## Плохо
-Зум всего экрана без выключателя.
+## Bad
+Full-screen zoom with no off switch.
 
-## Как проверить
-Включи «Reduce motion» в ОС.
+## How to check
+Turn on "Reduce motion" in the OS.

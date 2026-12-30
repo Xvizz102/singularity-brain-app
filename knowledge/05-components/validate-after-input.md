@@ -1,6 +1,6 @@
 ---
 id: validate-after-input
-title: "Не проверяй раньше времени"
+title: "Do not validate too early"
 category: 05-components
 kind: do
 tags: ["components", "forms"]
@@ -8,17 +8,17 @@ links: ["error-next-to-field"]
 sources: ["https://www.nngroup.com/articles/errors-forms-design-guidelines/"]
 ---
 
-## Правило
-Валидация после того, как человек закончил поле, не на первом символе.
+## Rule
+Validate after the person has finished the field, not on the first character.
 
-## Почему
-«Неверная почта» после одной буквы раздражает.
+## Why
+"Invalid email" after one letter irritates.
 
-## Хорошо
-Проверка на blur.
+## Good
+Check on blur.
 
-## Плохо
-Красное поле сразу при фокусе.
+## Bad
+A red field right on focus.
 
-## Как проверить
-Набери первый символ: ошибки нет.
+## How to check
+Type the first character: no error.

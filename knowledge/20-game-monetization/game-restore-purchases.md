@@ -1,6 +1,6 @@
 ---
 id: game-restore-purchases
-title: "Есть «Восстановить покупки»"
+title: "Provide \"Restore purchases\""
 category: 20-game-monetization
 kind: do
 tags: ["games", "monetization"]
@@ -8,17 +8,17 @@ links: ["game-currency-no-expiry"]
 sources: ["https://developer.apple.com/app-store/review/guidelines/"]
 ---
 
-## Правило
-Восстановимые покупки возвращаются после переустановки.
+## Rule
+Restorable purchases come back after reinstall.
 
-## Почему
+## Why
 App Review 3.1.1.
 
-## Хорошо
-Кнопка в настройках.
+## Good
+A button in settings.
 
-## Плохо
-Пиши в поддержку.
+## Bad
+"Write to support".
 
-## Как проверить
-Переустанови и восстанови.
+## How to check
+Reinstall and restore.

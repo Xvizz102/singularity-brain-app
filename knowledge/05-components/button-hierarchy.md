@@ -1,6 +1,6 @@
 ---
 id: button-hierarchy
-title: "Опасное действие выглядит иначе"
+title: "A dangerous action looks different"
 category: 05-components
 kind: do
 tags: ["components", "hierarchy"]
@@ -8,17 +8,17 @@ links: ["one-primary-action"]
 sources: ["https://design-system.service.gov.uk/components/button/"]
 ---
 
-## Правило
-Warning-стиль только для трудно отменимого, вместе с подтверждением; не полагайся на один красный.
+## Rule
+Warning style only for hard-to-undo actions, together with a confirmation; do not rely on red alone.
 
-## Почему
-Случайное удаление дороже лишнего клика.
+## Why
+An accidental deletion costs more than an extra click.
 
-## Хорошо
-«Удалить аккаунт»: отдельно и с диалогом.
+## Good
+"Delete account": separate and with a dialog.
 
-## Плохо
-Красная «Удалить» вплотную к «Сохранить».
+## Bad
+A red "Delete" right next to "Save".
 
-## Как проверить
-Проверь расстояние и подпись опасных кнопок.
+## How to check
+Check the spacing and label of dangerous buttons.

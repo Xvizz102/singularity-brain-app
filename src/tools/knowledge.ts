@@ -36,8 +36,10 @@ export const knowledgeToolSpecs: ToolSpec[] = (Object.keys(knowledgeSchemas) as 
   (name) => ({ name, description: DESCRIPTIONS[name], inputSchema: toInputSchema(knowledgeSchemas[name]) }),
 );
 
+/** Модели получают английский. Если человек поправил только русский, прилагается и он: он новее. */
 const full = (n: Note) => ({
   id: n.id, title: n.title, category: n.category, kind: n.kind, tags: n.tags, links: n.links, sources: n.sources, body: n.body,
+  ...(n.stale ? { outdated: 'The English text is older than the Russian one. Follow current_ru.', current_ru: n.ru } : {}),
 });
 
 const out = (data: unknown, readIds: string[] = []): ToolOutput => ({ text: JSON.stringify(data), readIds });

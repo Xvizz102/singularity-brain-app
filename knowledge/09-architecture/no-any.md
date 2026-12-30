@@ -1,6 +1,6 @@
 ---
 id: no-any
-title: "Не глуши типы any, as и ts-ignore"
+title: "Do not silence types with any, as, ts-ignore"
 category: 09-architecture
 kind: dont
 tags: ["code", "typescript", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["ts-strict", "validate-input-boundary"]
 sources: ["https://google.github.io/styleguide/tsguide.html"]
 ---
 
-## Правило
-`unknown` плюс проверка; `as` и `!` только с объяснением.
+## Rule
+`unknown` plus a check; `as` and `!` only with an explanation.
 
-## Почему
-Заглушенный тип возвращается падением.
+## Why
+A silenced type comes back as a crash.
 
-## Хорошо
+## Good
 `if (isUser(data))`.
 
-## Плохо
+## Bad
 `(data as any).user!.name`.
 
-## Как проверить
+## How to check
 `grep -rnE ": any|as any|@ts-ignore" src`.

@@ -1,6 +1,6 @@
 ---
 id: no-token-localstorage
-title: "Токены не в localStorage"
+title: "No tokens in localStorage"
 category: 10-security
 kind: dont
 tags: ["security", "auth"]
@@ -8,17 +8,17 @@ links: ["session-cookies"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"]
 ---
 
-## Правило
-Сессионные токены не в localStorage и sessionStorage.
+## Rule
+Session tokens never in localStorage or sessionStorage.
 
-## Почему
-Любой XSS их читает.
+## Why
+Any XSS reads them.
 
-## Хорошо
+## Good
 HttpOnly cookie.
 
-## Плохо
+## Bad
 `localStorage.setItem('token', t)`.
 
-## Как проверить
-grep `localStorage` рядом с `token`.
+## How to check
+grep `localStorage` next to `token`.

@@ -13,14 +13,15 @@ export const agentsScreen: Factory = (el, context, view: { all?: boolean }) => {
   let all = Boolean(view.all), filter: 'active' | 'all' = 'active', timer = 0, frame = 0;
 
   const doing = (a: AgentInfo): string => {
-    if (a.state === 'needs_you') return world.approvalOf(a.id)?.summary ?? 'Задал вопрос и ждёт ответа';
+    if (a.state === 'needs_you') return world.request(a.id) ?? 'Задал вопрос и ждёт ответа';
     if (a.state === 'failed') return world.failures.get(a.id)?.message ?? 'Остановился из-за ошибки';
+    if (world.pending(a)) return 'Ждёт итогов от своих агентов';
     if (a.state !== 'working') return `${STATES[a.state]}, ${when(a.updatedAt)}`;
     const step = world.step(a.id), text = world.live.get(a.id)?.text;
     return step?.state === 'run' ? stepText(step) : text ? 'Пишет ответ' : step ? stepText(step) : 'Думает';
   };
   const row = (a: AgentInfo, level: number): HTMLElement => {
-    const active = a.state === 'working' || a.state === 'needs_you', name = a.role === 'coordinator' ? world.project(a.projectId)?.name ?? a.title : a.title;
+    const active = a.state === 'working' || a.state === 'needs_you' || world.pending(a), name = a.role === 'coordinator' ? world.project(a.projectId)?.name ?? a.title : a.title;
     const node = h('li', { class: `agent ${a.state}`, 'data-agent': a.id },
       stateMark(a, world.fresh(a)),
       h('button', { type: 'button', class: 'open', on: { click: () => context.open(a.id) } },

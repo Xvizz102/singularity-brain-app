@@ -1,6 +1,6 @@
 ---
 id: store-screens-gameplay
-title: "Скриншоты из самой игры"
+title: "Screenshots from the game itself"
 category: 21-game-store-page
 kind: do
 tags: ["games", "store", "marketing"]
@@ -8,17 +8,17 @@ links: ["store-first-three-screens"]
 sources: ["https://developer.apple.com/app-store/review/guidelines/"]
 ---
 
-## Правило
-Показывай игру в деле, а не заставку и логин.
+## Rule
+Show the game in action, not the splash and login.
 
-## Почему
+## Why
 App Review 2.3.
 
-## Хорошо
-Момент боя с короткой подписью.
+## Good
+A combat moment with a short caption.
 
-## Плохо
-Три арта без интерфейса.
+## Bad
+Three pieces of art without interface.
 
-## Как проверить
-Каждый кадр можно получить в игре.
+## How to check
+Every frame can be obtained in the game.

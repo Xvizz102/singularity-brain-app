@@ -1,6 +1,6 @@
 ---
 id: safe-areas
-title: "Учитывай вырезы и системные полосы"
+title: "Respect cutouts and system bars"
 category: 02-layout
 kind: do
 tags: ["layout", "mobile"]
@@ -8,20 +8,20 @@ links: ["thumb-zone", "game-safe-area"]
 sources: []
 ---
 
-## Правило
-Интерактивные элементы не заходят под статус-бар, вырез и home indicator.
+## Rule
+Interactive elements do not go under the status bar, notch or home indicator.
 
-## Почему
-Иначе кнопку не видно или её перехватывает система.
+## Why
+Otherwise the button is hidden or the system captures the tap.
 
-## Хорошо
+## Good
 `padding-bottom: env(safe-area-inset-bottom)`.
 
-## Плохо
-Кнопка «Купить» под полоской жеста.
+## Bad
+A "Buy" button under the gesture bar.
 
-## Как проверить
-Проверь на устройстве или симуляторе с вырезом в обеих ориентациях.
+## How to check
+Check on a device or simulator with a cutout in both orientations.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

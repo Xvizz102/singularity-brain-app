@@ -1,6 +1,6 @@
 ---
 id: game-track-crashes
-title: "Следи за крашами и FPS в каждом обновлении"
+title: "Watch crashes and FPS in every update"
 category: 22-game-launch-updates
 kind: do
 tags: ["games", "release", "quality"]
@@ -8,17 +8,17 @@ links: ["android-vitals-thresholds", "game-test-branch"]
 sources: ["https://create.roblox.com/docs/production/analytics/retention"]
 ---
 
-## Правило
-Сравнивай с прошлой версией.
+## Rule
+Compare with the previous version.
 
-## Почему
-Регрессия сразу бьёт по удержанию.
+## Why
+A regression hits retention at once.
 
-## Хорошо
-Алерт на рост крашей.
+## Good
+An alert on crash growth.
 
-## Плохо
-Узнали из отзывов.
+## Bad
+Learned from reviews.
 
-## Как проверить
-Метрики размечены версией.
+## How to check
+Metrics are tagged with the version.

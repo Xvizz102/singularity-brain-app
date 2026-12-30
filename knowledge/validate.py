@@ -8,11 +8,24 @@ FIELDS = ["id", "title", "category", "kind", "tags", "links", "sources"]
 KINDS = {"do", "dont", "reference", "checklist"}
 errors, notes, seen, titles = [], [], {}, {}
 
-for path in sorted(ROOT.glob("*/*.md")):
+def read_ru(path, rel):
+    ru = path.with_name(f"{path.stem}.ru.md")
+    if not ru.exists():
+        errors.append(f"{rel}: нет пары .ru.md"); return
+    m = re.match(r"---\ntitle: (.*?)\n---\n(.*)", ru.read_text(encoding="utf-8"), re.S)
+    if not m or not m[2].strip():
+        errors.append(f"{rel}: в .ru.md нужны title и тело")
+
+for ru in sorted(ROOT.glob("*/*.ru.md")):
+    if not ru.with_name(ru.name[:-6] + ".md").exists():
+        errors.append(f"{ru.relative_to(ROOT).as_posix()}: нет английской пары")
+
+for path in sorted(p for p in ROOT.glob("*/*.md") if not p.name.endswith(".ru.md")):
     rel = path.relative_to(ROOT).as_posix()
     m = re.match(r"---\n(.*?)\n---\n(.*)", path.read_text(encoding="utf-8"), re.S)
     if not m:
         errors.append(f"{rel}: нет frontmatter"); continue
+    read_ru(path, rel)
     meta = dict(line.split(": ", 1) for line in m[1].splitlines() if ": " in line)
     missing = [f for f in FIELDS if f not in meta]
     if missing:
@@ -55,8 +68,8 @@ folders = {p.name for p in ROOT.iterdir() if p.is_dir() and re.match(r"\d\d-", p
 for cat in sorted(folders - cats.keys()): errors.append(f"categories.json: нет записи для {cat}")
 for cat in sorted(cats.keys() - folders): errors.append(f"categories.json: нет папки {cat}")
 for cat, c in cats.items():
-    if not c.get("title") or not re.fullmatch(r"#[0-9a-f]{6}", c.get("color", "")):
-        errors.append(f"categories.json: {cat}: нужны title и color #rrggbb")
+    if not c.get("title") or not c.get("titleRu") or not re.fullmatch(r"#[0-9a-f]{6}", c.get("color", "")):
+        errors.append(f"categories.json: {cat}: нужны title, titleRu и color #rrggbb")
 
 rules = [n for n in notes if n["kind"] != "checklist"]
 print(f"категорий {len(by_cat)}, заметок {len(rules)}, dont {sum(n['kind'] == 'dont' for n in rules)}, "

@@ -1,6 +1,6 @@
 ---
 id: game-button-press-state
-title: "У виртуальной кнопки есть нажатие"
+title: "A virtual button has a pressed state"
 category: 18-game-mobile-controls
 kind: do
 tags: ["games", "mobile", "controls"]
@@ -8,17 +8,17 @@ links: ["game-input-feedback"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/game-controls"]
 ---
 
-## Правило
-Видимый и тактильный отклик.
+## Rule
+Visible and tactile feedback.
 
-## Почему
-Палец закрывает кнопку, нужно подтверждение.
+## Why
+The finger covers the button, so confirmation is needed.
 
-## Хорошо
-Кольцо вокруг пальца и лёгкая вибрация.
+## Good
+A ring around the finger and light vibration.
 
-## Плохо
-Ничего не меняется.
+## Bad
+Nothing changes.
 
-## Как проверить
-Нажми и посмотри на края кнопки.
+## How to check
+Press and look at the edges of the button.

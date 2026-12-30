@@ -1,6 +1,6 @@
 ---
 id: csrf-protection
-title: "CSRF-защита фреймворка"
+title: "Framework CSRF protection"
 category: 10-security
 kind: do
 tags: ["security", "csrf"]
@@ -8,17 +8,17 @@ links: ["session-cookies"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"]
 ---
 
-## Правило
-Включи встроенную; изменяющие методы не GET.
+## Rule
+Enable the built-in one; state-changing methods are not GET.
 
-## Почему
-Чужой сайт шлёт запрос с cookie жертвы.
+## Why
+A foreign site sends a request with the victim's cookie.
 
-## Хорошо
-POST с токеном и SameSite.
+## Good
+POST with a token and SameSite.
 
-## Плохо
+## Bad
 `GET /delete?id=5`.
 
-## Как проверить
-Отправь форму с другого origin.
+## How to check
+Submit the form from another origin.

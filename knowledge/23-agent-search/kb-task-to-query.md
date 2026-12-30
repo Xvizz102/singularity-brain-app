@@ -1,6 +1,6 @@
 ---
 id: kb-task-to-query
-title: "Задачу разбирай на короткие запросы"
+title: "Split the task into short queries"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base"]
@@ -8,20 +8,20 @@ links: ["kb-short-stems", "kb-pick-tool", "define-user-and-task"]
 sources: []
 ---
 
-## Правило
-Выпиши 2-4 предмета задачи (экран, действие, риск) и ищи каждый отдельно.
+## Rule
+Write down 2-4 objects of the task (screen, action, risk) and search each separately.
 
-## Почему
-Слова в запросе объединяются по «или», длинная фраза тянет случайные заметки.
+## Why
+Query words are joined with "or", so a long phrase pulls random notes.
 
-## Хорошо
-`search_knowledge {"query":"пароль"}`, потом `{"query":"форма","kind":"do"}`.
+## Good
+`search_knowledge {"query":"пароль"}`, then `{"query":"форма","kind":"do"}`.
 
-## Плохо
-`{"query":"как сделать чтобы было красиво"}`: вперемешку откат релиза и геймпад.
+## Bad
+`{"query":"как сделать чтобы было красиво"}`: release rollback and gamepad mixed together.
 
-## Как проверить
-Первые три результата относятся к задаче.
+## How to check
+The first three results relate to the task.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

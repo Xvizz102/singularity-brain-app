@@ -1,6 +1,6 @@
 ---
 id: breakpoints
-title: "Брейкпоинты там, где ломается контент"
+title: "Put breakpoints where content breaks"
 category: 02-layout
 kind: do
 tags: ["layout", "responsive"]
@@ -8,20 +8,20 @@ links: ["size-classes", "container-queries"]
 sources: []
 ---
 
-## Правило
-Добавляй брейкпоинт, когда раскладка начинает мешать чтению, а не под конкретный телефон.
+## Rule
+Add a breakpoint when the layout starts hurting readability, not for a specific phone.
 
-## Почему
-Устройств слишком много, чтобы перечислить.
+## Why
+There are too many devices to enumerate.
 
-## Хорошо
-Карточки переносятся через `grid-template-columns: repeat(auto-fit, minmax(16rem,1fr))`.
+## Good
+Cards wrap via `grid-template-columns: repeat(auto-fit, minmax(16rem,1fr))`.
 
-## Плохо
-Пять media queries под пять моделей.
+## Bad
+Five media queries for five phone models.
 
-## Как проверить
-Медленно тяни окно: нет ширины, где всё сжато или растянуто.
+## How to check
+Drag the window slowly: no width where things are squashed or stretched.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

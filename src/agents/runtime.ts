@@ -37,7 +37,7 @@ export interface RuntimeDeps {
   store: AgentStore;
   provider(id: ProviderId): Provider;
   /** Инструменты базы и скриптов; servers: внешние MCP-серверы, доступные этому агенту. */
-  toolbox(options: { approve: Approve; servers: string[]; canSave: boolean }): Toolbox;
+  toolbox(options: { approve: Approve; servers: string[]; canSave: boolean; agentId: Id }): Toolbox;
   /** Диалог главного процесса. always: что именно разрешается навсегда; без него такой кнопки нет. */
   confirm(approval: Approval, always: string | undefined, signal: AbortSignal): Promise<Answer>;
   approveExternal: Approve;
@@ -354,6 +354,7 @@ export class Runtime {
       a.inbox = [];
       a.state = 'working';
       this.save(a);
+      this.d.emit({ type: 'turn', agentId: a.id });
       if (this.overLimit(p)) throw new Error('Исчерпан предел токенов проекта');
       // Ходы без текста не должны ломать чередование ролей.
       const messages = a.messages.filter((m) => m.content).map((m) => this.forModel(m, a.parentId)).reduce<ChatMessage[]>((all, m) => {
@@ -463,10 +464,11 @@ export class Runtime {
 
   private async waiting<T>(a: AgentRecord, approval: Approval, decide: () => Promise<T>, signal: AbortSignal): Promise<T> {
     signal.throwIfAborted();
-    a.state = 'needs_you';
-    this.save(a);
+    // Сначала запрос, потом состояние: по нему страница отличает «ждёт разрешения» от «задал вопрос и закончил ход».
     this.pending.set(approval.id, approval);
     this.d.emit({ type: 'approval', approval });
+    a.state = 'needs_you';
+    this.save(a);
     try {
       const answer = await decide();
       signal.throwIfAborted();
@@ -492,6 +494,7 @@ export class Runtime {
       // В режиме планирования внешние инструменты недоступны, даже разрешённые «всегда».
       servers: planning ? [] : p.mcpServers,
       canSave: !planning,
+      agentId: a.id,
       approve: (server, tool, args, s) => this.waiting(
         a,
         { id: randomUUID(), agentId: a.id, tool: `${server}.${tool}`, summary: `вызвать «${preview(tool, 200)}» на сервере «${server}»`, detail: '' },

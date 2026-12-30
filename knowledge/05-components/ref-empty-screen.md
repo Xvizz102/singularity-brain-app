@@ -1,6 +1,6 @@
 ---
 id: ref-empty-screen
-title: "Эталон: пустой экран"
+title: "Reference: empty screen"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["empty-states", "copy-empty-state", "one-primary-action"]
 sources: []
 ---
 
-## Структура сверху вниз
-Заголовок «что здесь», одна фраза «почему пусто», кнопка начать, ссылка на пример.
+## Structure, top to bottom
+"What is here" heading, one "why it is empty" sentence, start button, link to an example.
 
-## Размеры и отступы
-По центру, до 28rem, отступы 16px, сверху 48px.
+## Sizes and spacing
+Centered, up to 28rem, spacing 16px, 48px top.
 
-## Шрифты
-20px заголовок, 16px текст.
+## Fonts
+20px heading, 16px text.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Это само состояние. Отличай от пустого поиска (там «Сбросить») и от ошибки.
+## States
+This is the state itself. Distinguish it from empty search (there "Reset") and from an error.
 
-## Телефон и компьютер
-Одинаково, кнопка видна без скролла на 375.
+## Phone and desktop
+Same; the button is visible without scrolling at 375.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -62,8 +61,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Новый пользователь понимает, что нажать.
+## How to check
+A new user understands what to press.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

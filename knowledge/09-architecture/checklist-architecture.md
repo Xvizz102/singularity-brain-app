@@ -1,6 +1,6 @@
 ---
 id: checklist-architecture
-title: "Чек-лист: Архитектура кода"
+title: "Checklist: Code architecture"
 category: 09-architecture
 kind: checklist
 tags: ["checklist"]
@@ -8,20 +8,20 @@ links: ["ts-strict", "ts-indexed-access", "no-any", "named-exports", "small-chan
 sources: []
 ---
 
-- [ ] **TypeScript в strict** (`ts-strict`): `npx tsc --showConfig | grep strict`.
-- [ ] **Включи noUncheckedIndexedAccess** (`ts-indexed-access`): Флаг есть в tsconfig.
-- [ ] **Не глуши типы any, as и ts-ignore** (`no-any`): `grep -rnE ": any|as any|@ts-ignore" src`.
-- [ ] **Именованные экспорты и const** (`named-exports`): ESLint `no-var`, `prefer-const`, `import/no-default-export`.
-- [ ] **Маленький самодостаточный дифф** (`small-changes`): `git diff --stat`.
-- [ ] **Ревью по списку** (`review-looks-for`): По каждому пункту есть ответ.
-- [ ] **Не строй на будущее** (`no-speculative-abstractions`): У интерфейса меньше двух реализаций и нет теста-подмены: убрать.
-- [ ] **Комментарий объясняет почему** (`comments-why`): Удали комментарий: потерялось ли что-то.
-- [ ] **Без комментариев-рассказов агента** (`no-narrating-comments`): grep по `FIXED|Updated|Now we`.
-- [ ] **Не оставляй мёртвый код** (`no-dead-code`): `knip` или `ts-prune`, lint unused.
-- [ ] **Не глотай ошибки** (`no-swallowed-errors`): ESLint `no-empty`, поиск пустых catch.
-- [ ] **Не подменяй сбой выдуманными данными** (`no-fake-fallback`): Отключи сеть.
-- [ ] **Не пиши API по памяти** (`no-invented-api`): `tsc` и один настоящий запуск.
-- [ ] **Конфиг вне кода** (`config-in-env`): grep по `http://`, `key`, `password`.
-- [ ] **Логика отдельно от UI и ввода-вывода** (`module-boundaries`): Можно ли тестировать правило без рендера.
-- [ ] **Разбирай данные на границе** (`validate-input-boundary`): Пошли мусор в каждый вход.
-- [ ] **Стиль задаёт линтер** (`consistent-style`): Дифф содержит только смысловые строки.
+- [ ] **TypeScript in strict mode** (`ts-strict`): `npx tsc --showConfig | grep strict`.
+- [ ] **Enable noUncheckedIndexedAccess** (`ts-indexed-access`): The flag is in tsconfig.
+- [ ] **Do not silence types with any, as, ts-ignore** (`no-any`): `grep -rnE ": any|as any|@ts-ignore" src`.
+- [ ] **Named exports and const** (`named-exports`): ESLint `no-var`, `prefer-const`, `import/no-default-export`.
+- [ ] **Small self-contained diff** (`small-changes`): `git diff --stat`.
+- [ ] **Review against a list** (`review-looks-for`): Every item has an answer.
+- [ ] **Do not build for the future** (`no-speculative-abstractions`): An interface has fewer than two implementations and no test double: remove it.
+- [ ] **A comment explains why** (`comments-why`): Delete the comment: was anything lost.
+- [ ] **No agent narration comments** (`no-narrating-comments`): grep for `FIXED|Updated|Now we`.
+- [ ] **Leave no dead code** (`no-dead-code`): `knip` or `ts-prune`, lint unused.
+- [ ] **Do not swallow errors** (`no-swallowed-errors`): ESLint `no-empty`, search for empty catch blocks.
+- [ ] **Do not replace a failure with made-up data** (`no-fake-fallback`): Turn the network off.
+- [ ] **Do not write APIs from memory** (`no-invented-api`): `tsc` and one real run.
+- [ ] **Config outside the code** (`config-in-env`): grep for `http://`, `key`, `password`.
+- [ ] **Logic separate from UI and I/O** (`module-boundaries`): Can the rule be tested without rendering.
+- [ ] **Parse data at the boundary** (`validate-input-boundary`): Send garbage into every input.
+- [ ] **The linter sets the style** (`consistent-style`): The diff contains only meaningful lines.

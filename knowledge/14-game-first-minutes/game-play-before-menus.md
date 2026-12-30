@@ -1,6 +1,6 @@
 ---
 id: game-play-before-menus
-title: "В игру без лабиринта меню"
+title: "Into the game without a menu maze"
 category: 14-game-first-minutes
 kind: do
 tags: ["games", "onboarding"]
@@ -8,17 +8,17 @@ links: ["ftue-under-5-min"]
 sources: ["https://gameaccessibilityguidelines.com/basic/"]
 ---
 
-## Правило
-Новый игрок начинает без нескольких уровней меню.
+## Rule
+A new player starts without several menu levels.
 
-## Почему
-Каждый экран до игры это шанс уйти.
+## Why
+Every screen before play is a chance to leave.
 
-## Хорошо
-Одна кнопка «Играть».
+## Good
+One "Play" button.
 
-## Плохо
-Регистрация, новости, акция, выбор сервера.
+## Bad
+Sign-up, news, promo, server choice.
 
-## Как проверить
-Посчитай тапы от запуска до управления: цель не больше 2.
+## How to check
+Count taps from launch to control: target no more than 2.

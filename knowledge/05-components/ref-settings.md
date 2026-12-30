@@ -1,6 +1,6 @@
 ---
 id: ref-settings
-title: "Эталон: настройки"
+title: "Reference: settings"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["proximity-grouping", "no-card-soup", "button-hierarchy", "confirm-destr
 sources: []
 ---
 
-## Структура сверху вниз
-Группы с заголовками: профиль, уведомления, опасная зона внизу отдельно.
+## Structure, top to bottom
+Groups with headings: profile, notifications, danger zone separate at the bottom.
 
-## Размеры и отступы
-Между группами 32px, внутри 12px; колонка до 36rem.
+## Sizes and spacing
+32px between groups, 12px inside; column up to 36rem.
 
-## Шрифты
-H1 28, H2 20, пояснения 14 muted.
+## Fonts
+H1 28, H2 20, explanations 14 muted.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ H1 28, H2 20, пояснения 14 muted.
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-После сохранения `role="status"` «Сохранено». Ошибка у поля.
+## States
+After saving, `role="status"` "Saved". Error at the field.
 
-## Телефон и компьютер
-375 и 1440: одна колонка.
+## Phone and desktop
+375 and 1440: one column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -68,8 +67,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Удаление отделено линией и требует подтверждения.
+## How to check
+Deletion is separated by a line and requires confirmation.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

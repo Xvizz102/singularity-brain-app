@@ -1,6 +1,6 @@
 ---
 id: design-tokens
-title: "Токены вместо магических значений"
+title: "Tokens instead of magic values"
 category: 05-components
 kind: do
 tags: ["components", "tokens", "design-system"]
@@ -8,20 +8,20 @@ links: ["spacing-scale", "semantic-tokens"]
 sources: []
 ---
 
-## Правило
-Цвет, отступ, радиус, тень, длительность берутся из токенов.
+## Rule
+Color, spacing, radius, shadow, duration come from tokens.
 
-## Почему
-Иначе каждый компонент живёт своей жизнью.
+## Why
+Otherwise every component lives its own life.
 
-## Хорошо
+## Good
 `border-radius: var(--radius-md)`.
 
-## Плохо
-Радиусы 4, 6, 10, 12, 14 вперемешку.
+## Bad
+Radii 4, 6, 10, 12, 14 mixed.
 
-## Как проверить
-Линтер на сырые значения.
+## How to check
+A linter for raw values.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

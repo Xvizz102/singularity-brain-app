@@ -1,6 +1,6 @@
 ---
 id: web-two-sources
-title: "Спорное сверяй по двум независимым"
+title: "Verify disputed things in two independent sources"
 category: 23-agent-search
 kind: do
 tags: ["search", "web"]
@@ -8,20 +8,20 @@ links: ["web-primary-source"]
 sources: []
 ---
 
-## Правило
-Числа, деньги, безопасность и новости подтверждай вторым источником, который не копирует первый.
+## Rule
+Confirm numbers, money, security and news with a second source that does not copy the first.
 
-## Почему
-Одна ошибка расходится по десяткам сайтов.
+## Why
+One mistake spreads over dozens of sites.
 
-## Хорошо
-Спецификация плюс документация браузера; расхождение названо.
+## Good
+Specification plus browser documentation; a discrepancy is named.
 
-## Плохо
-Три копии одного поста.
+## Bad
+Three copies of one post.
 
-## Как проверить
-У источников разные авторы и они не ссылаются друг на друга как на единственное основание.
+## How to check
+The sources have different authors and do not cite each other as the sole basis.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

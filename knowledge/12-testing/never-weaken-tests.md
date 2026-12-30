@@ -1,6 +1,6 @@
 ---
 id: never-weaken-tests
-title: "Не чини тест удалением проверки"
+title: "Do not fix a test by removing the check"
 category: 12-testing
 kind: dont
 tags: ["testing", "agent", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["test-would-fail", "agent-report-honestly"]
 sources: []
 ---
 
-## Правило
-Нельзя skip, ослабление assert или подгонка под баг ради зелёного.
+## Rule
+No skip, weakened assert or fitting to the bug to get green.
 
-## Почему
-Сигнал выключен, дефект остался.
+## Why
+The signal is off, the defect remains.
 
-## Хорошо
-Исправлен код или доказано, что ожидание неверно.
+## Good
+The code is fixed, or the expectation is proven wrong.
 
-## Плохо
+## Bad
 `it.skip`, `expect(true).toBe(true)`.
 
-## Как проверить
-Дифф тестов: не стало ли меньше проверок.
+## How to check
+Test diff: are there fewer checks now.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

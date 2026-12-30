@@ -1,6 +1,6 @@
 ---
 id: game-event-currency
-title: "Отдельная валюта ивента"
+title: "A separate event currency"
 category: 16-game-progression-economy
 kind: do
 tags: ["games", "economy", "liveops"]
@@ -8,17 +8,17 @@ links: ["game-event-ev"]
 sources: ["https://create.roblox.com/docs/production/game-design/balance-virtual-economies"]
 ---
 
-## Правило
-Ивентовый магазин на своей валюте.
+## Rule
+The event shop runs on its own currency.
 
-## Почему
-Защищает основную экономику.
+## Why
+It protects the main economy.
 
-## Хорошо
-Снежинки тратятся только на ивенте.
+## Good
+Snowflakes are spent only in the event.
 
-## Плохо
-Ивент печатает основное золото.
+## Bad
+The event prints main gold.
 
-## Как проверить
-Ивентовая валюта не конвертируется обратно.
+## How to check
+Event currency does not convert back.

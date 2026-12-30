@@ -1,6 +1,6 @@
 ---
 id: line-height
-title: "Интерлиньяж около 1.5 в тексте"
+title: "Line height about 1.5 in body text"
 category: 03-typography
 kind: do
 tags: ["typography", "a11y"]
@@ -8,17 +8,17 @@ links: ["text-spacing", "line-length"]
 sources: ["https://www.w3.org/TR/WCAG22/#text-spacing"]
 ---
 
-## Правило
-Абзацы `line-height` 1.4-1.6, крупные заголовки 1.1-1.25.
+## Rule
+Paragraphs `line-height` 1.4-1.6, large headings 1.1-1.25.
 
-## Почему
-WCAG 1.4.12 требует, чтобы ничего не ломалось при line-height 1.5.
+## Why
+WCAG 1.4.12 requires that nothing breaks at line-height 1.5.
 
-## Хорошо
+## Good
 `p { line-height: 1.5 }`.
 
-## Плохо
-`line-height: 1` на абзаце.
+## Bad
+`line-height: 1` on a paragraph.
 
-## Как проверить
-Выстави 1.5 принудительно: блоки не наезжают.
+## How to check
+Force 1.5: blocks do not overlap.

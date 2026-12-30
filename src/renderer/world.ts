@@ -4,7 +4,7 @@ import type { ErrorKind, ToolStep } from '../shared/types';
 /** Ответ, который ещё пишется: в историю он попадёт, когда агент закончит ход. */
 export interface Live { text: string; steps: ToolStep[] }
 export interface Failure { kind: ErrorKind; message: string }
-/** list: проекты, агенты, запросы. live: текст и шаги агента. turn: ход закончен, историю пора перечитать. */
+/** list: проекты, агенты, запросы. live: текст и шаги агента. turn: ход начался или закончился, историю пора перечитать. */
 export type Change = { type: 'list' } | { type: 'live'; agentId: Id } | { type: 'turn'; agentId: Id } | { type: 'edits'; projectId: Id };
 
 const RANK: Record<AgentState, number> = { needs_you: 0, working: 1, failed: 2, stopped: 2, idle: 2, done: 2 };
@@ -71,9 +71,12 @@ export class World {
         if (busy(e.agent.state) && !busy(before)) { this.since.set(e.agent.id, Date.now()); this.failures.delete(e.agent.id); }
         if (!busy(e.agent.state)) this.since.delete(e.agent.id);
         this.emit({ type: 'list' });
-        if (busy(before) && !busy(e.agent.state)) { this.live.delete(e.agent.id); this.emit({ type: 'turn', agentId: e.agent.id }); }
+        // Без запроса разрешения «ждёт вас» значит, что агент задал вопрос и закончил ход.
+        const asked = e.agent.state === 'needs_you' && !this.approvalOf(e.agent.id);
+        if (busy(before) && (asked ? before !== 'needs_you' : !busy(e.agent.state))) { this.live.delete(e.agent.id); this.emit({ type: 'turn', agentId: e.agent.id }); }
         return;
       }
+      case 'turn': this.live.delete(e.agentId); return this.emit({ type: 'turn', agentId: e.agentId });
       case 'text': this.turn(e.agentId).text += e.delta; return this.emit({ type: 'live', agentId: e.agentId });
       case 'tool': this.turn(e.agentId).steps[e.index] = e.step; return this.emit({ type: 'live', agentId: e.agentId });
       case 'approval': this.approvals.set(e.approval.id, e.approval); return this.emit({ type: 'list' });
@@ -113,6 +116,10 @@ export class World {
   private byState(state: AgentState, projectId?: Id): AgentInfo[] {
     return [...this.agents.values()].filter((a) => a.state === state && (!projectId || a.projectId === projectId) && !this.project(a.projectId)?.archived);
   }
+  /** Сам свободен, но ждёт итогов от тех, кого создал. */
+  pending(a: AgentInfo): boolean { return a.state === 'idle' && this.under(a.id).some((k) => busy(k.state)); }
+  /** Суть запроса без «Агент «…»:» в начале: имя агента на экране и так рядом. */
+  request(agentId: Id): string | undefined { return this.approvalOf(agentId)?.summary.replace(/^Агент «.*?»: /, '').replace(/^./u, (c) => c.toUpperCase()); }
   approvalOf(agentId: Id): Approval | undefined { return [...this.approvals.values()].find((a) => a.agentId === agentId); }
 
   usage(projectId: Id): Usage {

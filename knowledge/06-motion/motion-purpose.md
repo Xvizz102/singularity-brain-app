@@ -1,6 +1,6 @@
 ---
 id: motion-purpose
-title: "Движение объясняет изменение"
+title: "Motion explains a change"
 category: 06-motion
 kind: do
 tags: ["motion"]
@@ -8,20 +8,20 @@ links: ["short-durations", "no-fade-everything"]
 sources: []
 ---
 
-## Правило
-Анимация показывает, откуда элемент, куда ушёл или что сработало.
+## Rule
+Animation shows where an element came from, where it went, or what fired.
 
-## Почему
-Декоративное движение отвлекает.
+## Why
+Decorative motion distracts.
 
-## Хорошо
-Удалённая строка схлопывается, список сдвигается.
+## Good
+A deleted row collapses, the list shifts up.
 
-## Плохо
-Все карточки прыгают при загрузке.
+## Bad
+All cards bounce on load.
 
-## Как проверить
-Для каждой анимации назови, что она сообщает.
+## How to check
+For every animation name what it communicates.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

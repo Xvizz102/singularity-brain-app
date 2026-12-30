@@ -1,6 +1,6 @@
 ---
 id: game-update-cadence
-title: "Предсказуемый ритм обновлений"
+title: "Predictable update rhythm"
 category: 22-game-launch-updates
 kind: do
 tags: ["games", "liveops"]
@@ -8,17 +8,17 @@ links: ["game-measure-retention", "game-update-announce"]
 sources: ["https://create.roblox.com/docs/production/analytics/retention", "https://partner.steamgames.com/doc/store/updates"]
 ---
 
-## Правило
-Ориентир: мелкие раз в 2-4 недели, крупные раз в 2-3 месяца.
+## Rule
+Guideline: small ones every 2-4 weeks, big ones every 2-3 months.
 
-## Почему
-Roblox советует такой ритм, Steam советует крупные не чаще раза в 1-2 месяца.
+## Why
+Roblox advises this rhythm; Steam advises big ones no more often than every 1-2 months.
 
-## Хорошо
-Календарь и анонс заранее.
+## Good
+A calendar and advance announcement.
 
-## Плохо
-Полгода тишины, потом три патча за день.
+## Bad
+Half a year of silence, then three patches in a day.
 
-## Как проверить
-Есть план на два цикла.
+## How to check
+There is a plan for two cycles.

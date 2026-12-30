@@ -1,6 +1,6 @@
 ---
 id: reuse-before-build
-title: "Сначала готовое, потом своё"
+title: "Reuse existing before building your own"
 category: 01-start
 kind: do
 tags: ["start", "design-system"]
@@ -8,17 +8,17 @@ links: ["design-tokens", "native-elements-first"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA"]
 ---
 
-## Правило
-Проверь, есть ли нативный элемент или компонент проекта, прежде чем писать новый.
+## Rule
+Before writing a new component, check for a native element or a project component.
 
-## Почему
-Нативный элемент уже умеет фокус, клавиатуру и роли.
+## Why
+A native element already handles focus, keyboard and roles.
 
-## Хорошо
+## Good
 `<button>`, `<dialog>`, `<progress>`.
 
-## Плохо
-`div` с `onClick` и самодельный progressbar на ARIA.
+## Bad
+A `div` with `onClick` and a hand-made ARIA progressbar.
 
-## Как проверить
-Для каждого нового компонента есть причина, почему готовый не подошёл.
+## How to check
+Every new component has a reason why the existing one did not fit.

@@ -1,6 +1,6 @@
 ---
 id: keyboard-all
-title: "Всё доступно с клавиатуры"
+title: "Everything works from the keyboard"
 category: 08-accessibility
 kind: do
 tags: ["a11y", "keyboard"]
@@ -8,17 +8,17 @@ links: ["no-keyboard-trap", "focus-visible"]
 sources: ["https://www.w3.org/TR/WCAG22/#keyboard"]
 ---
 
-## Правило
-Каждое действие выполняется без мыши.
+## Rule
+Every action can be done without a mouse.
 
-## Почему
+## Why
 WCAG 2.1.1.
 
-## Хорошо
-Перетаскивание дублируется кнопками «вверх/вниз».
+## Good
+Drag and drop is duplicated by "up/down" buttons.
 
-## Плохо
-Меню открывается только по hover.
+## Bad
+A menu opens only on hover.
 
-## Как проверить
-Убери мышь и пройди главный сценарий.
+## How to check
+Put the mouse away and complete the main scenario.

@@ -1,6 +1,6 @@
 ---
 id: agent-hard-rules-hooks
-title: "Жёсткие запреты делай механикой"
+title: "Enforce hard bans mechanically"
 category: 13-agent
 kind: do
 tags: ["agent", "process"]
@@ -8,17 +8,17 @@ links: ["agent-confirm-irreversible"]
 sources: ["https://code.claude.com/docs/en/best-practices"]
 ---
 
-## Правило
-Что нельзя нарушать, ставь в hooks и deny, а не только в текст.
+## Rule
+What must not be broken goes into hooks and deny rules, not only into text.
 
-## Почему
-Текст это просьба.
+## Why
+Text is a request.
 
-## Хорошо
-Hook запрещает push в main.
+## Good
+A hook blocks push to main.
 
-## Плохо
-«ПОЖАЛУЙСТА НИКОГДА» капсом.
+## Bad
+"PLEASE NEVER" in caps.
 
-## Как проверить
-Попробуй нарушить.
+## How to check
+Try to break it.

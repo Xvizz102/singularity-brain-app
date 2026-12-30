@@ -1,6 +1,6 @@
 ---
 id: accessible-auth
-title: "Разрешай вставку пароля и кода"
+title: "Allow pasting passwords and codes"
 category: 08-accessibility
 kind: do
 tags: ["a11y", "auth"]
@@ -8,17 +8,17 @@ links: ["autocomplete-tokens", "auth-password-rules"]
 sources: ["https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"]
 ---
 
-## Правило
-Не блокируй paste и менеджеры паролей; не требуй переписывать код.
+## Rule
+Do not block paste or password managers; do not require retyping a code.
 
-## Почему
+## Why
 WCAG 3.3.8.
 
-## Хорошо
-Одно поле кода с `autocomplete="one-time-code"`.
+## Good
+One code field with `autocomplete="one-time-code"`.
 
-## Плохо
+## Bad
 `onpaste="return false"`.
 
-## Как проверить
-Вставь пароль из менеджера.
+## How to check
+Paste a password from a manager.

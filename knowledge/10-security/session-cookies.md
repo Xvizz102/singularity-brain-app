@@ -1,6 +1,6 @@
 ---
 id: session-cookies
-title: "Cookie сессии с флагами"
+title: "Session cookie with flags"
 category: 10-security
 kind: do
 tags: ["security", "auth"]
@@ -8,17 +8,17 @@ links: ["csrf-protection", "no-token-localstorage"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"]
 ---
 
-## Правило
-`Secure`, `HttpOnly`, `SameSite=Lax/Strict`, префикс `__Host-`.
+## Rule
+`Secure`, `HttpOnly`, `SameSite=Lax/Strict`, `__Host-` prefix.
 
-## Почему
-Скрипт не прочтёт, по http не уйдёт.
+## Why
+Scripts cannot read it and it is not sent over http.
 
-## Хорошо
+## Good
 `Set-Cookie: __Host-sid=...; Secure; HttpOnly; SameSite=Lax; Path=/`.
 
-## Плохо
-Cookie без флагов.
+## Bad
+A cookie without flags.
 
-## Как проверить
+## How to check
 DevTools, Application, Cookies.

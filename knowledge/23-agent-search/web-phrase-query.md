@@ -1,6 +1,6 @@
 ---
 id: web-phrase-query
-title: "Запрос из предмета, версии и признака"
+title: "Query from subject, version and symptom"
 category: 23-agent-search
 kind: do
 tags: ["search", "web"]
@@ -8,20 +8,20 @@ links: ["web-operators", "web-official-docs"]
 sources: []
 ---
 
-## Правило
-Называй технологию, версию и точную ошибку, без вежливых слов.
+## Rule
+Name the technology, version and exact error, without polite words.
 
-## Почему
-Общий вопрос приносит общие статьи.
+## Why
+A general question brings general articles.
 
-## Хорошо
+## Good
 `electron 45 safeStorage linux isEncryptionAvailable false`.
 
-## Плохо
+## Bad
 `почему у меня не работает шифрование помогите`.
 
-## Как проверить
-В запросе есть имя продукта и признак проблемы.
+## How to check
+The query has the product name and the symptom.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

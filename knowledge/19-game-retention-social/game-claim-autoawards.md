@@ -1,6 +1,6 @@
 ---
 id: game-claim-autoawards
-title: "Несобранное выдаётся само"
+title: "Unclaimed rewards are granted automatically"
 category: 19-game-retention-social
 kind: do
 tags: ["games", "retention"]
@@ -8,17 +8,17 @@ links: ["game-season-pacing"]
 sources: ["https://create.roblox.com/docs/production/game-design/season-pass-design"]
 ---
 
-## Правило
-В конце сезона незабранные награды начисляются.
+## Rule
+At season end unclaimed rewards are credited.
 
-## Почему
-Заработанное не должно пропадать.
+## Why
+What was earned must not vanish.
 
-## Хорошо
-Письмо с наградами.
+## Good
+A mail with rewards.
 
-## Плохо
-Сгорело в полночь.
+## Bad
+Burned at midnight.
 
-## Как проверить
-Закрой сезон на тестовом аккаунте.
+## How to check
+Close a season on a test account.

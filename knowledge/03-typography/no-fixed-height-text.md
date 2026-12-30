@@ -1,6 +1,6 @@
 ---
 id: no-fixed-height-text
-title: "Не фиксируй высоту текстовых блоков"
+title: "Do not fix the height of text blocks"
 category: 03-typography
 kind: dont
 tags: ["typography", "css"]
@@ -8,17 +8,17 @@ links: ["text-spacing", "long-strings"]
 sources: ["https://www.w3.org/TR/WCAG22/#text-spacing"]
 ---
 
-## Правило
-Для блоков с текстом `min-height`, а не `height`.
+## Rule
+Use `min-height`, not `height`, for blocks with text.
 
-## Почему
-Перевод, зум и интервалы увеличивают текст.
+## Why
+Translation, zoom and spacing make text larger.
 
-## Хорошо
+## Good
 `min-height: 2.75rem`.
 
-## Плохо
+## Bad
 `height: 40px; overflow: hidden`.
 
-## Как проверить
-Зум 200% и самый длинный перевод.
+## How to check
+200% zoom and the longest translation.

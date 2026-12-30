@@ -1,6 +1,6 @@
 ---
 id: checklist-game-progression-economy
-title: "Чек-лист: Игры: прогрессия и экономика"
+title: "Checklist: Games: progression and economy"
 category: 16-game-progression-economy
 kind: checklist
 tags: ["checklist"]
@@ -8,13 +8,13 @@ links: ["game-progression-needed", "game-early-levels-cheap", "game-economy-sour
 sources: []
 ---
 
-- [ ] **У игрока растёт что-то заметное** (`game-progression-needed`): Чем 10-я минута отличается от первой.
-- [ ] **Первые уровни дешёвые** (`game-early-levels-cheap`): Таблица порогов вынесена из кода.
-- [ ] **Считай источники и траты** (`game-economy-sources-sinks`): Баланс игрока по дням в симуляции.
-- [ ] **Считай ожидаемую ценность дропа** (`game-economy-model`): Автотест: сумма шансов 100.
-- [ ] **Ивент сравни с обычным днём** (`game-event-ev`): Расчёт EV лежит рядом с конфигом.
-- [ ] **Отдельная валюта ивента** (`game-event-currency`): Ивентовая валюта не конвертируется обратно.
-- [ ] **Логируй движение валюты** (`game-track-currency`): Баланс восстанавливается из событий.
-- [ ] **Валюту и покупки решает сервер** (`game-server-authority`): Подменённый запрос отклонён.
-- [ ] **Эталон: инвентарь** (`ref-game-inventory`): Выбор и действие доступны с клавиатуры.
-- [ ] **Эталон: выбор уровня** (`ref-game-level-select`): Понятно, что открыть и как, без подсказок.
+- [ ] **Something visible grows for the player** (`game-progression-needed`): How minute 10 differs from the first one.
+- [ ] **First levels are cheap** (`game-early-levels-cheap`): The threshold table is moved out of code.
+- [ ] **Count sources and sinks** (`game-economy-sources-sinks`): Player balance by day in a simulation.
+- [ ] **Calculate the expected value of a drop** (`game-economy-model`): Autotest: odds sum to 100.
+- [ ] **Compare an event with a normal day** (`game-event-ev`): The EV calculation sits next to the config.
+- [ ] **A separate event currency** (`game-event-currency`): Event currency does not convert back.
+- [ ] **Log currency movement** (`game-track-currency`): The balance can be rebuilt from events.
+- [ ] **The server decides currency and purchases** (`game-server-authority`): A forged request is rejected.
+- [ ] **Reference: inventory** (`ref-game-inventory`): Selection and action are reachable from the keyboard.
+- [ ] **Reference: level select** (`ref-game-level-select`): It is clear what to open and how, without hints.

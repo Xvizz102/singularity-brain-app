@@ -1,6 +1,6 @@
 ---
 id: files-list-then-read
-title: "Сначала список и поиск, потом чтение"
+title: "List and search first, then read"
 category: 23-agent-search
 kind: do
 tags: ["search", "files"]
@@ -8,20 +8,20 @@ links: ["files-read-window", "code-find-by-name"]
 sources: []
 ---
 
-## Правило
-Список файлов, поиск по содержимому, чтение найденного куска.
+## Rule
+File list, content search, read the found fragment.
 
-## Почему
-Чтение всего подряд забивает контекст.
+## Why
+Reading everything clogs the context.
 
-## Хорошо
-`rg -n '^## ' docs.md`, затем `sed -n '40,80p' docs.md`.
+## Good
+`rg -n '^## ' docs.md`, then `sed -n '40,80p' docs.md`.
 
-## Плохо
-`cat` файла на 20 000 строк.
+## Bad
+`cat` on a 20,000-line file.
 
-## Как проверить
-Перед чтением большого файла есть номер нужной строки.
+## How to check
+Before reading a big file you have the line number you need.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

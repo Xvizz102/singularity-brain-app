@@ -248,10 +248,11 @@ const chat = new ChatPanel(world, picker, {
   asked: () => { read.clear(); light(); },
   remove: (id) => void removeAgent(id),
   crew: () => goto({ name: 'agents' }),
+  limit: () => views.go({ name: 'project', focus: 'limit' }),
 });
 const badges: Badges = { proposals: 0, skills: 0 };
 const context: Context = {
-  world, picker, project, removeAgent,
+  world, picker, project, removeAgent, gone: () => settle(),
   open: (id) => void openAgent(id),
   go: (view) => views.go(view),
   note: (id) => void showNote(id),

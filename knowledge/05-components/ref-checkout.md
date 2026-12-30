@@ -1,6 +1,6 @@
 ---
 id: ref-checkout
-title: "Эталон: оформление заказа"
+title: "Reference: checkout"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["redundant-entry", "short-forms", "autocomplete-tokens", "validate-serve
 sources: []
 ---
 
-## Структура сверху вниз
-Шаг «2 из 3», итог заказа, адрес (уже введённый), способ оплаты, кнопка с суммой.
+## Structure, top to bottom
+Step "2 of 3", order total, address (already entered), payment method, button with the amount.
 
-## Размеры и отступы
-Форма 30rem, итог сбоку 18rem от 52rem.
+## Sizes and spacing
+Form 30rem, summary aside 18rem from 52rem.
 
-## Шрифты
-Итого 20px tabular.
+## Fonts
+Total 20px tabular.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Оплата идёт: «Обрабатываем…», повтор заблокирован. Отказ: причина и другой способ. Данные сохраняются.
+## States
+Payment in progress: "Processing…", resubmit blocked. Declined: reason and another method. Data is kept.
 
-## Телефон и компьютер
-375: итог сверху формы. 1440: итог справа.
+## Phone and desktop
+375: summary above the form. 1440: summary on the right.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -68,8 +67,8 @@ fieldset{border:0;padding:0;margin:0}.check{display:flex;gap:var(--s3);align-ite
 </html>
 ```
 
-## Как проверить
-Ни одно поле не спрашивается второй раз; сумму считает сервер.
+## How to check
+No field is asked twice; the server computes the amount.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

@@ -1,6 +1,6 @@
 ---
 id: kb-short-stems
-title: "Ищи основой слова и на двух языках"
+title: "Search by word stem and in two languages"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base"]
@@ -8,20 +8,20 @@ links: ["kb-task-to-query", "kb-empty-result"]
 sources: []
 ---
 
-## Правило
-Пиши «отступ», а не длинную форму; термины пробуй по-русски и по-английски.
+## Rule
+Write "отступ", not the long form; try terms in Russian and in English.
 
-## Почему
-Индекс не склоняет слова: он ищет по началу слова с мелкими опечатками.
+## Why
+Search matches by word start with small typos and trims common endings; it does not know synonyms.
 
-## Хорошо
-`{"query":"отступ"}` первым находит `spacing-scale`; для паролей и `пароль`, и `password`.
+## Good
+`{"query":"отступ"}` finds `spacing-scale` first; for passwords both `пароль` and `password`.
 
-## Плохо
-Один запрос на одном языке и вывод «в базе нет».
+## Bad
+One query in one language and the conclusion "not in the base".
 
-## Как проверить
-Сравни выдачу двух языков: наборы id различаются.
+## How to check
+Compare the results of the two languages: the id sets differ.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

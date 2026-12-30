@@ -1,6 +1,6 @@
 ---
 id: no-purple-gradient
-title: "Не бери фиолетовый градиент по умолчанию"
+title: "No purple gradient by default"
 category: 04-color
 kind: dont
 tags: ["color", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["limited-palette", "no-glow-glass"]
 sources: []
 ---
 
-## Правило
-Палитру выводи из продукта и бренда, а не из дефолта «indigo → purple».
+## Rule
+Derive the palette from the product and brand, not from the default "indigo → purple".
 
-## Почему
-Это визитная карточка сгенерированного сайта.
+## Why
+It is the calling card of a generated website.
 
-## Хорошо
-Цвет кофейни взят с её упаковки.
+## Good
+A coffee shop's color taken from its packaging.
 
-## Плохо
-Фиолетово-розовый hero и градиентный текст заголовка.
+## Bad
+Purple-pink hero and gradient headline text.
 
-## Как проверить
-Можешь объяснить одной фразой, почему именно эти цвета.
+## How to check
+You can explain in one sentence why exactly these colors.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

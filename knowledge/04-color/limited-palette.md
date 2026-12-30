@@ -1,6 +1,6 @@
 ---
 id: limited-palette
-title: "Нейтрали, один акцент, статусы"
+title: "Neutrals, one accent, statuses"
 category: 04-color
 kind: do
 tags: ["color"]
@@ -8,20 +8,20 @@ links: ["one-accent", "semantic-tokens"]
 sources: []
 ---
 
-## Правило
-Палитра: шкала нейтралей, один акцентный цвет, success/warning/danger.
+## Rule
+Palette: a neutral scale, one accent color, success/warning/danger.
 
-## Почему
-Чем меньше цветов, тем заметнее значащий.
+## Why
+The fewer the colors, the more a meaningful one stands out.
 
-## Хорошо
-Акцент только на действиях и выделении.
+## Good
+Accent only on actions and selection.
 
-## Плохо
-Каждый раздел своего цвета.
+## Bad
+Every section in its own color.
 
-## Как проверить
-Посчитай хроматические цвета на экране.
+## How to check
+Count the chromatic colors on screen.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

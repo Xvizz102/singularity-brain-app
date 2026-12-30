@@ -1,6 +1,6 @@
 ---
 id: game-track-currency
-title: "Логируй движение валюты"
+title: "Log currency movement"
 category: 16-game-progression-economy
 kind: do
 tags: ["games", "economy", "analytics"]
@@ -8,17 +8,17 @@ links: ["game-economy-sources-sinks", "game-server-authority"]
 sources: ["https://create.roblox.com/docs/production/game-design/balance-virtual-economies"]
 ---
 
-## Правило
-Источник, трата, заработанная или купленная.
+## Rule
+Source, sink, earned or bought.
 
-## Почему
-Без этого инфляцию и дюпы не видно.
+## Why
+Without it inflation and dupes are invisible.
 
-## Хорошо
-Событие на каждую операцию.
+## Good
+An event for every operation.
 
-## Плохо
-Только текущий баланс.
+## Bad
+Only the current balance.
 
-## Как проверить
-Баланс восстанавливается из событий.
+## How to check
+The balance can be rebuilt from events.

@@ -1,6 +1,6 @@
 ---
 id: visual-hierarchy
-title: "Три уровня важности, не больше"
+title: "Three levels of importance at most"
 category: 02-layout
 kind: do
 tags: ["layout", "hierarchy"]
@@ -8,20 +8,20 @@ links: ["one-primary-action", "type-scale"]
 sources: []
 ---
 
-## Правило
-Различай главное, поддерживающее и служебное размером, весом и местом.
+## Rule
+Separate main, supporting and utility content by size, weight and position.
 
-## Почему
-Если выделено всё, не выделено ничего.
+## Why
+If everything is emphasized, nothing is.
 
-## Хорошо
-Заголовок, текст, серые метаданные.
+## Good
+Title, text, gray metadata.
 
-## Плохо
-Семь размеров и пять жирных акцентов на карточке.
+## Bad
+Seven sizes and five bold accents on a card.
 
-## Как проверить
-За 5 секунд посторонний называет главное на экране.
+## How to check
+In 5 seconds an outsider names the main thing on screen.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

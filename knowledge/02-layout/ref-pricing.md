@@ -1,6 +1,6 @@
 ---
 id: ref-pricing
-title: "Эталон: тарифы"
+title: "Reference: pricing"
 category: 02-layout
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["no-fake-social-proof", "game-no-fake-timers", "one-primary-action", "te
 sources: []
 ---
 
-## Структура сверху вниз
-Заголовок, 2-3 тарифа (название, цена с периодом, что входит, кнопка), условия отмены.
+## Structure, top to bottom
+Heading, 2-3 plans (name, price with period, what is included, button), cancellation terms.
 
-## Размеры и отступы
-Колонки `minmax(16rem,1fr)`, gap 16px.
+## Sizes and spacing
+Columns `minmax(16rem,1fr)`, gap 16px.
 
-## Шрифты
-Цена 28px tabular.
+## Fonts
+Price 28px tabular.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Текущий тариф подписан словом. Загрузка цены: блок той же высоты.
+## States
+The current plan is labeled with a word. Price loading: a block of the same height.
 
-## Телефон и компьютер
-375: в колонку, рекомендуемый первым. 1440: в ряд.
+## Phone and desktop
+375: stacked, recommended first. 1440: in a row.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -64,8 +63,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Залита одна кнопка; отмена и период названы до оплаты.
+## How to check
+One button is filled; cancellation and period are stated before payment.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

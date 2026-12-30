@@ -20,9 +20,9 @@ async function connect(home: string) {
 const names = async (c: Client) => (await c.listTools()).tools.map((t) => t.name);
 
 describe('MCP-сервер', () => {
-  it('по умолчанию отдаёт только чтение', async () => {
+  it('по умолчанию отдаёт чтение и предложения на согласование', async () => {
     const client = await connect(mkdtempSync(join(tmpdir(), 'h-')));
-    expect(await names(client)).toEqual(['search_knowledge', 'get_note', 'list_categories', 'get_checklist']);
+    expect(await names(client)).toEqual(['search_knowledge', 'get_note', 'list_categories', 'get_checklist', 'propose_note']);
     const note = await client.callTool({ name: 'get_note', arguments: { id: 'spacing-scale' } });
     expect(JSON.stringify(note.content)).toContain('Шкала отступов');
     const denied = await client.callTool({ name: 'run_script', arguments: { code: 'return 1' } });
@@ -50,7 +50,7 @@ describe('MCP-сервер', () => {
     expect(await names(client)).toContain('run_script');
     expect(await names(client)).not.toContain('save_script');
     const r = await client.callTool({ name: 'run_script', arguments: { name: 'brief', params: { task: 'отступы формы' } } });
-    expect(JSON.stringify(r.content)).toContain('Делать');
+    expect(JSON.stringify(r.content)).toContain('## Do');
     await client.close();
   });
 

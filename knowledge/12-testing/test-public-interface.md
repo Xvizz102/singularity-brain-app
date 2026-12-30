@@ -1,6 +1,6 @@
 ---
 id: test-public-interface
-title: "Тестируй поведение, не внутренности"
+title: "Test behavior, not internals"
 category: 12-testing
 kind: do
 tags: ["testing"]
@@ -8,17 +8,17 @@ links: ["module-boundaries", "test-pyramid"]
 sources: ["https://martinfowler.com/articles/practical-test-pyramid.html"]
 ---
 
-## Правило
-Только публичный интерфейс.
+## Rule
+Public interface only.
 
-## Почему
-Тесты приватного ломаются при рефакторинге.
+## Why
+Tests of private parts break on refactoring.
 
-## Хорошо
+## Good
 `cart.total()`.
 
-## Плохо
+## Bad
 `cart._recalcCache`.
 
-## Как проверить
-Рефакторинг без изменения поведения не красит тесты.
+## How to check
+A refactor without behavior change does not turn tests red.

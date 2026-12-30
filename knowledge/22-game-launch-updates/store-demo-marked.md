@@ -1,6 +1,6 @@
 ---
 id: store-demo-marked
-title: "Демо явно помечено"
+title: "Demo clearly labeled"
 category: 22-game-launch-updates
 kind: do
 tags: ["games", "launch", "steam"]
@@ -8,17 +8,17 @@ links: ["store-steam-capsule-clean"]
 sources: ["https://partner.steamgames.com/doc/store/application/demos"]
 ---
 
-## Правило
-Отдельный App ID, капсулы говорят, что это демо; для отдельной страницы трейлер и 5 скриншотов демо.
+## Rule
+Separate App ID, capsules say it is a demo; for a separate page a trailer and 5 screenshots of the demo.
 
-## Почему
-Правила Steam.
+## Why
+Steam rules.
 
-## Хорошо
-Плашка «Demo».
+## Good
+A "Demo" badge.
 
-## Плохо
-Демо неотличимо от полной игры.
+## Bad
+A demo indistinguishable from the full game.
 
-## Как проверить
-Пройди чек-лист документации Steamworks.
+## How to check
+Go through the Steamworks documentation checklist.

@@ -1,6 +1,6 @@
 ---
 id: search-read-page
-title: "Не отвечай по заголовку из выдачи"
+title: "Do not answer from a result title"
 category: 23-agent-search
 kind: dont
 tags: ["search", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["search-no-invented-links", "web-check-date"]
 sources: []
 ---
 
-## Правило
-Открой страницу и найди фразу, которая подтверждает ответ.
+## Rule
+Open the page and find the phrase that confirms the answer.
 
-## Почему
-Сниппет обрезает «не», версию и условия.
+## Why
+A snippet cuts off "not", the version and the conditions.
 
-## Хорошо
-Ответ с короткой цитатой из страницы.
+## Good
+An answer with a short quote from the page.
 
-## Плохо
-Ответ по названию ссылки.
+## Bad
+An answer from a link's title.
 
-## Как проверить
-Можешь показать место на странице.
+## How to check
+You can show the place on the page.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

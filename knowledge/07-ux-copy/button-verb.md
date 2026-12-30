@@ -1,6 +1,6 @@
 ---
 id: button-verb
-title: "Кнопка называет действие"
+title: "A button names the action"
 category: 07-ux-copy
 kind: do
 tags: ["copy"]
@@ -8,17 +8,17 @@ links: ["sentence-case", "copy-confirm-dialog"]
 sources: ["https://design-system.service.gov.uk/components/button/"]
 ---
 
-## Правило
-Глагол плюс объект.
+## Rule
+Verb plus object.
 
-## Почему
-Человек понимает исход до нажатия.
+## Why
+The person understands the outcome before pressing.
 
-## Хорошо
-«Скачать отчёт».
+## Good
+"Download report".
 
-## Плохо
-«OK», «Отправить», «Далее» без контекста.
+## Bad
+"OK", "Submit", "Next" without context.
 
-## Как проверить
-Прочитай только кнопки: понятно, что произойдёт.
+## How to check
+Read only the buttons: it is clear what will happen.

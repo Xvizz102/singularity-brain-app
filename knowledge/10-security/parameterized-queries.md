@@ -1,6 +1,6 @@
 ---
 id: parameterized-queries
-title: "Только параметризованные запросы"
+title: "Parameterized queries only"
 category: 10-security
 kind: do
 tags: ["security", "injection"]
@@ -8,17 +8,17 @@ links: ["validate-input-boundary"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"]
 ---
 
-## Правило
-Значения биндятся; имена колонок и ASC/DESC из allowlist.
+## Rule
+Values are bound; column names and ASC/DESC from an allowlist.
 
-## Почему
-Конкатенация это SQL injection.
+## Why
+Concatenation is SQL injection.
 
-## Хорошо
+## Good
 `db.query('select * from u where id=$1',[id])`.
 
-## Плохо
+## Bad
 ``db.query(`... where id=${id}`)``.
 
-## Как проверить
-grep по шаблонным строкам с SELECT.
+## How to check
+grep for template strings with SELECT.

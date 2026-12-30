@@ -1,6 +1,6 @@
 ---
 id: copy-empty-state
-title: "Пустое состояние в три части"
+title: "Empty state in three parts"
 category: 07-ux-copy
 kind: do
 tags: ["copy"]
@@ -8,20 +8,20 @@ links: ["empty-states"]
 sources: []
 ---
 
-## Правило
-Что здесь, почему пусто, как начать.
+## Rule
+What is here, why it is empty, how to start.
 
-## Почему
-Новичок не знает, что раздел рабочий.
+## Why
+A newcomer does not know the section works.
 
-## Хорошо
-«Нет сохранённых фильтров. Настройте поиск и нажмите «Сохранить»».
+## Good
+"No saved filters. Set up a search and press "Save"".
 
-## Плохо
-«Нет данных».
+## Bad
+"No data".
 
-## Как проверить
-Прочитай глазами новичка.
+## How to check
+Read it with a newcomer's eyes.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

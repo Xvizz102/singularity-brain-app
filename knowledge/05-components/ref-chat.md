@@ -1,6 +1,6 @@
 ---
 id: ref-chat
-title: "Эталон: чат с моделью"
+title: "Reference: chat with a model"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["loading-feedback", "markdown-sanitize", "status-messages", "keyboard-al
 sources: []
 ---
 
-## Структура сверху вниз
-Шапка с выбором модели, лента сообщений, индикатор ответа, поле ввода и «Отправить» внизу.
+## Structure, top to bottom
+Header with model picker, message log, reply indicator, input and "Send" at the bottom.
 
-## Размеры и отступы
-Лента до 44rem, сообщения padding 12px 16px, промежуток 12px.
+## Sizes and spacing
+Log up to 44rem, message padding 12px 16px, gap 12px.
 
-## Шрифты
+## Fonts
 16px, line-height 1.5.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Пусто: 2-3 примера запроса. Ответ идёт потоком, есть «Остановить». Ошибка: сообщение остаётся, «Повторить».
+## States
+Empty: 2-3 sample prompts. The reply streams, with a "Stop" button. Error: the message stays, "Retry".
 
-## Телефон и компьютер
-375: поле прижато к низу с учётом safe area. 1440: колонка по центру.
+## Phone and desktop
+375: input pinned to the bottom, respecting the safe area. 1440: centered column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -74,8 +73,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Enter отправляет, Shift+Enter переносит; лента не прыгает, если пользователь прокрутил вверх.
+## How to check
+Enter sends, Shift+Enter breaks the line; the log does not jump if the user has scrolled up.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

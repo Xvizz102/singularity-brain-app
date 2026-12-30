@@ -49,7 +49,7 @@ export class Side {
     $('waiting').replaceChildren(
       h('h2', {}, icon('alert'), h('span', {}, 'Ждут вас'), h('b', {}, String(list.length))),
       ...list.slice(0, 4).map((a) => h('button', { type: 'button', class: 'wait', 'data-key': `wait-${a.id}`, title: this.name(a), on: { click: () => this.on.open(a.id) } },
-        stateMark(a), h('span', {}, h('b', {}, this.name(a)), h('small', {}, this.world.approvalOf(a.id)?.summary ?? 'Задал вопрос и ждёт ответа')))),
+        stateMark(a), h('span', {}, h('b', {}, this.name(a)), h('small', {}, this.world.request(a.id) ?? 'Задал вопрос и ждёт ответа')))),
       ...(list.length > 4 ? [h('button', { type: 'button', class: 'link', on: { click: () => this.on.go({ name: 'agents', all: true }) } }, `Показать всех: ${list.length}`)] : []));
   }
 

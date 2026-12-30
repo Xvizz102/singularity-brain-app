@@ -1,6 +1,6 @@
 ---
 id: game-readable-silhouettes
-title: "Различимые силуэты"
+title: "Distinct silhouettes"
 category: 17-game-art
 kind: do
 tags: ["games", "art"]
@@ -8,20 +8,20 @@ links: ["game-color-not-only", "game-art-bible"]
 sources: []
 ---
 
-## Правило
-Герой, враг, награда и опасность читаются по форме в чёрном цвете.
+## Rule
+Hero, enemy, reward and danger are readable by shape in solid black.
 
-## Почему
-В движении детали не видно.
+## Why
+Details are not visible in motion.
 
-## Хорошо
-Шипы острые, монеты круглые.
+## Good
+Spikes are sharp, coins are round.
 
-## Плохо
-Враг и декор одной формы.
+## Bad
+Enemy and decor share a shape.
 
-## Как проверить
-Залей спрайты чёрным.
+## How to check
+Fill the sprites with black.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

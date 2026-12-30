@@ -1,6 +1,6 @@
 ---
 id: container-queries
-title: "Компонент подстраивается под контейнер"
+title: "Component adapts to its container"
 category: 02-layout
 kind: do
 tags: ["layout", "responsive", "css"]
@@ -8,17 +8,17 @@ links: ["breakpoints"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries"]
 ---
 
-## Правило
-Для переиспользуемых компонентов используй `container-type: inline-size` и `@container`.
+## Rule
+For reusable components use `container-type: inline-size` and `@container`.
 
-## Почему
-Одна и та же карточка живёт в узкой колонке и в широкой.
+## Why
+The same card lives in a narrow column and in a wide one.
 
-## Хорошо
+## Good
 `@container (width > 700px) { .card { display: flex } }`.
 
-## Плохо
-Карточка в сайдбаре ломается, потому что смотрит на ширину окна.
+## Bad
+A sidebar card breaks because it reads the window width.
 
-## Как проверить
-Положи компонент в колонку 300px при широком окне.
+## How to check
+Put the component in a 300px column inside a wide window.

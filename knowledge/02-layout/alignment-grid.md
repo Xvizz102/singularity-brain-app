@@ -1,6 +1,6 @@
 ---
 id: alignment-grid
-title: "Общие линии выравнивания"
+title: "Shared alignment lines"
 category: 02-layout
 kind: do
 tags: ["layout"]
@@ -8,20 +8,20 @@ links: ["spacing-scale", "visual-hierarchy"]
 sources: []
 ---
 
-## Правило
-Левые края заголовков, текста и полей совпадают; числа в таблицах по правому краю.
+## Rule
+Left edges of headings, text and fields line up; numbers in tables align right.
 
-## Почему
-Каждая лишняя линия выравнивания добавляет шум.
+## Why
+Every extra alignment line adds noise.
 
-## Хорошо
-Всё в колонке начинается с одного x.
+## Good
+Everything in a column starts at the same x.
 
-## Плохо
-Заголовок по центру, текст слева, кнопка справа без причины.
+## Bad
+Heading centered, text left, button right for no reason.
 
-## Как проверить
-Проведи вертикальные гайды на скриншоте и посчитай их.
+## How to check
+Draw vertical guides on a screenshot and count them.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

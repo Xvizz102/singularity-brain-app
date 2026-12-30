@@ -1,6 +1,6 @@
 ---
 id: cls-01
-title: "CLS не больше 0.1"
+title: "CLS at most 0.1"
 category: 11-performance
 kind: do
 tags: ["performance", "web-vitals"]
@@ -8,17 +8,17 @@ links: ["cls-reserve-space"]
 sources: ["https://web.dev/articles/vitals", "https://web.dev/articles/optimize-cls"]
 ---
 
-## Правило
-p75; выше 0.25 плохо.
+## Rule
+p75; above 0.25 is poor.
 
-## Почему
-Прыгающая страница ведёт к промахам.
+## Why
+A jumping page leads to mis-taps.
 
-## Хорошо
-Всё место зарезервировано.
+## Good
+All space is reserved.
 
-## Плохо
-Баннер вставился сверху.
+## Bad
+A banner inserted at the top.
 
-## Как проверить
+## How to check
 DevTools, Layout shifts.

@@ -1,6 +1,6 @@
 ---
 id: color-not-only
-title: "Цвет не единственный сигнал"
+title: "Color is not the only signal"
 category: 04-color
 kind: do
 tags: ["color", "a11y"]
@@ -8,17 +8,17 @@ links: ["error-next-to-field", "game-color-not-only"]
 sources: ["https://design-system.service.gov.uk/components/error-message/"]
 ---
 
-## Правило
-Дублируй цвет текстом, иконкой или формой.
+## Rule
+Duplicate color with text, icon or shape.
 
-## Почему
-Часть людей не различает красный и зелёный.
+## Why
+Some people cannot tell red from green.
 
-## Хорошо
-Красная рамка, иконка и «Ошибка: ...».
+## Good
+Red border, icon and "Error: ...".
 
-## Плохо
-Статус обозначен только цветной точкой.
+## Bad
+Status shown only by a colored dot.
 
-## Как проверить
-Переведи скриншот в grayscale: состояния различимы.
+## How to check
+Convert a screenshot to grayscale: states stay distinguishable.

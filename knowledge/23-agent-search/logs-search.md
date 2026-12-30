@@ -1,6 +1,6 @@
 ---
 id: logs-search
-title: "В логе ищи первую ошибку и окружение"
+title: "In a log, find the first error and its surroundings"
 category: 23-agent-search
 kind: do
 tags: ["search", "logs", "debug"]
@@ -8,20 +8,20 @@ links: ["code-find-by-error", "no-sensitive-logs"]
 sources: []
 ---
 
-## Правило
-`rg -n -i 'error|fatal' app.log | head`, потом `-C5` вокруг первой; `tail` для свежего.
+## Rule
+`rg -n -i 'error|fatal' app.log | head`, then `-C5` around the first; `tail` for recent.
 
-## Почему
-Последняя ошибка часто следствие первой.
+## Why
+The last error is often a consequence of the first.
 
-## Хорошо
+## Good
 `rg -n -C5 -m1 -i 'error' app.log`.
 
-## Плохо
-Читать лог сверху целиком.
+## Bad
+Reading the log from the top in full.
 
-## Как проверить
-Названа первая ошибка по времени.
+## How to check
+The first error by time is named.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

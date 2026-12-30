@@ -1,6 +1,6 @@
 ---
 id: kb-broad-result
-title: "Широкая выдача: сужай фильтром"
+title: "Broad results: narrow with a filter"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base"]
@@ -8,20 +8,20 @@ links: ["kb-task-to-query"]
 sources: []
 ---
 
-## Правило
-Добавь `category` или `kind`, уменьши `limit` (по умолчанию 10, максимум 30).
+## Rule
+Add `category` or `kind`, lower `limit` (default 10, maximum 30).
 
-## Почему
-Двадцать заметок никто не применит.
+## Why
+Nobody applies twenty notes.
 
-## Хорошо
-`{"query":"форма входа","kind":"reference","limit":3}` даёт `ref-search-in-base`, `ref-form`, `ref-login`.
+## Good
+`{"query":"форма входа","kind":"reference","limit":3}` gives `ref-search-in-base`, `ref-form`, `ref-login`.
 
-## Плохо
-`limit: 30` и читать всё.
+## Bad
+`limit: 30` and reading everything.
 
-## Как проверить
-В работу взято не больше нескольких самых близких.
+## How to check
+No more than a few of the closest are taken into work.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

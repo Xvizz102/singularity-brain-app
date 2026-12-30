@@ -1,6 +1,6 @@
 ---
 id: store-video-short
-title: "Превью до 30 секунд, понятно без звука"
+title: "Preview up to 30 seconds, clear without sound"
 category: 21-game-store-page
 kind: do
 tags: ["games", "store", "marketing"]
@@ -8,17 +8,17 @@ links: ["store-first-three-screens"]
 sources: ["https://developer.apple.com/app-store/product-page/"]
 ---
 
-## Правило
-Геймплей с первой секунды.
+## Rule
+Gameplay from the first second.
 
-## Почему
-Автоплей идёт без звука, не больше 3 роликов.
+## Why
+Autoplay runs muted, no more than 3 videos.
 
-## Хорошо
-Сразу действие.
+## Good
+Action right away.
 
-## Плохо
-8 секунд логотипов.
+## Bad
+8 seconds of logos.
 
-## Как проверить
-Посмотри с выключенным звуком.
+## How to check
+Watch with sound off.

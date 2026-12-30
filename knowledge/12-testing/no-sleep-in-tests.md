@@ -1,6 +1,6 @@
 ---
 id: no-sleep-in-tests
-title: "Без sleep в тестах"
+title: "No sleep in tests"
 category: 12-testing
 kind: dont
 tags: ["testing", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["e2e-web-first"]
 sources: ["https://playwright.dev/docs/best-practices"]
 ---
 
-## Правило
-Жди условие, а не время.
+## Rule
+Wait for a condition, not for time.
 
-## Почему
-Медленно и всё равно флачит.
+## Why
+Slow and still flaky.
 
-## Хорошо
-Ожидание текста.
+## Good
+Waiting for text.
 
-## Плохо
+## Bad
 `waitForTimeout(3000)`.
 
-## Как проверить
+## How to check
 grep `waitForTimeout|sleep`.

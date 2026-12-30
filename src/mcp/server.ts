@@ -1,11 +1,11 @@
-/** Отдельный MCP-сервер (stdio). База знаний только читается. */
+/** Отдельный MCP-сервер (stdio). База только читается; предложения заметок ждут согласия человека. */
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { KnowledgeBase } from '../knowledge/base';
+import { KnowledgeStore, overlayKey } from '../knowledge/store';
 import { ScriptStore } from '../scripts/store';
-import { activityPath, scriptsDir, sharedConfigPath, sharedDir } from '../shared/paths';
+import { activityPath, overlayDir, scriptsDir, sharedConfigPath, sharedDir } from '../shared/paths';
 import type { AppConfig } from '../shared/types';
 import { Toolbox } from '../tools/toolbox';
 import { buildServer } from './build-server';
@@ -24,15 +24,16 @@ try {
   // Приложение ещё не запускалось: скрипты выключены.
 }
 const chosen = argument('--knowledge') ?? process.env.SINGULARITY_KNOWLEDGE ?? config.knowledgeDir;
-const base = KnowledgeBase.load(resolve(chosen ?? resolve(here, '../knowledge')), Boolean(chosen));
-for (const error of base.errors) console.error(`[singularity-brain] ${error}`);
+const knowledge = new KnowledgeStore(resolve(chosen ?? resolve(here, '../knowledge')), overlayDir(overlayKey(chosen)), Boolean(chosen));
+for (const error of knowledge.base().errors) console.error(`[singularity-brain] ${error}`);
 
 const scripts = config.allowExternalScripts === true;
 const hub = new McpHub();
 if (scripts) await Promise.all(config.mcpServers.map((s) => hub.connect(s)));
 
 const toolbox = new Toolbox({
-  base: () => base,
+  base: () => knowledge.refresh(),
+  propose: (args) => knowledge.propose(args, 'mcp'),
   store: new ScriptStore(scriptsDir()),
   workerPath: resolve(here, 'sandbox-worker.mjs'),
   external: hub,

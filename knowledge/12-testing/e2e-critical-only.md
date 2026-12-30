@@ -1,6 +1,6 @@
 ---
 id: e2e-critical-only
-title: "E2E на главные сценарии"
+title: "E2E for main scenarios"
 category: 12-testing
 kind: do
 tags: ["testing", "e2e"]
@@ -8,17 +8,17 @@ links: ["test-pyramid", "isolated-tests"]
 sources: ["https://martinfowler.com/articles/practical-test-pyramid.html"]
 ---
 
-## Правило
-Вход, покупка, сохранение; края ниже.
+## Rule
+Sign-in, purchase, saving; edge cases lower down.
 
-## Почему
-Высокоуровневый дубль только замедляет.
+## Why
+A high-level duplicate only slows things.
 
-## Хорошо
-5 сценариев.
+## Good
+5 scenarios.
 
-## Плохо
-300 браузерных тестов валидации.
+## Bad
+300 browser tests of validation.
 
-## Как проверить
-Нет e2e, повторяющих unit.
+## How to check
+No e2e that repeats unit tests.

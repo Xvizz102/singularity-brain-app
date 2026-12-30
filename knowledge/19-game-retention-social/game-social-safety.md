@@ -1,6 +1,6 @@
 ---
 id: game-social-safety
-title: "В чате есть жалоба и блок"
+title: "Chat has report and block"
 category: 19-game-retention-social
 kind: do
 tags: ["games", "social", "safety"]
@@ -8,20 +8,20 @@ links: ["game-push-optin"]
 sources: []
 ---
 
-## Правило
-Любой пользовательский контент: фильтр, жалоба, блокировка.
+## Rule
+Any user content: filter, report, block.
 
-## Почему
-Без модерации социальная часть отталкивает и проблемна для сторов.
+## Why
+Without moderation the social part repels people and causes store problems.
 
-## Хорошо
-Блок из профиля в два тапа.
+## Good
+Block from a profile in two taps.
 
-## Плохо
-Открытый чат без инструментов.
+## Bad
+An open chat with no tools.
 
-## Как проверить
-Заблокированный не может писать.
+## How to check
+A blocked user cannot write.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

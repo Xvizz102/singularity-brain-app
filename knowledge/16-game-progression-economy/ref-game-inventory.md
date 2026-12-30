@@ -1,6 +1,6 @@
 ---
 id: ref-game-inventory
-title: "Эталон: инвентарь"
+title: "Reference: inventory"
 category: 16-game-progression-economy
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-color-not-only", "long-strings", "keyboard-all", "game-readable-si
 sources: []
 ---
 
-## Структура сверху вниз
-Заголовок с заполненностью, фильтр, сетка ячеек, панель выбранного предмета с действиями.
+## Structure, top to bottom
+Heading with fill level, filter, grid of cells, panel of the selected item with actions.
 
-## Размеры и отступы
-Ячейка от 64px, gap 8px.
+## Sizes and spacing
+Cell at least 64px, gap 8px.
 
-## Шрифты
-Количество 14px, название в панели 20px.
+## Fonts
+Quantity 14px, name in the panel 20px.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Пустые ячейки видны; выбранная: рамка 3px и `aria-pressed`; редкость подписана словом.
+## States
+Empty cells are visible; selected: 3px border and `aria-pressed`; rarity labeled with a word.
 
-## Телефон и компьютер
-375: панель под сеткой. 1440: справа.
+## Phone and desktop
+375: panel below the grid. 1440: on the right.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -66,8 +65,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Выбор и действие доступны с клавиатуры.
+## How to check
+Selection and action are reachable from the keyboard.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

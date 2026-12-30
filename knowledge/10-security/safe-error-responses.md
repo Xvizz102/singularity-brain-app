@@ -1,6 +1,6 @@
 ---
 id: safe-error-responses
-title: "Наружу общий текст и id ошибки"
+title: "Return a generic message and an error id"
 category: 10-security
 kind: do
 tags: ["security", "errors"]
@@ -8,17 +8,17 @@ links: ["no-swallowed-errors", "no-sensitive-logs"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"]
 ---
 
-## Правило
-Stack trace только в лог; debug в проде выключен.
+## Rule
+Stack trace only in the log; debug is off in production.
 
-## Почему
-Трейс рассказывает устройство системы.
+## Why
+A trace reveals how the system is built.
 
-## Хорошо
+## Good
 `{"error":"internal","ref":"a1b2"}`.
 
-## Плохо
-Текст SQL-ошибки в ответе.
+## Bad
+SQL error text in the response.
 
-## Как проверить
-Вызови 500 на проде-подобном стенде.
+## How to check
+Trigger a 500 on a production-like stand.

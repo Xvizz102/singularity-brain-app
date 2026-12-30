@@ -1,6 +1,6 @@
 ---
 id: no-secrets-in-repo
-title: "Секреты не в репозитории"
+title: "No secrets in the repository"
 category: 10-security
 kind: dont
 tags: ["security", "secrets"]
@@ -8,17 +8,17 @@ links: ["config-in-env", "rotate-leaked-secret"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html", "https://12factor.net/config"]
 ---
 
-## Правило
-Ключи и пароли не коммитятся и не попадают в клиентский бандл.
+## Rule
+Keys and passwords are not committed and do not get into the client bundle.
 
-## Почему
-История git и бандл читаются всеми, у кого есть копия.
+## Why
+git history and the bundle are readable by anyone with a copy.
 
-## Хорошо
-Секрет в менеджере секретов, в репо `.env.example`.
+## Good
+Secret in a secrets manager, `.env.example` in the repo.
 
-## Плохо
+## Bad
 `const API_KEY = "sk-..."`.
 
-## Как проверить
-`gitleaks detect` в CI.
+## How to check
+`gitleaks detect` in CI.

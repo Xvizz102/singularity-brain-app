@@ -1,6 +1,6 @@
 ---
 id: lcp-25
-title: "LCP не больше 2.5 s"
+title: "LCP at most 2.5 s"
 category: 11-performance
 kind: do
 tags: ["performance", "web-vitals"]
@@ -8,17 +8,17 @@ links: ["lcp-image-priority", "measure-p75"]
 sources: ["https://web.dev/articles/vitals"]
 ---
 
-## Правило
-На 75-м перцентиле, отдельно мобильные и десктоп; больше 4 s плохо.
+## Rule
+At the 75th percentile, mobile and desktop separately; over 4 s is poor.
 
-## Почему
-Порог Core Web Vitals.
+## Why
+A Core Web Vitals threshold.
 
-## Хорошо
-Hero виден за 1.8 s.
+## Good
+Hero visible in 1.8 s.
 
-## Плохо
-6 s из-за картинки в 3 МБ.
+## Bad
+6 s because of a 3 MB image.
 
-## Как проверить
+## How to check
 PageSpeed Insights, field data.

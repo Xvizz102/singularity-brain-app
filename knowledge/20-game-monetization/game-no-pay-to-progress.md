@@ -1,6 +1,6 @@
 ---
 id: game-no-pay-to-progress
-title: "Не строй стену «плати или уходи»"
+title: "No \"pay or leave\" wall"
 category: 20-game-monetization
 kind: dont
 tags: ["games", "monetization", "ethics"]
@@ -8,20 +8,20 @@ links: ["game-mission-optional-spend"]
 sources: []
 ---
 
-## Правило
-Основной путь проходим без оплаты, либо цена названа до установки.
+## Rule
+The main path is completable without paying, or the price is stated before install.
 
-## Почему
-Скрытый paywall читается как ловушка.
+## Why
+A hidden paywall reads as a trap.
 
-## Хорошо
-Косметика за деньги.
+## Good
+Cosmetics for money.
 
-## Плохо
-Уровень 12 непроходим без бустера.
+## Bad
+Level 12 is impassable without a booster.
 
-## Как проверить
-Бесплатный прогон до конца.
+## How to check
+A free run to the end.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

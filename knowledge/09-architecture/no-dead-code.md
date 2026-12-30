@@ -1,6 +1,6 @@
 ---
 id: no-dead-code
-title: "Не оставляй мёртвый код"
+title: "Leave no dead code"
 category: 09-architecture
 kind: dont
 tags: ["code", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["small-changes"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Удаляй закомментированное, неиспользуемое и устаревшие TODO.
+## Rule
+Delete commented-out code, unused code and stale TODOs.
 
-## Почему
-git всё помнит.
+## Why
+git remembers everything.
 
-## Хорошо
-Старая функция удалена вместе с заменой.
+## Good
+The old function is removed together with its replacement.
 
-## Плохо
+## Bad
 `handleSubmitOld`, `handleSubmitV2`, `handleSubmitFinal`.
 
-## Как проверить
-`knip` или `ts-prune`, lint unused.
+## How to check
+`knip` or `ts-prune`, lint unused.

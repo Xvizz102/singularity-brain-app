@@ -1,6 +1,6 @@
 ---
 id: long-tasks
-title: "Дроби задачи длиннее 50 ms"
+title: "Split tasks longer than 50 ms"
 category: 11-performance
 kind: do
 tags: ["performance", "js"]
@@ -8,17 +8,17 @@ links: ["inp-200"]
 sources: ["https://web.dev/articles/optimize-long-tasks"]
 ---
 
-## Правило
-Отдавай поток: `scheduler.yield()` с фолбэком на `setTimeout`.
+## Rule
+Yield the thread: `scheduler.yield()` with a `setTimeout` fallback.
 
-## Почему
-Пока задача идёт, клик ждёт.
+## Why
+While a task runs, a click waits.
 
-## Хорошо
-Yield каждые 50 ms в цикле.
+## Good
+Yield every 50 ms in a loop.
 
-## Плохо
-Один цикл на 400 ms.
+## Bad
+One 400 ms loop.
 
-## Как проверить
-Performance панель, красные long tasks.
+## How to check
+Performance panel, red long tasks.

@@ -1,6 +1,6 @@
 ---
 id: web-issues-search
-title: "Ошибку библиотеки ищи в issues"
+title: "Search a library error in issues"
 category: 23-agent-search
 kind: do
 tags: ["search", "web", "github"]
@@ -8,17 +8,17 @@ links: ["code-find-by-error"]
 sources: ["https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests"]
 ---
 
-## Правило
-`repo:автор/проект is:issue in:title,body "кусок ошибки"`, смотри и закрытые.
+## Rule
+`repo:автор/проект is:issue in:title,body "кусок ошибки"`, check closed ones too.
 
-## Почему
-Закрытая задача часто содержит исправленную версию.
+## Why
+A closed issue often contains the fixed version.
 
-## Хорошо
+## Good
 `repo:microsoft/playwright is:issue "Executable doesn't exist"`.
 
-## Плохо
-Завести дубликат не поискав.
+## Bad
+Filing a duplicate without searching.
 
-## Как проверить
-Прочитаны конец обсуждения и версия с исправлением.
+## How to check
+The end of the discussion and the version with the fix were read.

@@ -1,6 +1,6 @@
 ---
 id: confirm-destructive
-title: "Подтверждай только серьёзное"
+title: "Confirm only serious actions"
 category: 05-components
 kind: do
 tags: ["components", "copy"]
@@ -8,17 +8,17 @@ links: ["undo-over-confirm", "copy-confirm-dialog"]
 sources: ["https://www.nngroup.com/articles/confirmation-dialog/"]
 ---
 
-## Правило
-Диалог нужен перед необратимым; для обычных действий не спрашивай.
+## Rule
+Use a dialog before irreversible actions; do not ask for ordinary ones.
 
-## Почему
-Частые подтверждения кликают не читая.
+## Why
+Frequent confirmations get clicked without reading.
 
-## Хорошо
-«Удалить проект и 14 файлов?»
+## Good
+"Delete the project and 14 files?"
 
-## Плохо
-«Вы уверены?» при каждом сохранении.
+## Bad
+"Are you sure?" on every save.
 
-## Как проверить
-Список всех диалогов: у каждого есть необратимое последствие.
+## How to check
+List all dialogs: each has an irreversible consequence.

@@ -1,6 +1,6 @@
 ---
 id: mcp-discover-tools
-title: "MCP: сначала список инструментов и схема"
+title: "MCP: tool list and schema first"
 category: 23-agent-search
 kind: do
 tags: ["search", "mcp"]
@@ -8,17 +8,17 @@ links: ["kb-pick-tool", "agent-untrusted-content"]
 sources: ["https://modelcontextprotocol.io/specification/2025-06-18/server/tools"]
 ---
 
-## Правило
-Возьми имена и параметры из списка инструментов; узкий запрос с `limit` и фильтрами; `isError` читай и исправляй аргументы.
+## Rule
+Take names and parameters from the tool list; a narrow query with `limit` and filters; read `isError` and fix the arguments.
 
-## Почему
-Угаданные имена и поля не работают.
+## Why
+Guessed names and fields do not work.
 
-## Хорошо
-`get_note` вернул `isError`: ищу id через `search_knowledge`.
+## Good
+`get_note` returned `isError`: find the id via `search_knowledge`.
 
-## Плохо
-Выдумать инструмент `find_rule`.
+## Bad
+Inventing a `find_rule` tool.
 
-## Как проверить
-Каждый вызов соответствует объявленной схеме.
+## How to check
+Every call matches the declared schema.

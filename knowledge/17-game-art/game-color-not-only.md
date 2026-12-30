@@ -1,6 +1,6 @@
 ---
 id: game-color-not-only
-title: "Команды различаются не только цветом"
+title: "Teams differ by more than color"
 category: 17-game-art
 kind: do
 tags: ["games", "a11y", "art"]
@@ -8,17 +8,17 @@ links: ["color-not-only", "game-readable-silhouettes"]
 sources: ["https://gameaccessibilityguidelines.com/basic/"]
 ---
 
-## Правило
-Добавь форму, значок или узор.
+## Rule
+Add a shape, icon or pattern.
 
-## Почему
-Важное нельзя кодировать одним цветом.
+## Why
+Important information cannot be coded by color alone.
 
-## Хорошо
-Свои с кругом, враги с ромбом.
+## Good
+Allies with a circle, enemies with a diamond.
 
-## Плохо
-Красные против зелёных.
+## Bad
+Red against green.
 
-## Как проверить
-Сыграй в grayscale.
+## How to check
+Play in grayscale.

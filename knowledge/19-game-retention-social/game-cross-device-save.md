@@ -1,6 +1,6 @@
 ---
 id: game-cross-device-save
-title: "Прогресс между устройствами"
+title: "Progress across devices"
 category: 19-game-retention-social
 kind: do
 tags: ["games", "ux"]
@@ -8,17 +8,17 @@ links: ["game-save-everything"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/designing-for-games"]
 ---
 
-## Правило
-Облачное сохранение.
+## Rule
+Cloud save.
 
-## Почему
-Начал на телефоне, продолжил на планшете.
+## Why
+Started on a phone, continued on a tablet.
 
-## Хорошо
-GameSave или аккаунт.
+## Good
+GameSave or an account.
 
-## Плохо
-Переустановка стирает всё.
+## Bad
+Reinstall erases everything.
 
-## Как проверить
-Зайди со второго устройства.
+## How to check
+Sign in from a second device.

@@ -1,6 +1,6 @@
 ---
 id: font-loading
-title: "Шрифты в WOFF2 с font-display"
+title: "Fonts in WOFF2 with font-display"
 category: 03-typography
 kind: do
 tags: ["typography", "performance"]
@@ -8,17 +8,17 @@ links: ["cls-reserve-space", "two-fonts-max"]
 sources: ["https://web.dev/articles/font-best-practices"]
 ---
 
-## Правило
-WOFF2, сабсеттинг, `font-display: swap` или `optional`, `size-adjust` для фолбэка.
+## Rule
+WOFF2, subsetting, `font-display: swap` or `optional`, `size-adjust` for the fallback.
 
-## Почему
-По умолчанию браузер может скрывать текст до 3 секунд.
+## Why
+By default a browser may hide text for up to 3 seconds.
 
-## Хорошо
+## Good
 `@font-face { font-display: optional }`.
 
-## Плохо
-TTF на 800 КБ без `font-display`.
+## Bad
+An 800 KB TTF without `font-display`.
 
-## Как проверить
-Throttling в DevTools: текст виден сразу.
+## How to check
+Throttling in DevTools: text is visible immediately.

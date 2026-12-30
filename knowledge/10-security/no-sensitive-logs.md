@@ -1,6 +1,6 @@
 ---
 id: no-sensitive-logs
-title: "Не логируй пароли и токены"
+title: "Do not log passwords or tokens"
 category: 10-security
 kind: dont
 tags: ["security", "logging"]
@@ -8,17 +8,17 @@ links: ["safe-error-responses"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"]
 ---
 
-## Правило
-Ни паролей, ни токенов, ни id сессий, ни карт.
+## Rule
+No passwords, no tokens, no session ids, no card data.
 
-## Почему
-Логи читают многие и хранят долго.
+## Why
+Logs are read by many and kept long.
 
-## Хорошо
+## Good
 `user=42 login=fail`.
 
-## Плохо
-`log(req.body)` на логине.
+## Bad
+`log(req.body)` on login.
 
-## Как проверить
-grep логов тестового входа.
+## How to check
+grep the logs of a test login.

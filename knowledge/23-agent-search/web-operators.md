@@ -1,6 +1,6 @@
 ---
 id: web-operators
-title: "Операторы: кавычки, site:, минус, даты"
+title: "Operators: quotes, site:, minus, dates"
 category: 23-agent-search
 kind: do
 tags: ["search", "web"]
@@ -8,17 +8,17 @@ links: ["web-phrase-query", "web-check-date"]
 sources: ["https://support.google.com/websearch/answer/2466433?hl=en"]
 ---
 
-## Правило
-`"точная фраза"`, `site:домен`, `-слово`, `filetype:pdf`, `after:2026-01-01`; без пробела после двоеточия.
+## Rule
+`"точная фраза"`, `site:домен`, `-слово`, `filetype:pdf`, `after:2026-01-01`; no space after the colon.
 
-## Почему
-Отсекают шум до чтения.
+## Why
+They cut noise before reading.
 
-## Хорошо
+## Good
 `site:developer.mozilla.org "prefers-reduced-motion"`.
 
-## Плохо
+## Bad
 `site: developer.mozilla.org motion`.
 
-## Как проверить
-Операторы работают не во всех поисковых инструментах: проверь, что домены в выдаче те.
+## How to check
+Operators do not work in every search tool: check that the domains in results are right.

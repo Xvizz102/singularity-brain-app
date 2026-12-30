@@ -1,6 +1,6 @@
 ---
 id: store-localized-shots
-title: "Скриншоты с текстом локализуй"
+title: "Localize screenshots that have text"
 category: 21-game-store-page
 kind: do
 tags: ["games", "store", "i18n"]
@@ -8,17 +8,17 @@ links: ["store-steam-assets", "copy-localizable"]
 sources: ["https://support.google.com/googleplay/android-developer/answer/13393723?hl=en"]
 ---
 
-## Правило
-Отдельный набор на каждый поддерживаемый язык.
+## Rule
+A separate set for every supported language.
 
-## Почему
-Требование Google Play.
+## Why
+Google Play requirement.
 
-## Хорошо
-Русские подписи в русском листинге.
+## Good
+Russian captions in the Russian listing.
 
-## Плохо
-Английские подписи везде.
+## Bad
+English captions everywhere.
 
-## Как проверить
-Открой листинг на каждом языке.
+## How to check
+Open the listing in each language.

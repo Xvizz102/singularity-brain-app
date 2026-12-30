@@ -1,6 +1,6 @@
 ---
 id: copy-consistent-terms
-title: "Одно понятие, одно слово"
+title: "One concept, one word"
 category: 07-ux-copy
 kind: do
 tags: ["copy"]
@@ -8,20 +8,20 @@ links: ["button-verb"]
 sources: []
 ---
 
-## Правило
-Не чередуй «проект», «пространство» и «доска» для одного объекта.
+## Rule
+Do not alternate "project", "space" and "board" for one object.
 
-## Почему
-Синонимы читаются как разные вещи.
+## Why
+Synonyms read as different things.
 
-## Хорошо
-Везде «проект».
+## Good
+"Project" everywhere.
 
-## Плохо
-«Удалить workspace» в разделе «Проекты».
+## Bad
+"Delete workspace" in the "Projects" section.
 
-## Как проверить
-Составь словарь терминов и grep по строкам.
+## How to check
+Build a glossary of terms and grep the strings.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

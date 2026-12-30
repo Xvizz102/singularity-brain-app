@@ -1,6 +1,6 @@
 ---
 id: ts-indexed-access
-title: "Включи noUncheckedIndexedAccess"
+title: "Enable noUncheckedIndexedAccess"
 category: 09-architecture
 kind: do
 tags: ["code", "typescript"]
@@ -8,17 +8,17 @@ links: ["ts-strict"]
 sources: ["https://www.typescriptlang.org/tsconfig/"]
 ---
 
-## Правило
-В strict не входит, включается отдельно.
+## Rule
+Not part of strict; enable it separately.
 
-## Почему
-Чтение по ключу честно даёт `T | undefined`.
+## Why
+Reading by key honestly yields `T | undefined`.
 
-## Хорошо
+## Good
 `const x = map[key] ?? fallback`.
 
-## Плохо
-`map[key].name` без проверки.
+## Bad
+`map[key].name` without a check.
 
-## Как проверить
-Флаг есть в tsconfig.
+## How to check
+The flag is in tsconfig.

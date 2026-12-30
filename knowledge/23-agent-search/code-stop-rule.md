@@ -1,6 +1,6 @@
 ---
 id: code-stop-rule
-title: "Знай, когда остановиться"
+title: "Know when to stop"
 category: 23-agent-search
 kind: do
 tags: ["search", "code"]
@@ -8,20 +8,20 @@ links: ["code-narrow-scope", "agent-ask-or-assume"]
 sources: []
 ---
 
-## Правило
-Хватит, когда можешь назвать файл, строку и кто это вызывает. После трёх пустых подходов смени гипотезу или спроси.
+## Rule
+Enough when you can name the file, the line and who calls it. After three empty approaches change the hypothesis or ask.
 
-## Почему
-Бесконечный поиск не приближает ответ. Практика, не стандарт.
+## Why
+Endless search does not bring the answer closer. Practice, not a standard.
 
-## Хорошо
-«Искал по имени, тексту и истории: обработчика нет, создаю».
+## Good
+"Searched by name, text and history: there is no handler, creating one".
 
-## Плохо
-Двадцатый `rg` с тем же словом.
+## Bad
+A twentieth `rg` with the same word.
 
-## Как проверить
-У поиска есть записанный вывод.
+## How to check
+The search has a written conclusion.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

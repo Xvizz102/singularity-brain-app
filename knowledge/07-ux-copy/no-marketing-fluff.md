@@ -1,6 +1,6 @@
 ---
 id: no-marketing-fluff
-title: "Без «революционный» и «бесшовный»"
+title: "No \"revolutionary\" or \"seamless\""
 category: 07-ux-copy
 kind: dont
 tags: ["copy", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["copy-short-sentences", "no-identical-feature-grid"]
 sources: []
 ---
 
-## Правило
-Вместо эпитетов факт: что делает, за сколько, для кого.
+## Rule
+Instead of epithets, a fact: what it does, in how long, for whom.
 
-## Почему
-Пустые слова выдают сгенерированный текст.
+## Why
+Empty words give away generated text.
 
-## Хорошо
-«Считает смету за 2 минуты из фото».
+## Good
+"Builds an estimate from a photo in 2 minutes".
 
-## Плохо
-«Раскройте потенциал вашего бизнеса с бесшовной платформой нового поколения».
+## Bad
+"Unlock your business potential with a seamless next-generation platform".
 
-## Как проверить
-Вычеркни прилагательные: что осталось.
+## How to check
+Cross out the adjectives: what is left.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

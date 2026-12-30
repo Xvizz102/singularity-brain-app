@@ -1,6 +1,6 @@
 ---
 id: game-contextual-controls
-title: "Кнопки по контексту"
+title: "Buttons by context"
 category: 18-game-mobile-controls
 kind: do
 tags: ["games", "mobile", "controls"]
@@ -8,17 +8,17 @@ links: ["game-hud-minimal"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/game-controls"]
 ---
 
-## Правило
-Показывай то, что сейчас применимо.
+## Rule
+Show what is applicable right now.
 
-## Почему
-Меньше кнопок, больше мира.
+## Why
+Fewer buttons, more world.
 
-## Хорошо
-«Открыть» только у двери.
+## Good
+"Open" only at a door.
 
-## Плохо
-Все 9 кнопок всегда.
+## Bad
+All 9 buttons always.
 
-## Как проверить
-Пройди уровень и отметь никогда не нажатые.
+## How to check
+Clear a level and mark the ones never pressed.

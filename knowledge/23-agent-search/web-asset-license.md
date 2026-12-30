@@ -1,6 +1,6 @@
 ---
 id: web-asset-license
-title: "Картинки и шрифты: сначала лицензия"
+title: "Images and fonts: license first"
 category: 23-agent-search
 kind: do
 tags: ["search", "web", "assets", "legal"]
@@ -8,17 +8,17 @@ links: ["game-credit-licenses"]
 sources: ["https://creativecommons.org/cc-licenses/", "https://docs.openverse.org/api/reference/made_with_ov.html"]
 ---
 
-## Правило
-Открой лицензию на странице автора; CC BY требует указать автора, NC запрещает коммерцию, ND запрещает переделки.
+## Rule
+Open the license on the author's page; CC BY requires attribution, NC forbids commercial use, ND forbids modifications.
 
-## Почему
-Агрегаторы не гарантируют, что лицензия указана верно.
+## Why
+Aggregators do not guarantee the license is stated correctly.
 
-## Хорошо
-Найдено через Openverse, лицензия проверена у автора, записана в `CREDITS.md`.
+## Good
+Found via Openverse, license checked at the author, recorded in `CREDITS.md`.
 
-## Плохо
-Картинка из поиска «по картинкам».
+## Bad
+A picture from image search.
 
-## Как проверить
-У каждого файла есть ссылка на лицензию.
+## How to check
+Every file has a link to its license.

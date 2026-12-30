@@ -1,6 +1,6 @@
 ---
 id: no-tautological-tests
-title: "Тест не повторяет реализацию"
+title: "A test does not repeat the implementation"
 category: 12-testing
 kind: dont
 tags: ["testing", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["test-would-fail"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Ожидаемое значение задано руками, а не той же формулой.
+## Rule
+The expected value is written by hand, not by the same formula.
 
-## Почему
-Ошибка копируется в обе стороны.
+## Why
+The error is copied to both sides.
 
-## Хорошо
+## Good
 `expect(vat(100)).toBe(19)`.
 
-## Плохо
+## Bad
 `expect(vat(x)).toBe(x*RATE)`.
 
-## Как проверить
-В assert нет вызова проверяемой логики.
+## How to check
+The assert has no call to the logic under test.

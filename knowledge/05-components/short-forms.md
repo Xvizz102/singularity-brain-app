@@ -1,6 +1,6 @@
 ---
 id: short-forms
-title: "Убирай лишние поля"
+title: "Remove extra fields"
 category: 05-components
 kind: do
 tags: ["components", "forms"]
@@ -8,17 +8,17 @@ links: ["form-single-column", "redundant-entry"]
 sources: ["https://www.nngroup.com/articles/web-form-design/"]
 ---
 
-## Правило
-Не спрашивай то, что можно вычислить, спросить позже или не спрашивать; необязательные помечай.
+## Rule
+Do not ask what can be computed, asked later or not asked; mark optional fields.
 
-## Почему
-Каждое поле повышает шанс бросить.
+## Why
+Every field raises the chance of abandoning.
 
-## Хорошо
-Регистрация: почта и пароль.
+## Good
+Sign-up: email and password.
 
-## Плохо
-Дата рождения, пол и факс при регистрации.
+## Bad
+Date of birth, gender and fax at sign-up.
 
-## Как проверить
-Для каждого поля назови, что сломается без него.
+## How to check
+For every field name what breaks without it.

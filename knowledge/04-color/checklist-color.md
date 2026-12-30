@@ -1,6 +1,6 @@
 ---
 id: checklist-color
-title: "Чек-лист: Цвет"
+title: "Checklist: Color"
 category: 04-color
 kind: checklist
 tags: ["checklist"]
@@ -8,13 +8,13 @@ links: ["text-contrast", "nontext-contrast", "color-not-only", "semantic-tokens"
 sources: []
 ---
 
-- [ ] **Контраст текста 4.5:1** (`text-contrast`): Contrast checker по каждой паре токенов, в обеих темах.
-- [ ] **Контраст элементов управления 3:1** (`nontext-contrast`): Измерь рамку, иконку и фокус.
-- [ ] **Цвет не единственный сигнал** (`color-not-only`): Переведи скриншот в grayscale: состояния различимы.
-- [ ] **Цвета через семантические токены** (`semantic-tokens`): `grep -rE "#[0-9a-fA-F]{3,6}" src/components`.
-- [ ] **Тёмная тема из настроек системы** (`dark-mode`): Переключи тему ОС и пройди все экраны, включая формы.
-- [ ] **Нейтрали, один акцент, статусы** (`limited-palette`): Посчитай хроматические цвета на экране.
-- [ ] **Акцент означает «можно нажать»** (`one-accent`): Всё акцентное на экране интерактивно или выделено.
-- [ ] **Не делай бледный текст на бледном фоне** (`no-gray-on-gray`): axe или Lighthouse: contrast.
-- [ ] **Не бери фиолетовый градиент по умолчанию** (`no-purple-gradient`): Можешь объяснить одной фразой, почему именно эти цвета.
-- [ ] **Не навешивай свечение и стекло** (`no-glow-glass`): Отключи эффекты: если стало понятнее, не возвращай.
+- [ ] **Text contrast 4.5:1** (`text-contrast`): Contrast checker on every token pair, in both themes.
+- [ ] **Control contrast 3:1** (`nontext-contrast`): Measure border, icon and focus.
+- [ ] **Color is not the only signal** (`color-not-only`): Convert a screenshot to grayscale: states stay distinguishable.
+- [ ] **Colors through semantic tokens** (`semantic-tokens`): `grep -rE "#[0-9a-fA-F]{3,6}" src/components`.
+- [ ] **Dark theme from system settings** (`dark-mode`): Switch the OS theme and go through all screens, forms included.
+- [ ] **Neutrals, one accent, statuses** (`limited-palette`): Count the chromatic colors on screen.
+- [ ] **Accent means "clickable"** (`one-accent`): Everything accented on screen is interactive or selected.
+- [ ] **No pale text on a pale background** (`no-gray-on-gray`): axe or Lighthouse: contrast.
+- [ ] **No purple gradient by default** (`no-purple-gradient`): You can explain in one sentence why exactly these colors.
+- [ ] **Do not pile on glow and glass** (`no-glow-glass`): Turn the effects off: if it got clearer, do not bring them back.

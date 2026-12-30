@@ -1,6 +1,6 @@
 ---
 id: loading-feedback
-title: "Отклик на действие за 100 мс"
+title: "Respond to an action within 100 ms"
 category: 05-components
 kind: do
 tags: ["components", "states", "performance"]
@@ -8,17 +8,17 @@ links: ["skeleton-vs-spinner", "status-messages"]
 sources: ["https://www.nngroup.com/articles/response-times-3-important-limits/"]
 ---
 
-## Правило
-Нажатие подтверждается в пределах 0.1 s; дольше 1 s показывай, что идёт работа; дольше 10 s прогресс и отмена.
+## Rule
+A press is confirmed within 0.1 s; over 1 s show that work is in progress; over 10 s show progress and cancel.
 
-## Почему
-Это три порога восприятия по Nielsen.
+## Why
+These are Nielsen's three perception thresholds.
 
-## Хорошо
-Кнопка сразу в нажатом состоянии, потом спиннер.
+## Good
+The button is pressed immediately, then a spinner.
 
-## Плохо
-Тишина 3 секунды, пользователь жмёт ещё раз.
+## Bad
+3 seconds of silence, the user clicks again.
 
-## Как проверить
-Throttling Slow 4G и прокликай.
+## How to check
+Throttling Slow 4G and click through.

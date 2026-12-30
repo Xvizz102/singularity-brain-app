@@ -1,6 +1,6 @@
 ---
 id: ref-search
-title: "Эталон: поиск с результатами"
+title: "Reference: search with results"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["status-messages", "empty-states", "form-labels", "paginate-lists", "lin
 sources: []
 ---
 
-## Структура сверху вниз
-Поле поиска с кнопкой, фильтры, счётчик результатов, список (название-ссылка, строка описания, метаданные), «Показать ещё».
+## Structure, top to bottom
+Search field with button, filters, result count, list (title link, description line, metadata), "Show more".
 
-## Размеры и отступы
-Колонка 44rem, между результатами 24px.
+## Sizes and spacing
+44rem column, 24px between results.
 
-## Шрифты
-Название 20px, описание 16, метаданные 14 muted.
+## Fonts
+Title 20px, description 16, metadata 14 muted.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Пусто: что искали, как расширить, «Сбросить фильтры». Загрузка: статус «Ищем…». Ошибка: «Повторить».
+## States
+Empty: what was searched, how to broaden, "Reset filters". Loading: "Searching…" status. Error: "Retry".
 
-## Телефон и компьютер
-375: фильтры переносятся. 1440: колонка по центру.
+## Phone and desktop
+375: filters wrap. 1440: centered column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -67,8 +66,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Число результатов объявляется через `role="status"`.
+## How to check
+The result count is announced via `role="status"`.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

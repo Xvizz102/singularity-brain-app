@@ -1,6 +1,6 @@
 ---
 id: copy-front-load
-title: "Главное в начале фразы"
+title: "Lead with what matters"
 category: 07-ux-copy
 kind: do
 tags: ["copy"]
@@ -8,20 +8,20 @@ links: ["copy-short-sentences"]
 sources: []
 ---
 
-## Правило
-Первые слова несут смысл: результат или действие.
+## Rule
+The first words carry the meaning: the result or the action.
 
-## Почему
-Интерфейс просматривают, а не читают.
+## Why
+An interface is scanned, not read.
 
-## Хорошо
-«Оплата прошла. Чек на почте».
+## Good
+"Payment complete. Receipt sent by email".
 
-## Плохо
-«Мы рады сообщить вам, что ваша оплата...».
+## Bad
+"We are pleased to inform you that your payment...".
 
-## Как проверить
-Обрежь строку после трёх слов: суть ясна.
+## How to check
+Cut the string after three words: the gist is clear.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

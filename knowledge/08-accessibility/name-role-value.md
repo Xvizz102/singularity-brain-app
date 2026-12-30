@@ -1,6 +1,6 @@
 ---
 id: name-role-value
-title: "У кнопки-иконки есть имя"
+title: "An icon button has a name"
 category: 08-accessibility
 kind: do
 tags: ["a11y"]
@@ -8,17 +8,17 @@ links: ["native-elements-first", "alt-text"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA", "https://www.w3.org/TR/WCAG22/#non-text-content"]
 ---
 
-## Правило
-Видимый текст или `aria-label`.
+## Rule
+Visible text or `aria-label`.
 
-## Почему
-Иначе скринридер говорит просто «кнопка».
+## Why
+Otherwise a screen reader just says "button".
 
-## Хорошо
+## Good
 `<button aria-label="Закрыть">`.
 
-## Плохо
+## Bad
 `<button><svg/></button>`.
 
-## Как проверить
-Accessibility tree: нет пустых имён.
+## How to check
+Accessibility tree: no empty names.

@@ -4,8 +4,9 @@ import { readFileSync, watchFile } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { KnowledgeBase } from '../knowledge/base';
-import { ChatBridge } from '../agents/chat-bridge';
+import { KnowledgeStore, overlayKey } from '../knowledge/store';
+import { KNOWLEDGE_EVENT, type KnowledgeEvent } from '../shared/knowledge-ipc';
+import { registerKnowledgeIpc } from './knowledge-ipc';
 import { within } from '../agents/files';
 import { ensurePersonal } from '../agents/migrate';
 import { Runtime } from '../agents/runtime';
@@ -24,7 +25,7 @@ import { isTainted } from '../packs/taint';
 import { PACK_EVENT } from '../shared/packs';
 import { ScriptStore } from '../scripts/store';
 import { preview } from '../shared/preview';
-import { activityPath, scriptsDir, sharedConfigPath, sharedDir } from '../shared/paths';
+import { activityPath, overlayDir, scriptsDir, sharedConfigPath, sharedDir } from '../shared/paths';
 import type { AppConfig, KeyedProvider, ProviderId } from '../shared/types';
 import { Toolbox, type Approve } from '../tools/toolbox';
 import { AGENT_EVENT } from '../shared/ipc';
@@ -56,7 +57,7 @@ const projectPatch = z.object({
 }).strict();
 
 let window: BrowserWindow | undefined;
-let base: KnowledgeBase;
+let knowledge: KnowledgeStore;
 
 function main(): void {
   const data = app.getPath('userData');
@@ -66,9 +67,10 @@ function main(): void {
   const hub = new McpHub();
   const store = new ScriptStore(scriptsDir());
   const chosenDir = () => process.env.SINGULARITY_KNOWLEDGE || config.knowledgeDir;
-  const loadBase = () => KnowledgeBase.load(chosenDir() || bundled('knowledge'), Boolean(chosenDir()));
-  const graphState = () => ({ graph: base.graph(), errors: base.errors });
-  base = loadBase();
+  const loadStore = () =>
+    new KnowledgeStore(chosenDir() || bundled('knowledge'), overlayDir(overlayKey(chosenDir())), Boolean(chosenDir()));
+  const graphState = () => ({ graph: knowledge.base().graph(), errors: knowledge.base().errors });
+  knowledge = loadStore();
 
   const saveConfig = () => {
     writeJson(configPath, config);
@@ -80,6 +82,7 @@ function main(): void {
   void connectServers();
 
   // Подтверждение показывает главный процесс: страница не может ни подделать его, ни нажать за человека.
+  const knowledgeChanged = (event: KnowledgeEvent) => window?.webContents.send(KNOWLEDGE_EVENT, event);
   const approve: Approve = async (server, tool, args, signal) => {
     if (!window || signal.aborted) return false;
     const shown = preview(JSON.stringify(args, null, 2) ?? '');
@@ -139,7 +142,6 @@ function main(): void {
 
   const emit = (event: AgentEvent) => {
     window?.webContents.send(AGENT_EVENT, event);
-    bridge?.on(event);
     if (event.type === 'agent') updater?.refresh();
   };
   // Скиллы и плагины подключаются ниже, после регистрации IPC: список читается на каждом ходу.
@@ -148,8 +150,14 @@ function main(): void {
     packs,
     store: new AgentStore(join(data, 'projects')),
     provider,
-    toolbox: ({ approve: ask, servers, canSave }) => new Toolbox({
-      base: () => base, store, workerPath: workerPath(), scripts: true, canSave, approve: ask,
+    toolbox: ({ approve: ask, servers, canSave, agentId }) => new Toolbox({
+      base: () => knowledge.base(),
+      propose: (args) => {
+        const proposal = knowledge.propose(args, agentId);
+        knowledgeChanged({ noteIds: [], proposals: knowledge.proposals().length });
+        return proposal;
+      },
+      store, workerPath: workerPath(), scripts: true, canSave, approve: ask,
       external: {
         specs: () => Object.fromEntries(Object.entries(hub.specs()).filter(([name]) => servers.includes(name))),
         call: async (server, tool, args, signal) => servers.includes(server)
@@ -164,9 +172,7 @@ function main(): void {
     protectedDirs: [data, sharedDir()],
     serverNames: () => config.mcpServers.map((s) => s.name),
   });
-  let bridge: ChatBridge | undefined;
   const personal = ensurePersonal(runtime, data);
-  bridge = new ChatBridge(() => runtime, () => personal.id, (event) => window?.webContents.send('chat:event', event));
 
   const mode = updateMode(app.isPackaged, process.platform, process.env.APPIMAGE);
   updater = new Updater({
@@ -198,7 +204,7 @@ function main(): void {
 
   handle('graph:get', z.undefined(), graphState);
   handle('graph:reload', z.undefined(), () => {
-    base = loadBase();
+    knowledge = loadStore();
     return graphState();
   });
   // Путь приходит только из системного диалога: страница не может подставить свой.
@@ -213,22 +219,23 @@ function main(): void {
       delete config.knowledgeDir;
     }
     saveConfig();
-    base = loadBase();
+    knowledge = loadStore();
     return { ...graphState(), knowledgeDir: config.knowledgeDir };
   });
-  handle('note:get', z.string(), (id) => base.get(id) ?? null);
-  handle('note:search', z.string().max(500), (q) => base.search(q));
-  handle('chat:list', z.undefined(), () => bridge.list());
-  handle('chat:new', z.undefined(), () => bridge.create());
-  handle('chat:open', uuid, (id) => bridge.open(id));
-  handle('chat:delete', uuid, (id) => bridge.remove(id));
-  handle('chat:stop', uuid, (id) => bridge.stop(id));
-  handle(
-    'chat:send',
-    z.object({ chatId: uuid, text: z.string().min(1).max(100_000), provider: providerId, model: z.string().min(1).max(200) }),
-    (request) => bridge.send(request),
-  );
-
+  // Человеку отдаётся русский текст.
+  handle('note:get', z.string(), (id) => {
+    const note = knowledge.base().get(id);
+    return note ? { ...note, ...note.ru } : null;
+  });
+  handle('note:search', z.string().max(500), (q) => knowledge.base().search(q, { lang: 'ru' }));
+  registerKnowledgeIpc(handle, { store: () => knowledge, provider, providerId, changed: knowledgeChanged });
+  // Предложения от внешнего MCP-агента появляются на диске: сообщаем странице.
+  let proposalsSeen = knowledge.proposals().length;
+  const proposalsTimer = setInterval(() => {
+    const count = knowledge.proposals().length;
+    if (count !== proposalsSeen) knowledgeChanged({ noteIds: [], proposals: (proposalsSeen = count) });
+  }, 3000);
+  app.on('will-quit', () => clearInterval(proposalsTimer));
   handle('project:list', z.undefined(), () => runtime.listProjects());
   handle('project:create', z.object({ name: projectName }), ({ name }) => runtime.createProject(name));
   handle('project:update', z.object({ id: uuid, patch: projectPatch }), async ({ id, patch }) => {

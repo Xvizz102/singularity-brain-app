@@ -1,6 +1,6 @@
 ---
 id: game-server-authority
-title: "Валюту и покупки решает сервер"
+title: "The server decides currency and purchases"
 category: 16-game-progression-economy
 kind: do
 tags: ["games", "security"]
@@ -8,17 +8,17 @@ links: ["validate-server-side", "game-track-currency"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"]
 ---
 
-## Правило
-В сетевой игре клиент присылает действие, сумму считает сервер.
+## Rule
+In an online game the client sends an action, the server computes the amount.
 
-## Почему
-Клиент взламывают.
+## Why
+Clients get hacked.
 
-## Хорошо
-«Купить item_7».
+## Good
+"Buy item_7".
 
-## Плохо
-«Мне +1000 монет».
+## Bad
+"Give me +1000 coins".
 
-## Как проверить
-Подменённый запрос отклонён.
+## How to check
+A forged request is rejected.

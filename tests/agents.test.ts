@@ -1,12 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ChatBridge } from '../src/agents/chat-bridge';
 import { resolveInside } from '../src/agents/files';
 import { ensurePersonal } from '../src/agents/migrate';
 import { checkUrl, fetchPage, isPublicAddress } from '../src/agents/web';
 import type { Project } from '../src/shared/agents';
-import type { ChatEvent } from '../src/shared/types';
 import { hang, harness, idle, lastText, temp, type Script } from './agents-helpers';
 
 const folderWith = (files: Record<string, string> = {}) => {
@@ -266,23 +264,18 @@ describe('пределы', () => {
   });
 });
 
-describe('прежний интерфейс и старые чаты', () => {
+describe('старые чаты', () => {
   const old = { id: '11111111-1111-4111-8111-111111111111', title: 'Старый', updatedAt: 5, messages: [{ role: 'user', content: 'привет' }, { role: 'assistant', content: 'да', model: 'openai/gpt-x' }] };
   const setup = (script: Script) => {
     const h = harness(script);
     mkdirSync(join(h.data, 'chats'));
     writeFileSync(join(h.data, 'chats', `${old.id}.json`), JSON.stringify(old));
-    const personal = ensurePersonal(h.runtime, h.data);
-    const chats: ChatEvent[] = [];
-    const bridge = new ChatBridge(() => h.runtime, () => personal.id, (e) => chats.push(e));
-    const emit = h.events.push.bind(h.events);
-    h.events.push = (...e) => { e.forEach((event) => bridge.on(event)); return emit(...e); };
-    return { ...h, bridge, chats, personal };
+    return { ...h, personal: ensurePersonal(h.runtime, h.data) };
   };
 
   it('переносит чаты без потерь и оставляет копию', () => {
     const h = setup(() => {});
-    expect(h.bridge.open(old.id)?.messages).toEqual(old.messages);
+    expect(h.runtime.open(old.id)?.messages).toEqual(old.messages);
     expect(h.runtime.get(old.id)!.model).toEqual({ provider: 'openai', model: 'gpt-x' });
     expect(readFileSync(join(h.data, 'chats.backup', `${old.id}.json`), 'utf8')).toBe(JSON.stringify(old));
     expect(existsSync(join(h.data, 'chats'))).toBe(false);
@@ -291,30 +284,29 @@ describe('прежний интерфейс и старые чаты', () => {
     expect(h.runtime.listProjects()).toHaveLength(1);
   });
 
-  it('шлёт ход инструментов и один итог на сообщение', async () => {
+  it('шлёт ход инструментов', async () => {
     const h = setup(async (o) => { await o.callTool('get_note', { id: 'a' }); o.onText('готово'); });
-    await h.bridge.send({ chatId: old.id, text: 'ещё', provider: 'ollama', model: 'm' });
-    await h.bridge.send({ chatId: old.id, text: 'и ещё', provider: 'ollama', model: 'm' });
-    expect(h.chats.filter((e) => e.type === 'done')).toHaveLength(2);
-    expect(h.chats.some((e) => e.type === 'tool' && e.step.state === 'fail')).toBe(true);
+    await h.runtime.send(old.id, 'ещё');
+    expect(h.events.some((e) => e.type === 'tool' && e.step.state === 'fail')).toBe(true);
+    expect(h.runtime.open(old.id)!.messages.at(-1)!.content).toBe('готово');
   });
 
   it('остановка сохраняет начатое, удалённый чат не возвращается', async () => {
     const h = setup(async (o) => { o.onText('нача'); await hang(o.signal); });
-    const sending = h.bridge.send({ chatId: old.id, text: 'в', provider: 'ollama', model: 'm' });
-    h.bridge.stop(old.id);
+    const sending = h.runtime.send(old.id, 'в');
+    h.runtime.stop(old.id);
     await sending;
-    expect(h.bridge.open(old.id)!.messages.at(-1)!.content).toBe('нача');
-    const again = h.bridge.send({ chatId: old.id, text: 'г', provider: 'ollama', model: 'm' });
-    h.bridge.remove(old.id);
+    expect(h.runtime.open(old.id)!.messages.at(-1)!.content).toBe('нача');
+    const again = h.runtime.send(old.id, 'г');
+    h.runtime.deleteAgent(old.id);
     await again;
-    expect(h.bridge.list()).toEqual([]);
+    expect(h.runtime.listAgents(h.personal.id).filter((a) => a.role === 'thread')).toEqual([]);
   });
 
   it('повтор после ошибки не дублирует вопрос', async () => {
     const h = setup(() => { throw new Error('нет'); });
-    for (let i = 0; i < 2; i++) await h.bridge.send({ chatId: old.id, text: 'вопрос', provider: 'ollama', model: 'm' });
-    expect(h.bridge.open(old.id)!.messages.filter((m) => m.content === 'вопрос')).toHaveLength(1);
-    expect(h.chats.at(-1)?.type).toBe('error');
+    for (let i = 0; i < 2; i++) await h.runtime.send(old.id, 'вопрос');
+    expect(h.runtime.open(old.id)!.messages.filter((m) => m.content === 'вопрос')).toHaveLength(1);
+    expect(h.events.at(-1)?.type).toBe('error');
   });
 });

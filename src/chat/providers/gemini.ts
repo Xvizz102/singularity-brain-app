@@ -20,7 +20,7 @@ export function geminiProvider(apiKey: string, baseUrl?: string): Provider {
         const stream = await ai.models.generateContentStream({
           model: o.model,
           contents,
-          config: { systemInstruction: o.system, tools: [{ functionDeclarations }], abortSignal: o.signal,
+          config: { systemInstruction: o.system, ...(functionDeclarations.length ? { tools: [{ functionDeclarations }] } : {}), abortSignal: o.signal,
             ...(o.effort ? { thinkingConfig: { thinkingLevel: o.effort.toUpperCase() as ThinkingLevel } } : {}) },
         });
         // Части возвращаются как пришли: в них thoughtSignature.

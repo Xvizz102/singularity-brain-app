@@ -1,6 +1,6 @@
 ---
 id: game-quick-first-download
-title: "Играбельно не позже чем через 30 минут"
+title: "Playable within 30 minutes"
 category: 14-game-first-minutes
 kind: do
 tags: ["games", "launch"]
@@ -8,17 +8,17 @@ links: ["performance-budget"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/designing-for-games"]
 ---
 
-## Правило
-Первоначальная загрузка 30 минут или меньше, остальное докачивается.
+## Rule
+Initial download 30 minutes or less, the rest downloads later.
 
-## Почему
-Ориентир из Apple HIG.
+## Why
+A guideline from Apple HIG.
 
-## Хорошо
-Первые уровни в базовом пакете.
+## Good
+First levels in the base package.
 
-## Плохо
-20 ГБ до первого экрана.
+## Bad
+20 GB before the first screen.
 
-## Как проверить
-Замерь установку на медленном Wi-Fi.
+## How to check
+Measure installation on slow Wi-Fi.

@@ -1,6 +1,6 @@
 ---
 id: small-steps
-title: "Начни с тонкого сквозного среза"
+title: "Start with a thin end-to-end slice"
 category: 13-agent
 kind: do
 tags: ["agent", "planning"]
@@ -8,17 +8,17 @@ links: ["agent-small-steps", "define-user-and-task"]
 sources: ["https://google.github.io/eng-practices/review/developer/small-cls.html"]
 ---
 
-## Правило
-Первым делай один сценарий целиком от UI до данных.
+## Rule
+First build one scenario whole, from UI to data.
 
-## Почему
-Интеграционные проблемы видны сразу.
+## Why
+Integration problems show at once.
 
-## Хорошо
-Одна задача создаётся и сохраняется.
+## Good
+One task is created and saved.
 
-## Плохо
-Неделя на идеальные модели без экрана.
+## Bad
+A week on perfect models with no screen.
 
-## Как проверить
-Есть что запустить в первый день.
+## How to check
+There is something to run on day one.

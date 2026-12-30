@@ -1,6 +1,6 @@
 ---
 id: test-integration-boundaries
-title: "Интеграционные тесты на стыках"
+title: "Integration tests at the seams"
 category: 12-testing
 kind: do
 tags: ["testing"]
@@ -8,17 +8,17 @@ links: ["test-pyramid"]
 sources: ["https://martinfowler.com/articles/practical-test-pyramid.html"]
 ---
 
-## Правило
-Везде, где сериализация: API, БД, очереди, файлы. Не на проде.
+## Rule
+Wherever there is serialization: API, DB, queues, files. Not on production.
 
-## Почему
-Моки не видят настоящий формат.
+## Why
+Mocks do not see the real format.
 
-## Хорошо
-Тест с настоящей БД в контейнере.
+## Good
+A test with a real DB in a container.
 
-## Плохо
-БД всегда замокана.
+## Bad
+The DB is always mocked.
 
-## Как проверить
-У каждого стыка есть тест.
+## How to check
+Every seam has a test.

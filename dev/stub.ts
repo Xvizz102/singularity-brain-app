@@ -73,7 +73,7 @@ let edits: FileEdit[] = [
 if (mode === 'empty') { projects = []; agents = []; approvals = []; edits = []; }
 
 // --- Заметки ---
-const notes = new Map(DATA.notes.map((n) => [n.id, n]));
+const notes = new Map(DATA.notes.map((n) => [n.id, { ...n, ...n.ru }]));
 const docs = new Map<string, NoteDoc>();
 const doc = (id: string): NoteDoc | null => {
   const n = notes.get(id);
@@ -200,7 +200,7 @@ const api: Api = {
   noteDoc: async (id) => doc(id),
   noteCategories: async () => DATA.graph.categories.map((c) => ({ id: c.id, title: c.title, titleEn: c.id })),
   saveNote: async ({ id, ru, en, ...meta }) => { const d = doc(id)!, next: NoteDoc = { ...d, ...meta, ru, en: en ?? d.en, stale: !en, origin: d.origin === 'own' ? 'own' : 'edited', original: d.original ?? { ru: d.ru, en: d.en } }; docs.set(id, next); versions.set(id, [{ ...next, versionId: uid(), at: Date.now(), title: ru.title, action: 'save' }, ...(versions.get(id) ?? [])]); changed([id]); return copy(next); },
-  createNote: async ({ ru, en, category, kind, tags = [], links = [], sources = [] }) => { const id = `own-${notes.size}`; notes.set(id, { id, title: ru.title, category, kind, tags, links, sources, body: ru.body }); docs.set(id, { id, category, kind, tags, links, sources, ru, en: en ?? { title: '', body: '' }, stale: !en, origin: 'own', baseChanged: false }); changed([id]); return doc(id)!; },
+  createNote: async ({ ru, en, category, kind, tags = [], links = [], sources = [] }) => { const id = `own-${notes.size}`; notes.set(id, { id, title: ru.title, category, kind, tags, links, sources, body: ru.body, ru }); docs.set(id, { id, category, kind, tags, links, sources, ru, en: en ?? { title: '', body: '' }, stale: !en, origin: 'own', baseChanged: false }); changed([id]); return doc(id)!; },
   removeNote: async (id) => { notes.delete(id); changed([id]); },
   resetNote: async (id) => { docs.delete(id); changed([id]); return doc(id)!; },
   removedNotes: async () => (mode === 'empty' ? [] : [{ id: 'old-rule', title: 'Не ставь иконки без подписей' }]),
@@ -210,7 +210,7 @@ const api: Api = {
   translateNote: async ({ ru }) => { await wait(900); const d = [...docs.values()].find((x) => x.ru.title === ru.title); return { title: d?.en.title || 'Translated title', body: (d?.en.body || '## Rule\nTranslated text.').replace('32, 48.', '32, 48, 64.') }; },
   cancelTranslate: async () => {},
   proposals: async () => copy(proposals),
-  acceptProposal: async ({ proposalId }) => { const p = proposals.find((x) => x.id === proposalId)!; proposals = proposals.filter((x) => x !== p); if (!notes.has(p.noteId)) notes.set(p.noteId, { id: p.noteId, title: p.ru!.title, ...p.meta, body: p.ru!.body }); changed([p.noteId]); return doc(p.noteId)!; },
+  acceptProposal: async ({ proposalId }) => { const p = proposals.find((x) => x.id === proposalId)!; proposals = proposals.filter((x) => x !== p); if (!notes.has(p.noteId)) notes.set(p.noteId, { id: p.noteId, title: p.ru!.title, ...p.meta, body: p.ru!.body, ru: p.ru! }); changed([p.noteId]); return doc(p.noteId)!; },
   rejectProposal: async (id) => { proposals = proposals.filter((p) => p.id !== id); changed([]); },
   onKnowledge: (f) => { listeners.knowledge.push(f); },
   skills: async () => ({ skills: skills.map((s) => copy(s.skill)), settings: { auto: false, askAlways: [] } }),

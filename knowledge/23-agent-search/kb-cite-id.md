@@ -1,6 +1,6 @@
 ---
 id: kb-cite-id
-title: "Ссылайся на id заметки"
+title: "Cite the note id"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base", "report"]
@@ -8,20 +8,20 @@ links: ["agent-evidence"]
 sources: []
 ---
 
-## Правило
-В отчёте называй применённое правило по id в обратных кавычках.
+## Rule
+In the report name the applied rule by id in backticks.
 
-## Почему
-Человек и другой агент откроют то же самое через `get_note`.
+## Why
+A human and another agent will open the same thing via `get_note`.
 
-## Хорошо
-«Поля в одну колонку (`form-single-column`)».
+## Good
+"Fields in one column (`form-single-column`)".
 
-## Плохо
-«По лучшим практикам».
+## Bad
+"Per best practices".
 
-## Как проверить
-Каждый названный id открывается без ошибки.
+## How to check
+Every named id opens without error.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

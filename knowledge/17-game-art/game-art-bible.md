@@ -1,6 +1,6 @@
 ---
 id: game-art-bible
-title: "Короткий арт-гайд до ассетов"
+title: "A short art guide before assets"
 category: 17-game-art
 kind: do
 tags: ["games", "art", "process"]
@@ -8,20 +8,20 @@ links: ["limited-palette", "game-no-mixed-styles"]
 sources: []
 ---
 
-## Правило
-Палитра, свет, толщина обводки, масштаб, перспектива на одной странице.
+## Rule
+Palette, light, outline width, scale, perspective on one page.
 
-## Почему
-Без него каждый ассет из своей игры.
+## Why
+Without it every asset looks like it is from its own game.
 
-## Хорошо
-Три эталонных спрайта и правила.
+## Good
+Three reference sprites and rules.
 
-## Плохо
-Генерим по одному как выйдет.
+## Bad
+Generate one at a time as it comes.
 
-## Как проверить
-Новый ассет ставится рядом с эталоном.
+## How to check
+A new asset is placed next to the reference.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

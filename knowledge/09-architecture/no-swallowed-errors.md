@@ -1,6 +1,6 @@
 ---
 id: no-swallowed-errors
-title: "Не глотай ошибки"
+title: "Do not swallow errors"
 category: 09-architecture
 kind: dont
 tags: ["code", "ai-slop", "errors"]
@@ -8,17 +8,17 @@ links: ["safe-error-responses", "no-fake-fallback"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"]
 ---
 
-## Правило
-`catch` либо обрабатывает, либо пробрасывает и логирует.
+## Rule
+`catch` either handles, or rethrows and logs.
 
-## Почему
-Тихий сбой найдёт пользователь.
+## Why
+A silent failure will be found by the user.
 
-## Хорошо
+## Good
 `catch (e) { log.error(e); showRetry() }`.
 
-## Плохо
+## Bad
 `catch {}`.
 
-## Как проверить
-ESLint `no-empty`, поиск пустых catch.
+## How to check
+ESLint `no-empty`, search for empty catch blocks.

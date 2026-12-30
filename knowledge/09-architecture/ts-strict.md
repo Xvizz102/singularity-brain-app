@@ -1,6 +1,6 @@
 ---
 id: ts-strict
-title: "TypeScript в strict"
+title: "TypeScript in strict mode"
 category: 09-architecture
 kind: do
 tags: ["code", "typescript"]
@@ -8,17 +8,17 @@ links: ["no-any", "ts-indexed-access"]
 sources: ["https://www.typescriptlang.org/tsconfig/"]
 ---
 
-## Правило
-`"strict": true` в tsconfig и `tsc --noEmit` в CI.
+## Rule
+`"strict": true` in tsconfig and `tsc --noEmit` in CI.
 
-## Почему
-Ловит null и неявный any до запуска.
+## Why
+Catches null and implicit any before runtime.
 
-## Хорошо
+## Good
 `"strict": true`.
 
-## Плохо
-`"strict": false` «временно».
+## Bad
+`"strict": false` "temporarily".
 
-## Как проверить
+## How to check
 `npx tsc --showConfig | grep strict`.

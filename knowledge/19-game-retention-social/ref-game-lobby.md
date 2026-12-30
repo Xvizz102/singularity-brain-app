@@ -1,6 +1,6 @@
 ---
 id: ref-game-lobby
-title: "Эталон: лобби"
+title: "Reference: lobby"
 category: 19-game-retention-social
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-social-safety", "status-messages", "all-states", "color-not-only"]
 sources: []
 ---
 
-## Структура сверху вниз
-Код комнаты, список игроков со статусом, «Готов», «Выйти»; у чужого игрока «Пожаловаться» и «Заблокировать».
+## Structure, top to bottom
+Room code, player list with status, "Ready", "Leave"; other players have "Report" and "Block".
 
-## Размеры и отступы
-Строка игрока от 56px.
+## Sizes and spacing
+Player row at least 56px.
 
-## Шрифты
-Код 28px моноширинный.
+## Fonts
+Code 28px monospace.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Ждём игроков, все готовы (отсчёт с отменой), игрок отключился, комната не найдена.
+## States
+Waiting for players, all ready (countdown with cancel), player disconnected, room not found.
 
-## Телефон и компьютер
-375: действия под пальцем внизу списка. 1440: колонка 36rem.
+## Phone and desktop
+375: actions under the thumb below the list. 1440: 36rem column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -63,8 +62,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Готовность подписана словом; жалоба в два тапа.
+## How to check
+Readiness is labeled with a word; report is two taps.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

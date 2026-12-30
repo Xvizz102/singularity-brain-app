@@ -1,6 +1,6 @@
 ---
 id: store-steam-assets
-title: "Размеры графики Steam"
+title: "Steam graphic sizes"
 category: 21-game-store-page
 kind: reference
 tags: ["games", "store", "steam"]
@@ -8,17 +8,17 @@ links: ["store-steam-capsule-clean", "store-localized-shots"]
 sources: ["https://partner.steamgames.com/doc/store/assets"]
 ---
 
-## Правило
-Header 920x430, small 462x174, main 1232x706, vertical 748x896, скриншоты от 1920x1080.
+## Rule
+Header 920x430, small 462x174, main 1232x706, vertical 748x896, screenshots from 1920x1080.
 
-## Почему
-Обязательные поля страницы.
+## Why
+Required page fields.
 
-## Хорошо
-Экспорт из одного исходника по шаблонам.
+## Good
+Export from one source using templates.
 
-## Плохо
-Растянутый один и тот же файл.
+## Bad
+The same file stretched.
 
-## Как проверить
-Сверь пиксели перед загрузкой; размеры меняются, открой источник.
+## How to check
+Verify pixels before upload; sizes change, open the source.

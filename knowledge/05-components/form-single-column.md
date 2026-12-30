@@ -1,6 +1,6 @@
 ---
 id: form-single-column
-title: "Форма в одну колонку"
+title: "Form in one column"
 category: 05-components
 kind: do
 tags: ["components", "forms", "layout"]
@@ -8,17 +8,17 @@ links: ["short-forms", "proximity-grouping"]
 sources: ["https://www.nngroup.com/articles/web-form-design/"]
 ---
 
-## Правило
-Поля идут сверху вниз; ширина поля соответствует ожидаемому вводу.
+## Rule
+Fields go top to bottom; field width matches the expected input.
 
-## Почему
-Две колонки путают порядок обхода.
+## Why
+Two columns confuse the reading order.
 
-## Хорошо
-Короткое поле для индекса.
+## Good
+A short field for a postal code.
 
-## Плохо
-Шахматка из полей.
+## Bad
+A checkerboard of fields.
 
-## Как проверить
-Пройди Tab: порядок сверху вниз.
+## How to check
+Walk through with Tab: order is top to bottom.

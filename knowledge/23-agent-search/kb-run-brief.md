@@ -1,6 +1,6 @@
 ---
 id: kb-run-brief
-title: "Для новой задачи запускай brief"
+title: "Run brief for a new task"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base", "mcp"]
@@ -8,20 +8,20 @@ links: ["kb-pick-tool"]
 sources: []
 ---
 
-## Правило
-`run_script {"name":"brief","params":{"task":"форма входа"}}` вместо десятка вызовов.
+## Rule
+`run_script {"name":"brief","params":{"task":"форма входа"}}` instead of a dozen calls.
 
-## Почему
-Возвращает выжимку «делать, не делать, чек-лист» одним ответом.
+## Why
+Returns a "do, don't, checklist" digest in one reply.
 
-## Хорошо
-Один вызов в начале задачи, спорные пункты дочитаны через `get_note`.
+## Good
+One call at the start of the task, disputed points read further via `get_note`.
 
-## Плохо
-13 отдельных вызовов. Или ждать `brief`, когда `run_script` нет в списке инструментов: для внешних агентов скрипты по умолчанию выключены.
+## Bad
+13 separate calls. Or waiting for `brief` when `run_script` is not in the tool list: scripts are off by default for external agents.
 
-## Как проверить
-В начале задачи есть вызов `brief` или объяснение, почему он недоступен.
+## How to check
+There is a `brief` call at the start of the task, or an explanation why it is unavailable.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

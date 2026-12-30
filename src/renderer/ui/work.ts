@@ -1,7 +1,8 @@
 import type { AgentInfo, FileEdit } from '../../shared/agents';
 import type { ToolStep } from '../../shared/types';
 import { act, brain, copyButton, errorText, h, icon, plural, stateMark, when } from './dom';
-import { diffLines, diffView } from './diff';
+import { diffLines } from '../diff';
+import { diffView } from './diff';
 import { blank, type Factory, head } from './views';
 
 /** Правки файлов: список слева не нужен, каждая правка раскрывается на месте. */

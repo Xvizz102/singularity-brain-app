@@ -1,6 +1,6 @@
 ---
 id: game-late-permissions
-title: "Разрешения в момент нужды"
+title: "Permissions at the moment of need"
 category: 14-game-first-minutes
 kind: do
 tags: ["games", "onboarding", "privacy"]
@@ -8,17 +8,17 @@ links: ["game-push-optin", "no-launch-paywall"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/designing-for-games"]
 ---
 
-## Правило
-Не проси микрофон, пуши и прочее на старте.
+## Rule
+Do not ask for microphone, pushes and the like at launch.
 
-## Почему
-Без контекста отказывают.
+## Why
+Without context people refuse.
 
-## Хорошо
-Микрофон спрошен при входе в голосовой чат.
+## Good
+Microphone requested on entering voice chat.
 
-## Плохо
-Четыре системных окна до меню.
+## Bad
+Four system dialogs before the menu.
 
-## Как проверить
-Чистая установка: на старте ноль запросов.
+## How to check
+Clean install: zero requests at startup.

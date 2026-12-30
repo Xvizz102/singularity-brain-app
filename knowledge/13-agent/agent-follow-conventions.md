@@ -1,6 +1,6 @@
 ---
 id: agent-follow-conventions
-title: "Правила проекта из его файлов"
+title: "Take project rules from its files"
 category: 13-agent
 kind: do
 tags: ["agent"]
@@ -8,17 +8,17 @@ links: ["consistent-style", "agent-read-first"]
 sources: ["https://code.claude.com/docs/en/best-practices"]
 ---
 
-## Правило
-Читай CLAUDE.md, README, конфиги линтера; команды бери оттуда.
+## Rule
+Read CLAUDE.md, README, linter configs; take commands from there.
 
-## Почему
-Свои привычки ломают чужой проект.
+## Why
+Your own habits break someone else's project.
 
-## Хорошо
-Взял `pnpm`, потому что есть `pnpm-lock.yaml`.
+## Good
+Used `pnpm` because there is `pnpm-lock.yaml`.
 
-## Плохо
-`npm install` поверх.
+## Bad
+`npm install` on top.
 
-## Как проверить
-Нет новых инструментов без причины.
+## How to check
+No new tools without a reason.

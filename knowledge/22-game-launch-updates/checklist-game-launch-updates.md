@@ -1,6 +1,6 @@
 ---
 id: checklist-game-launch-updates
-title: "Чек-лист: Игры: запуск и обновления"
+title: "Checklist: Games: launch and updates"
 category: 22-game-launch-updates
 kind: checklist
 tags: ["checklist"]
@@ -8,10 +8,10 @@ links: ["store-demo-marked", "game-test-branch", "game-track-crashes", "android-
 sources: []
 ---
 
-- [ ] **Демо явно помечено** (`store-demo-marked`): Пройди чек-лист документации Steamworks.
-- [ ] **Обновление сначала в тестовой ветке** (`game-test-branch`): Старое сохранение открывается новой сборкой.
-- [ ] **Следи за крашами и FPS в каждом обновлении** (`game-track-crashes`): Метрики размечены версией.
-- [ ] **Пороги Android vitals** (`android-vitals-thresholds`): Play Console, Android vitals, окно 28 дней.
-- [ ] **Предсказуемый ритм обновлений** (`game-update-cadence`): Есть план на два цикла.
-- [ ] **Анонсируй обновление** (`game-update-announce`): У каждой версии есть список изменений.
-- [ ] **Знай, как откатить** (`deploy-rollback`): Откат проверен на тесте.
+- [ ] **Demo clearly labeled** (`store-demo-marked`): Go through the Steamworks documentation checklist.
+- [ ] **Update goes to a test branch first** (`game-test-branch`): An old save opens with the new build.
+- [ ] **Watch crashes and FPS in every update** (`game-track-crashes`): Metrics are tagged with the version.
+- [ ] **Android vitals thresholds** (`android-vitals-thresholds`): Play Console, Android vitals, 28-day window.
+- [ ] **Predictable update rhythm** (`game-update-cadence`): There is a plan for two cycles.
+- [ ] **Announce the update** (`game-update-announce`): Every version has a changelog.
+- [ ] **Know how to roll back** (`deploy-rollback`): Rollback verified on a test.

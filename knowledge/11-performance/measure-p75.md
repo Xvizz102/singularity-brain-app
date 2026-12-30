@@ -1,6 +1,6 @@
 ---
 id: measure-p75
-title: "Мерь у настоящих пользователей"
+title: "Measure on real users"
 category: 11-performance
 kind: do
 tags: ["performance", "testing"]
@@ -8,17 +8,17 @@ links: ["lcp-25", "inp-200"]
 sources: ["https://web.dev/articles/vitals"]
 ---
 
-## Правило
-Field-данные на p75, а не один прогон на быстром ноутбуке.
+## Rule
+Field data at p75, not a single run on a fast laptop.
 
-## Почему
-Лаборатория не видит реальные телефоны и сети.
+## Why
+The lab does not see real phones and networks.
 
-## Хорошо
-`web-vitals` в аналитику.
+## Good
+`web-vitals` sent to analytics.
 
-## Плохо
-«У меня летает».
+## Bad
+"It flies on my machine".
 
-## Как проверить
-Есть дашборд с p75.
+## How to check
+There is a p75 dashboard.

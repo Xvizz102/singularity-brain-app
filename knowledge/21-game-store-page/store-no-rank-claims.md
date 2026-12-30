@@ -1,6 +1,6 @@
 ---
 id: store-no-rank-claims
-title: "Без «#1» и «бесплатно» в оформлении"
+title: "No \"#1\" or \"free\" in the art"
 category: 21-game-store-page
 kind: dont
 tags: ["games", "store", "ethics"]
@@ -8,17 +8,17 @@ links: ["store-name-limits", "no-fake-social-proof"]
 sources: ["https://support.google.com/googleplay/android-developer/answer/13393723?hl=en"]
 ---
 
-## Правило
-В Google Play нельзя заявлять рейтинги, цены, акции и анонимные отзывы.
+## Rule
+Google Play forbids claiming ratings, prices, promotions and anonymous testimonials.
 
-## Почему
-Нарушает правила листинга.
+## Why
+It breaks listing rules.
 
-## Хорошо
-Описание того, что делает игрок.
+## Good
+A description of what the player does.
 
-## Плохо
-«Игра года! −50%!».
+## Bad
+"Game of the year! −50%!".
 
-## Как проверить
-Проверь тексты и картинки листинга.
+## How to check
+Check listing texts and images.

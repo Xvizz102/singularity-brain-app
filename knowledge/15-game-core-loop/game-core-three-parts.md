@@ -1,6 +1,6 @@
 ---
 id: game-core-three-parts
-title: "Цикл из трёх частей"
+title: "A three-part loop"
 category: 15-game-core-loop
 kind: do
 tags: ["games", "design"]
@@ -8,17 +8,17 @@ links: ["game-progression-needed", "game-loop-one-sentence"]
 sources: ["https://create.roblox.com/docs/production/game-design/core-loops"]
 ---
 
-## Правило
-Действие на минуту, самое частое действие, механизм прогресса.
+## Rule
+A minute-long activity, the most frequent action, a progression mechanism.
 
-## Почему
-Без прогресса игра быстро надоедает.
+## Why
+Without progression a game gets boring fast.
 
-## Хорошо
-Исследуй, дерись, улучшайся.
+## Good
+Explore, fight, upgrade.
 
-## Плохо
-Только бесконечный тап без изменений.
+## Bad
+Only endless tapping with no change.
 
-## Как проверить
-Нарисуй цикл кругом из 3 шагов.
+## How to check
+Draw the loop as a circle of 3 steps.

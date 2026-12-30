@@ -1,6 +1,6 @@
 ---
 id: link-purpose
-title: "Ссылка понятна сама"
+title: "A link is clear on its own"
 category: 08-accessibility
 kind: do
 tags: ["a11y", "copy"]
@@ -8,17 +8,17 @@ links: ["button-verb"]
 sources: ["https://www.w3.org/TR/WCAG22/#link-purpose-in-context"]
 ---
 
-## Правило
-Текст ссылки называет, куда ведёт.
+## Rule
+Link text names where it leads.
 
-## Почему
-WCAG 2.4.4; скринридер читает список ссылок.
+## Why
+WCAG 2.4.4; a screen reader reads a list of links.
 
-## Хорошо
-«Тарифы и цены».
+## Good
+"Plans and pricing".
 
-## Плохо
-Пять ссылок «здесь».
+## Bad
+Five "here" links.
 
-## Как проверить
-Выпиши все ссылки списком.
+## How to check
+Write out all links as a list.

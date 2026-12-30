@@ -1,6 +1,6 @@
 ---
 id: real-content-first
-title: "Проектируй на настоящих данных"
+title: "Design with real data"
 category: 01-start
 kind: do
 tags: ["start", "content"]
@@ -8,20 +8,20 @@ links: ["no-lorem-ipsum", "empty-states"]
 sources: []
 ---
 
-## Правило
-Используй реальные или правдоподобные данные: длинные имена, ноль записей, тысячу записей.
+## Rule
+Use real or plausible data: long names, zero records, a thousand records.
 
-## Почему
-Макет на идеальных строках разваливается на живых.
+## Why
+A layout built on ideal strings breaks on live ones.
 
-## Хорошо
-Имя из 60 символов переносится, цена 1 000 000 помещается.
+## Good
+A 60-character name wraps, a price of 1,000,000 fits.
 
-## Плохо
-Везде «John Doe» и по три карточки.
+## Bad
+"John Doe" everywhere and three cards each.
 
-## Как проверить
-Подставь пустой, один, максимальный набор и самую длинную строку.
+## How to check
+Plug in the empty, single and maximum sets and the longest string.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

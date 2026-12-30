@@ -107,17 +107,17 @@ describe('инструменты модели', () => {
 
   it('brief за один запрос даёт правила, запреты и чек-лист', async () => {
     const r = await toolbox().call('run_script', { name: 'brief', params: { task: 'отступы и контраст в форме' } });
-    expect(r.text).toContain('## Делать');
-    expect(r.text).toContain('## Не делать');
-    expect(r.text).toContain('## Чек-лист');
+    expect(r.text).toContain('## Do');
+    expect(r.text).toContain("## Don't");
+    expect(r.text).toContain('## Checklist');
     expect(r.readIds).toContain('spacing-scale');
   });
 
   it('brief работает и без подходящего чек-листа', async () => {
     const r = await toolbox().call('run_script', { name: 'brief', params: { task: 'отступы' } });
     expect(r.isError).toBe(false);
-    expect(r.text).toContain('## Делать');
-    expect(r.text).not.toContain('## Чек-лист');
+    expect(r.text).toContain('## Do');
+    expect(r.text).not.toContain('## Checklist');
   });
 
   it('сохранённый скрипт тоже спрашивает человека', async () => {

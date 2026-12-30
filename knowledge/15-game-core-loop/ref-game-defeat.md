@@ -1,6 +1,6 @@
 ---
 id: ref-game-defeat
-title: "Эталон: экран поражения"
+title: "Reference: defeat screen"
 category: 15-game-core-loop
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-fast-retry", "game-no-guilt-loops", "game-no-midlevel-ads", "game-
 sources: []
 ---
 
-## Структура сверху вниз
-Что случилось, насколько близко был успех, крупная «Ещё раз», тихая «В меню», добровольный бонус ниже.
+## Structure, top to bottom
+What happened, how close success was, a large "Again", a quiet "To menu", an optional bonus below.
 
-## Размеры и отступы
-«Ещё раз» 56px, до 20rem.
+## Sizes and spacing
+"Again" 56px, up to 20rem.
 
-## Шрифты
+## Fonts
 H1 28px.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ H1 28px.
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Прогресс уже сохранён. Реклама только по желанию и подписана.
+## States
+Progress is already saved. Ads only by choice and labeled.
 
-## Телефон и компьютер
-375 и 1440: одна колонка по центру.
+## Phone and desktop
+375 and 1440: one centered column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -61,8 +60,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-От поражения до игры один тап.
+## How to check
+One tap from defeat to play.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

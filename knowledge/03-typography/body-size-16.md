@@ -1,6 +1,6 @@
 ---
 id: body-size-16
-title: "Основной текст 16px и крупнее"
+title: "Body text 16px or larger"
 category: 03-typography
 kind: do
 tags: ["typography", "a11y"]
@@ -8,20 +8,20 @@ links: ["min-text-size", "type-scale"]
 sources: []
 ---
 
-## Правило
-Для веба базовый текст от 1rem.
+## Rule
+On the web, base text is at least 1rem.
 
-## Почему
-Мельче читается с усилием, а поля меньше 16px вызывают зум в iOS Safari.
+## Why
+Smaller text takes effort to read, and inputs under 16px trigger zoom in iOS Safari.
 
-## Хорошо
+## Good
 `body { font-size: 1rem }`.
 
-## Плохо
-Абзацы 12px серым.
+## Bad
+12px gray paragraphs.
 
-## Как проверить
-Computed size у `p` и `input`.
+## How to check
+Computed size of `p` and `input`.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

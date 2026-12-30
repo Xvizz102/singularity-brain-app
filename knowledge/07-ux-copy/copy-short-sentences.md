@@ -1,6 +1,6 @@
 ---
 id: copy-short-sentences
-title: "Короткие предложения"
+title: "Short sentences"
 category: 07-ux-copy
 kind: do
 tags: ["copy"]
@@ -8,20 +8,20 @@ links: ["copy-front-load", "no-marketing-fluff"]
 sources: []
 ---
 
-## Правило
-Одна мысль на предложение, без канцелярита.
+## Rule
+One thought per sentence, no officialese.
 
-## Почему
-Легче читать и переводить.
+## Why
+Easier to read and translate.
 
-## Хорошо
-«Файл больше 10 МБ. Сожмите его».
+## Good
+"The file is over 10 MB. Compress it".
 
-## Плохо
-«В связи с превышением допустимого объёма осуществление загрузки невозможно».
+## Bad
+"Due to exceeding the permitted volume, performing the upload is impossible".
 
-## Как проверить
-Прочитай вслух.
+## How to check
+Read it aloud.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

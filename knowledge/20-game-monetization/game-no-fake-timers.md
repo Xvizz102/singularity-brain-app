@@ -1,6 +1,6 @@
 ---
 id: game-no-fake-timers
-title: "Без фальшивой срочности"
+title: "No fake urgency"
 category: 20-game-monetization
 kind: dont
 tags: ["games", "monetization", "ethics", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["game-no-guilt-loops"]
 sources: []
 ---
 
-## Правило
-Таймер скидки настоящий, цена «до» настоящая.
+## Rule
+A discount timer is real, the "was" price is real.
 
-## Почему
-Это обман покупателя.
+## Why
+It deceives the buyer.
 
-## Хорошо
-Акция кончается и исчезает.
+## Good
+The sale ends and disappears.
 
-## Плохо
-Таймер перезапускается при входе.
+## Bad
+The timer restarts on sign-in.
 
-## Как проверить
-Перезайди после окончания.
+## How to check
+Sign in again after it ends.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

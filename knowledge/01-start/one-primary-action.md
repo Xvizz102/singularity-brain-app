@@ -1,6 +1,6 @@
 ---
 id: one-primary-action
-title: "Одно главное действие на экран"
+title: "One primary action per screen"
 category: 01-start
 kind: do
 tags: ["start", "hierarchy"]
@@ -8,17 +8,17 @@ links: ["define-user-and-task", "button-hierarchy"]
 sources: ["https://design-system.service.gov.uk/components/button/"]
 ---
 
-## Правило
-На экране одна primary-кнопка, остальные действия secondary или ссылки.
+## Rule
+One primary button on screen; other actions are secondary or links.
 
-## Почему
-Две одинаково яркие кнопки заставляют выбирать вместо того, чтобы действовать.
+## Why
+Two equally bright buttons force choosing instead of acting.
 
-## Хорошо
-«Сохранить» залита, «Отмена» текстовая.
+## Good
+"Save" is filled, "Cancel" is text.
 
-## Плохо
-Три залитые кнопки в ряд.
+## Bad
+Three filled buttons in a row.
 
-## Как проверить
-Посчитай primary-кнопки в первом экране: должно быть не больше одной.
+## How to check
+Count primary buttons on the first screen: one at most.

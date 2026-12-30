@@ -1,6 +1,6 @@
 ---
 id: line-length
-title: "Строка 45-75 символов"
+title: "Line of 45-75 characters"
 category: 03-typography
 kind: do
 tags: ["typography", "layout"]
@@ -8,20 +8,20 @@ links: ["line-height", "no-centered-everything"]
 sources: []
 ---
 
-## Правило
-Ограничивай ширину абзаца, например `max-width: 65ch`.
+## Rule
+Limit paragraph width, for example `max-width: 65ch`.
 
-## Почему
-На длинной строке глаз теряет начало следующей. Это типографская эвристика.
+## Why
+On a long line the eye loses the start of the next one. This is a typographic heuristic.
 
-## Хорошо
+## Good
 `.prose { max-width: 65ch }`.
 
-## Плохо
-Абзац на всю ширину монитора.
+## Bad
+A paragraph spanning the whole monitor.
 
-## Как проверить
-Посчитай символы в строке на широком экране.
+## How to check
+Count the characters per line on a wide screen.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

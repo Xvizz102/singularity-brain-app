@@ -1,6 +1,6 @@
 ---
 id: store-steam-capsule-clean
-title: "Капсула Steam: арт, имя, подзаголовок"
+title: "Steam capsule: art, name, subtitle"
 category: 21-game-store-page
 kind: do
 tags: ["games", "store", "steam"]
@@ -8,17 +8,17 @@ links: ["store-steam-assets"]
 sources: ["https://partner.steamgames.com/doc/store/assets/rules"]
 ---
 
-## Правило
-Без оценок, наград и скидок на базовой капсуле.
+## Rule
+No scores, awards or discounts on the base capsule.
 
-## Почему
-Правило Steam; нарушение режет видимость.
+## Why
+A Steam rule; breaking it cuts visibility.
 
-## Хорошо
-Крупный читаемый логотип и герой.
+## Good
+A large readable logo and hero.
 
-## Плохо
-«9/10!» поверх арта.
+## Bad
+"9/10!" over the art.
 
-## Как проверить
-Уменьши до малого размера: имя читается.
+## How to check
+Shrink to the small size: the name is readable.

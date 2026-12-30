@@ -1,6 +1,6 @@
 ---
 id: ref-game-hud
-title: "Эталон: HUD мобильной игры"
+title: "Reference: mobile game HUD"
 category: 17-game-art
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-hud-minimal", "game-ui-readable", "game-safe-area", "thumb-zone", 
 sources: []
 ---
 
-## Структура сверху вниз
-Сверху слева здоровье, справа пауза; поле; снизу слева джойстик, справа действия.
+## Structure, top to bottom
+Health top left, pause top right; playfield; joystick bottom left, actions bottom right.
 
-## Размеры и отступы
-Поля 16px плюс safe area; джойстик 112px, главная кнопка 72px, вторая 56px.
+## Sizes and spacing
+16px margins plus safe area; joystick 112px, main button 72px, second 56px.
 
-## Шрифты
-16px жирный на плашке.
+## Fonts
+16px bold on a plate.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Мало здоровья: число, значок и слово «мало». Кнопка по контексту появляется и исчезает.
+## States
+Low health: number, icon and the word "low". The contextual button appears and disappears.
 
-## Телефон и компьютер
-375: как описано. 1440: вместо тач-кнопок подсказки клавиш, HUD по углам игрового поля.
+## Phone and desktop
+375: as described. 1440: key hints instead of touch buttons, HUD in the corners of the playfield.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -69,8 +68,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-В grayscale всё читается.
+## How to check
+Everything is readable in grayscale.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

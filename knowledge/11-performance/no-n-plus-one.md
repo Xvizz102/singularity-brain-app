@@ -1,6 +1,6 @@
 ---
 id: no-n-plus-one
-title: "Без запросов в цикле"
+title: "No queries in a loop"
 category: 11-performance
 kind: dont
 tags: ["performance", "database", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["paginate-lists"]
 sources: []
 ---
 
-## Правило
-Один запрос с join или `in (...)`.
+## Rule
+One query with a join or `in (...)`.
 
-## Почему
-100 строк дают 101 запрос.
+## Why
+100 rows give 101 queries.
 
-## Хорошо
+## Good
 `where author_id = any($1)`.
 
-## Плохо
+## Bad
 `for (p of posts) await getAuthor(p)`.
 
-## Как проверить
-Включи лог SQL и посчитай.
+## How to check
+Turn on the SQL log and count.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

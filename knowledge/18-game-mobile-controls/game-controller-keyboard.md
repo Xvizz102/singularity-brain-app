@@ -1,6 +1,6 @@
 ---
 id: game-controller-keyboard
-title: "На ПК мышь и клавиатура как родные"
+title: "On PC, mouse and keyboard feel native"
 category: 18-game-mobile-controls
 kind: do
 tags: ["games", "controls", "desktop"]
@@ -8,17 +8,17 @@ links: ["keyboard-all"]
 sources: ["https://developer.android.com/games/playgames/input"]
 ---
 
-## Правило
-Hover, колесо для прокрутки, Escape закрывает, Enter подтверждает.
+## Rule
+Hover, wheel to scroll, Escape closes, Enter confirms.
 
-## Почему
-Требования Google Play Games на PC.
+## Why
+Google Play Games on PC requirements.
 
-## Хорошо
-Замена pinch колесом.
+## Good
+Pinch replaced by the wheel.
 
-## Плохо
-Только свайпы.
+## Bad
+Swipes only.
 
-## Как проверить
-Пройди меню без касаний.
+## How to check
+Go through the menu without touches.

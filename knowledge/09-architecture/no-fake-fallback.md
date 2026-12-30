@@ -1,6 +1,6 @@
 ---
 id: no-fake-fallback
-title: "Не подменяй сбой выдуманными данными"
+title: "Do not replace a failure with made-up data"
 category: 09-architecture
 kind: dont
 tags: ["code", "ai-slop", "errors"]
@@ -8,20 +8,20 @@ links: ["no-swallowed-errors"]
 sources: []
 ---
 
-## Правило
-При ошибке показывай ошибку, а не мок или пустой список.
+## Rule
+On error show the error, not a mock or an empty list.
 
-## Почему
-Всё «работает», а данные ложные.
+## Why
+Everything "works" while the data is false.
 
-## Хорошо
-Состояние ошибки с повтором.
+## Good
+An error state with retry.
 
-## Плохо
+## Bad
 `return data ?? DEMO_USERS`.
 
-## Как проверить
-Отключи сеть.
+## How to check
+Turn the network off.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

@@ -1,6 +1,6 @@
 ---
 id: deploy-rollback
-title: "Знай, как откатить"
+title: "Know how to roll back"
 category: 22-game-launch-updates
 kind: do
 tags: ["games", "release", "process"]
@@ -8,20 +8,20 @@ links: ["game-test-branch", "agent-confirm-irreversible"]
 sources: []
 ---
 
-## Правило
-Перед выкладкой записан способ вернуться к прошлой версии и судьба новых сейвов.
+## Rule
+Before release write down the way back to the previous version and what happens to new saves.
 
-## Почему
-Откат под давлением придумывают плохо.
+## Why
+A rollback invented under pressure is invented badly.
 
-## Хорошо
-Прошлая сборка хранится, формат сейва с версией.
+## Good
+The previous build is kept, the save format is versioned.
 
-## Плохо
-Старый билд удалён.
+## Bad
+The old build is deleted.
 
-## Как проверить
-Откат проверен на тесте.
+## How to check
+Rollback verified on a test.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

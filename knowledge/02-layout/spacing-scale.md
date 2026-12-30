@@ -1,6 +1,6 @@
 ---
 id: spacing-scale
-title: "Отступы только из шкалы"
+title: "Spacing only from the scale"
 category: 02-layout
 kind: do
 tags: ["layout", "tokens"]
@@ -8,20 +8,20 @@ links: ["proximity-grouping", "design-tokens"]
 sources: []
 ---
 
-## Правило
-Все отступы берутся из одной шкалы, например 4, 8, 12, 16, 24, 32, 48.
+## Rule
+All spacing values come from one scale, for example 4, 8, 12, 16, 24, 32, 48.
 
-## Почему
-Произвольные значения дают дрожащий ритм, который видно даже без линейки.
+## Why
+Arbitrary values give a jittery rhythm visible even without a ruler.
 
-## Хорошо
+## Good
 `gap: var(--space-4)`.
 
-## Плохо
+## Bad
 `margin: 13px 0 27px 11px`.
 
-## Как проверить
-Найди в CSS значения отступов вне шкалы.
+## How to check
+Search the CSS for spacing values outside the scale.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

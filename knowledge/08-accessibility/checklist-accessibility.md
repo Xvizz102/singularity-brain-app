@@ -1,6 +1,6 @@
 ---
 id: checklist-accessibility
-title: "Чек-лист: Доступность"
+title: "Checklist: Accessibility"
 category: 08-accessibility
 kind: checklist
 tags: ["checklist"]
@@ -8,20 +8,20 @@ links: ["native-elements-first", "keyboard-all", "no-keyboard-trap", "focus-visi
 sources: []
 ---
 
-- [ ] **Нативный HTML раньше ARIA** (`native-elements-first`): Найди `onClick` на `div` и `span`.
-- [ ] **Всё доступно с клавиатуры** (`keyboard-all`): Убери мышь и пройди главный сценарий.
-- [ ] **Без ловушек фокуса** (`no-keyboard-trap`): Tab и Shift+Tab через всю страницу.
-- [ ] **Виден фокус** (`focus-visible`): `grep -r "outline: *none"` и пройти Tab.
-- [ ] **Фокус не спрятан под шапкой** (`focus-not-obscured`): Tab по странице с открытым баннером.
-- [ ] **Цель минимум 24x24** (`target-size`): Измерь hit area в DevTools.
-- [ ] **alt по смыслу, декору пустой** (`alt-text`): `img:not([alt])` в консоли.
-- [ ] **Не вшивай текст в картинки** (`no-text-in-image`): Выдели текст мышью.
-- [ ] **У кнопки-иконки есть имя** (`name-role-value`): Accessibility tree: нет пустых имён.
-- [ ] **Объявляй статусы без смены фокуса** (`status-messages`): NVDA или VoiceOver: статус озвучен.
-- [ ] **Модалка через dialog.showModal()** (`dialog-native`): Tab в открытой модалке не уходит на фон; Escape закрывает.
-- [ ] **Указывай язык страницы** (`page-language`): Посмотри атрибут у `html`.
-- [ ] **Не заставляй вводить дважды** (`redundant-entry`): Пройди оформление и отметь повторы.
-- [ ] **Разрешай вставку пароля и кода** (`accessible-auth`): Вставь пароль из менеджера.
-- [ ] **Правильные autocomplete** (`autocomplete-tokens`): Браузер предлагает заполнить.
-- [ ] **Работает при 200%** (`zoom-200`): Ctrl и + до 200%.
-- [ ] **Ссылка понятна сама** (`link-purpose`): Выпиши все ссылки списком.
+- [ ] **Native HTML before ARIA** (`native-elements-first`): Search for `onClick` on `div` and `span`.
+- [ ] **Everything works from the keyboard** (`keyboard-all`): Put the mouse away and complete the main scenario.
+- [ ] **No focus traps** (`no-keyboard-trap`): Tab and Shift+Tab through the whole page.
+- [ ] **Focus is visible** (`focus-visible`): `grep -r "outline: *none"` and walk through with Tab.
+- [ ] **Focus not hidden under a header** (`focus-not-obscured`): Tab through the page with the banner open.
+- [ ] **Target at least 24x24** (`target-size`): Measure the hit area in DevTools.
+- [ ] **alt by meaning, empty for decoration** (`alt-text`): `img:not([alt])` in the console.
+- [ ] **Do not bake text into images** (`no-text-in-image`): Select the text with the mouse.
+- [ ] **An icon button has a name** (`name-role-value`): Accessibility tree: no empty names.
+- [ ] **Announce statuses without moving focus** (`status-messages`): NVDA or VoiceOver: the status is spoken.
+- [ ] **Modal via dialog.showModal()** (`dialog-native`): Tab in an open modal does not go to the background; Escape closes it.
+- [ ] **Declare the page language** (`page-language`): Look at the attribute on `html`.
+- [ ] **Do not ask for the same input twice** (`redundant-entry`): Go through checkout and mark repeats.
+- [ ] **Allow pasting passwords and codes** (`accessible-auth`): Paste a password from a manager.
+- [ ] **Correct autocomplete** (`autocomplete-tokens`): The browser offers to fill in.
+- [ ] **Works at 200% zoom** (`zoom-200`): Ctrl and + up to 200%.
+- [ ] **A link is clear on its own** (`link-purpose`): Write out all links as a list.

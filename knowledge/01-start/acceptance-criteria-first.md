@@ -1,6 +1,6 @@
 ---
 id: acceptance-criteria-first
-title: "Критерии готовности до кода"
+title: "Define done criteria before code"
 category: 01-start
 kind: do
 tags: ["start", "testing"]
@@ -8,17 +8,17 @@ links: ["define-user-and-task", "agent-define-done"]
 sources: ["https://code.claude.com/docs/en/best-practices"]
 ---
 
-## Правило
-Перед реализацией перечисли проверки с ответом «прошло / не прошло»: тесты, сборка, скриншот.
+## Rule
+Before implementing, list pass/fail checks: tests, build, screenshot.
 
-## Почему
-Без проверки «готово» означает «выглядит готовым».
+## Why
+Without a check, "done" means "looks done".
 
-## Хорошо
-«`npm test` зелёный, форма отправляется с клавиатуры, LCP ≤ 2.5 s».
+## Good
+"`npm test` passes, the form submits from the keyboard, LCP ≤ 2.5 s".
 
-## Плохо
-«Сделай красиво и чтобы работало».
+## Bad
+"Make it nice and make it work".
 
-## Как проверить
-Каждый критерий можно запустить или увидеть.
+## How to check
+Every criterion can be run or seen.

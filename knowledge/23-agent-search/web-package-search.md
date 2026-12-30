@@ -1,6 +1,6 @@
 ---
 id: web-package-search
-title: "Пакет проверяй через реестр"
+title: "Check a package via the registry"
 category: 23-agent-search
 kind: do
 tags: ["search", "web", "packages"]
@@ -8,17 +8,17 @@ links: ["verify-dependency-exists", "web-official-docs"]
 sources: ["https://docs.npmjs.com/cli/v11/commands/npm-view"]
 ---
 
-## Правило
+## Rule
 `npm view имя version time.modified repository.url homepage`.
 
-## Почему
-Показывает, жив ли пакет и чей он.
+## Why
+Shows whether the package is alive and whose it is.
 
-## Хорошо
+## Good
 `npm view zod version repository.url`.
 
-## Плохо
-`npm i` по имени из памяти.
+## Bad
+`npm i` by a name from memory.
 
-## Как проверить
-Репозиторий из реестра существует и совпадает с ожидаемым.
+## How to check
+The repository from the registry exists and matches the expected one.

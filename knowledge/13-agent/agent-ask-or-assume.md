@@ -1,6 +1,6 @@
 ---
 id: agent-ask-or-assume
-title: "Неясное: выбери и назови, рискованное: спроси"
+title: "Unclear: choose and state it; risky: ask"
 category: 13-agent
 kind: do
 tags: ["agent"]
@@ -8,20 +8,20 @@ links: ["agent-plan-then-code"]
 sources: []
 ---
 
-## Правило
-Обратимое решай сам и пиши допущение; меняющее цель спрашивай.
+## Rule
+Decide reversible things yourself and write down the assumption; ask about anything that changes the goal.
 
-## Почему
-Вопрос на каждый шаг стопорит, молчаливая догадка уводит.
+## Why
+A question at every step stalls, a silent guess leads astray.
 
-## Хорошо
-«Взял Postgres, скажи, если нужен SQLite».
+## Good
+"Took Postgres, say if you need SQLite".
 
-## Плохо
-Ждать сутки из-за названия переменной.
+## Bad
+Wait a day over a variable name.
 
-## Как проверить
-Допущения перечислены в отчёте.
+## How to check
+Assumptions are listed in the report.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

@@ -1,6 +1,6 @@
 ---
 id: lcp-image-priority
-title: "LCP-картинку грузи первой"
+title: "Load the LCP image first"
 category: 11-performance
 kind: do
 tags: ["performance", "images"]
@@ -8,17 +8,17 @@ links: ["lcp-25", "lazy-below-fold"]
 sources: ["https://web.dev/articles/optimize-lcp"]
 ---
 
-## Правило
-Обычный `img` в HTML с `fetchpriority="high"`, не lazy.
+## Rule
+A plain `img` in HTML with `fetchpriority="high"`, not lazy.
 
-## Почему
-Из CSS или JS браузер узнаёт о ней поздно.
+## Why
+From CSS or JS the browser learns about it late.
 
-## Хорошо
+## Good
 `<img src="hero.webp" fetchpriority="high">`.
 
-## Плохо
-`data-src` и lazy на hero.
+## Bad
+`data-src` and lazy on the hero.
 
-## Как проверить
-Waterfall: hero стартует сразу.
+## How to check
+Waterfall: the hero starts immediately.

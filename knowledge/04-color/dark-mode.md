@@ -1,6 +1,6 @@
 ---
 id: dark-mode
-title: "Тёмная тема из настроек системы"
+title: "Dark theme from system settings"
 category: 04-color
 kind: do
 tags: ["color", "css"]
@@ -8,17 +8,17 @@ links: ["semantic-tokens", "text-contrast"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme"]
 ---
 
-## Правило
-Используй `prefers-color-scheme` и свойство `color-scheme`, переключай токены, контраст проверяй отдельно.
+## Rule
+Use `prefers-color-scheme` and the `color-scheme` property, switch tokens, check contrast separately.
 
-## Почему
-Пользователь уже выбрал тему.
+## Why
+The user has already chosen a theme.
 
-## Хорошо
+## Good
 `:root { color-scheme: light dark }`.
 
-## Плохо
-Инверсия фильтром или только белый фон.
+## Bad
+Inversion by filter, or white background only.
 
-## Как проверить
-Переключи тему ОС и пройди все экраны, включая формы.
+## How to check
+Switch the OS theme and go through all screens, forms included.

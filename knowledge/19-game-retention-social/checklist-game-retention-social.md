@@ -1,6 +1,6 @@
 ---
 id: checklist-game-retention-social
-title: "Чек-лист: Игры: удержание и социальное"
+title: "Checklist: Games: retention and social"
 category: 19-game-retention-social
 kind: checklist
 tags: ["checklist"]
@@ -8,13 +8,13 @@ links: ["game-measure-retention", "game-save-everything", "game-cross-device-sav
 sources: []
 ---
 
-- [ ] **Меряй D1, D7, D30** (`game-measure-retention`): Дашборд когорт есть до запуска.
-- [ ] **Сохраняй прогресс и настройки** (`game-save-everything`): Убей процесс посреди игры.
-- [ ] **Прогресс между устройствами** (`game-cross-device-save`): Зайди со второго устройства.
-- [ ] **Не спамь пушами** (`game-push-optin`): Выключатель в настройках работает.
-- [ ] **Сезон около месяца с паузой** (`game-season-pacing`): Календарь с паузами.
-- [ ] **Задания не требуют трат** (`game-mission-optional-spend`): Все миссии проходятся бесплатно.
-- [ ] **Несобранное выдаётся само** (`game-claim-autoawards`): Закрой сезон на тестовом аккаунте.
-- [ ] **Не держи игрока виной** (`game-no-guilt-loops`): Перерыв в неделю не отнимает прогресс.
-- [ ] **В чате есть жалоба и блок** (`game-social-safety`): Заблокированный не может писать.
-- [ ] **Эталон: лобби** (`ref-game-lobby`): Готовность подписана словом; жалоба в два тапа.
+- [ ] **Measure D1, D7, D30** (`game-measure-retention`): A cohort dashboard exists before launch.
+- [ ] **Save progress and settings** (`game-save-everything`): Kill the process mid-game.
+- [ ] **Progress across devices** (`game-cross-device-save`): Sign in from a second device.
+- [ ] **Do not spam pushes** (`game-push-optin`): The off switch in settings works.
+- [ ] **A season of about a month with a pause** (`game-season-pacing`): A calendar with pauses.
+- [ ] **Missions require no spending** (`game-mission-optional-spend`): All missions can be completed for free.
+- [ ] **Unclaimed rewards are granted automatically** (`game-claim-autoawards`): Close a season on a test account.
+- [ ] **Do not hold the player by guilt** (`game-no-guilt-loops`): A week's break takes no progress away.
+- [ ] **Chat has report and block** (`game-social-safety`): A blocked user cannot write.
+- [ ] **Reference: lobby** (`ref-game-lobby`): Readiness is labeled with a word; report is two taps.

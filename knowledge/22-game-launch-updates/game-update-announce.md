@@ -1,6 +1,6 @@
 ---
 id: game-update-announce
-title: "Анонсируй обновление"
+title: "Announce the update"
 category: 22-game-launch-updates
 kind: do
 tags: ["games", "liveops", "community"]
@@ -8,17 +8,17 @@ links: ["game-update-cadence"]
 sources: ["https://partner.steamgames.com/doc/store/updates"]
 ---
 
-## Правило
-Тизер за 3-4 дня и заметки при выходе.
+## Rule
+A teaser 3-4 days ahead and notes on release.
 
-## Почему
-Советы Steamworks.
+## Why
+Steamworks advice.
 
-## Хорошо
-Пост «что нового».
+## Good
+A "what's new" post.
 
-## Плохо
-Молчаливый патч с переделанным балансом.
+## Bad
+A silent patch with reworked balance.
 
-## Как проверить
-У каждой версии есть список изменений.
+## How to check
+Every version has a changelog.

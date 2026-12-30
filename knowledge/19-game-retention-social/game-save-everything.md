@@ -1,6 +1,6 @@
 ---
 id: game-save-everything
-title: "Сохраняй прогресс и настройки"
+title: "Save progress and settings"
 category: 19-game-retention-social
 kind: do
 tags: ["games", "ux"]
@@ -8,17 +8,17 @@ links: ["game-cross-device-save", "game-pause-anywhere"]
 sources: ["https://gameaccessibilityguidelines.com/basic/"]
 ---
 
-## Правило
-Всё переживает перезапуск.
+## Rule
+Everything survives a restart.
 
-## Почему
-Потерянный прогресс не прощают.
+## Why
+Lost progress is not forgiven.
 
-## Хорошо
-Автосейв после уровня.
+## Good
+Autosave after a level.
 
-## Плохо
-Звук снова включается при каждом запуске.
+## Bad
+Sound turns back on at every launch.
 
-## Как проверить
-Убей процесс посреди игры.
+## How to check
+Kill the process mid-game.
