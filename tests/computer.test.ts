@@ -1,5 +1,4 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ComputerPack, type Ask, type ComputerDeps } from '../src/computer/pack';
@@ -41,8 +40,9 @@ const make = (): ComputerPack => {
 };
 
 beforeEach(() => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'sb-computer-')));
-  env = { platform: 'linux', home: join(root, 'home'), appDirs: [join(root, 'appdata')] };
+  // Не в tmpdir: на Windows он лежит в AppData, а AppData набор закрывает.
+  root = realpathSync.native(mkdtempSync(join(process.cwd(), '.tmp-computer-')));
+  env = { platform: process.platform, home: join(root, 'home'), appDirs: [join(root, 'appdata')] };
   folder = join(root, 'home/project');
   for (const d of ['home/docs', 'home/project', 'home/.ssh', 'appdata']) mkdirSync(join(root, d), { recursive: true });
   writeFileSync(join(root, 'home/docs/a.txt'), 'один\nдва\n');
@@ -58,7 +58,7 @@ const file = (name: string) => join(root, 'home/docs', name);
 
 describe('закрытые пути', () => {
   it('ключи, скрытое в домашней папке, данные приложения и ссылки на них', () => {
-    symlinkSync(join(root, 'home/.ssh'), file('link'));
+    symlinkSync(join(root, 'home/.ssh'), file('link'), 'junction');
     for (const p of [join(env.home, '.ssh/id_rsa'), join(env.home, '.bashrc'), file('.env'), file('link/id_rsa'), join(root, 'appdata/keys.json'), '/etc/passwd']) {
       expect(() => resolveAnywhere(env, p), p).toThrow();
     }
