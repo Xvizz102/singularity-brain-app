@@ -47,6 +47,7 @@ const api = {
   createNote: typed('note:create'),
   removeNote: typed('note:remove'),
   resetNote: typed('note:reset'),
+  changedNotes: typed('note:changed'),
   removedNotes: typed('note:removed'),
   noteVersions: typed('note:versions'),
   noteVersion: typed('note:version'),
