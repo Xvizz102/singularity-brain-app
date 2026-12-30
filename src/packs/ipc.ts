@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Ecosystem, PackChannels } from '../shared/packs';
 import { defaultSources, compare, searchAll } from './search';
+import { clean } from './install';
 import { installWithConsent, type PacksDeps } from './tools';
 
 export type Handle = <S extends z.ZodType>(channel: string, schema: S, fn: (input: z.infer<S>) => unknown) => void;
@@ -45,7 +46,7 @@ export function registerIpc(register: Handle, d: PacksDeps): void {
   handle('pack:remove', id, (pack) => changed('packs', packs.remove(pack)));
   handle('pack:scripts', z.object({ id, allow: z.boolean() }), async (a) => {
     const pack = packs.get(a.id);
-    if (a.allow && !(await d.confirm(`Разрешить скрипты из «${pack.name}»?`, pack.found.scripts.join('\n').slice(0, 2000), 'Разрешить'))) return packs.info(pack);
+    if (a.allow && !(await d.confirm(`Разрешить скрипты из «${clean(pack.name, 80)}»?`, pack.found.scripts.slice(0, 20).map((s) => clean(s)).join('\n'), 'Разрешить'))) return packs.info(pack);
     return changed('packs', packs.info(packs.allowScripts(a.id, a.allow)));
   });
 
@@ -82,11 +83,11 @@ export function registerIpc(register: Handle, d: PacksDeps): void {
   handle('install:rollback', id, async (planId) => {
     const record = installer.history().find((r) => r.plan.id === planId);
     if (!record) throw new Error('Нет такой установки');
-    if (!(await d.confirm(`Откатить ${record.plan.name}?`, record.plan.changes.join(', '), 'Откатить'))) return;
+    if (!(await d.confirm(`Откатить ${clean(record.plan.name, 80)}?`, clean(record.plan.changes.join(', '), 500), 'Откатить'))) return;
     try {
       await installer.rollback(planId);
     } catch (e) {
-      if (!(await d.confirm('Всё равно откатить?', (e as Error).message, 'Затереть правки и откатить'))) return;
+      if (!(await d.confirm('Всё равно откатить?', clean((e as Error).message, 1000), 'Затереть правки и откатить'))) return;
       await installer.rollback(planId, true);
     }
     changed('installs', undefined);

@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { safePath, unzip, untar, type Entry } from './archive';
 import { resolveCommit, parseRepo } from './github';
@@ -10,7 +10,17 @@ import { npmDetails, pypiDetails, NPM_NAME, PYPI_NAME, VERSION } from './search'
 import type { InstallPlan, InstallTarget as Target, Stack } from '../shared/packs';
 export type { InstallPlan, Target, Stack };
 
-export interface Record_ { plan: InstallPlan; before: Record<string, string | null>; after: Record<string, string | null>; extra: any; at: number }
+export interface Record_ {
+  plan: InstallPlan;
+  /** pending: установка начата и не закончена (или приложение закрыли посреди неё). */
+  status: 'pending' | 'done';
+  /** Путь в проекте -> имя копии в папке журнала; null: файла не было. */
+  before: Record<string, string | null>;
+  /** Хеши файлов сразу после установки. */
+  after: Record<string, string | null>;
+  extra: any;
+  at: number;
+}
 
 export type Run = (cmd: string, args: string[], cwd: string, env?: Record<string, string>) => Promise<string>;
 
@@ -41,13 +51,15 @@ function outsideRegistry(dir: string): string[] {
     .filter(([, p]) => p.resolved && !p.link && !p.resolved.startsWith('https://registry.npmjs.org/')).map(([name]) => name);
 }
 
-const readOrNull = (path: string): string | null => (existsSync(path) ? readFileSync(path).toString('base64') : null);
+const hashOrNull = (path: string): string | null => (existsSync(path) ? sha256(readFileSync(path)) : null);
 
 interface Adapter {
   plan(dir: string, target: Target): Promise<{ plan: Omit<InstallPlan, 'id' | 'dir'>; payload?: any }>;
   /** Текстовые файлы, которые сохраняются до установки и возвращаются при откате. */
   files(plan: InstallPlan, payload: any): string[];
-  apply(plan: InstallPlan, payload: any, allowScripts: boolean, extra: any): Promise<void>;
+  /** Что понадобится для отката: собирается до первого изменения и сразу ложится в журнал. */
+  prepare(plan: InstallPlan, payload: any): Promise<any>;
+  apply(plan: InstallPlan, payload: any, allowScripts: boolean): Promise<void>;
   verify(plan: InstallPlan, payload: any): Promise<string>;
   /** Уборка того, что не лежит в files(). Вызывается после возврата файлов. */
   undo(plan: InstallPlan, extra: any): Promise<void>;
@@ -58,6 +70,7 @@ export interface InstallerOptions { journal: string; run?: Run; fetcher?: Fetch;
 export class Installer {
   private plans = new Map<string, { plan: InstallPlan; payload: any }>();
   private run: Run;
+  private running = new Set<string>();
   private adapters: Record<Stack, Adapter>;
 
   constructor(private o: InstallerOptions) {
@@ -86,49 +99,88 @@ export class Installer {
     if (plan.scripts.length && !allowScripts) throw new Error('Без скриптов установки этот пакет не поставить');
     const adapter = this.adapters[plan.stack];
     const names = adapter.files(plan, payload);
-    const before = Object.fromEntries(names.map((f) => [f, readOrNull(inside(plan.dir, f))]));
-    const extra: any = {};
+    const extra = await adapter.prepare(plan, payload);
+    mkdirSync(this.folder(id), { recursive: true });
+    const before = Object.fromEntries(names.map((f, i) => {
+      const path = inside(plan.dir, f);
+      if (!existsSync(path)) return [f, null];
+      copyFileSync(path, join(this.folder(id), String(i)));
+      return [f, String(i)];
+    }));
+    const record: Record_ = { plan, status: 'pending', before, after: {}, extra, at: Date.now() };
+    this.save(record);
+    this.running.add(id);
     try {
-      await adapter.apply(plan, payload, allowScripts, extra);
+      await adapter.apply(plan, payload, allowScripts);
       const report = await adapter.verify(plan, payload);
-      const after = Object.fromEntries(names.map((f) => [f, readOrNull(inside(plan.dir, f))]));
-      mkdirSync(this.o.journal, { recursive: true });
-      writeFileSync(join(this.o.journal, `${plan.id}.json`), JSON.stringify({ plan, before, after, extra, at: Date.now() } satisfies Record_), { mode: 0o600 });
+      const after = Object.fromEntries(names.map((f) => [f, hashOrNull(inside(plan.dir, f))]));
+      this.save({ ...record, status: 'done', after });
       return report;
     } catch (e) {
-      await this.revert(plan, before, extra);
-      throw new Error(`Установка отменена, проект возвращён как был: ${(e as Error).message}`);
+      const cause = (e as Error).message;
+      try {
+        await this.revert(record);
+      } catch (undo) {
+        throw new Error(`Установка не удалась (${cause}), вернуть проект тоже не получилось: ${(undo as Error).message}. Откат можно повторить.`);
+      }
+      throw new Error(`Установка отменена, проект возвращён как был: ${cause}`);
+    } finally {
+      this.running.delete(id);
     }
+  }
+
+  private folder(id: string): string {
+    if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error('Неверный id установки');
+    return join(this.o.journal, id);
+  }
+
+  private save(record: Record_): void {
+    const path = join(this.folder(record.plan.id), 'record.json');
+    writeFileSync(`${path}.tmp`, JSON.stringify(record), { mode: 0o600 });
+    renameSync(`${path}.tmp`, path);
   }
 
   history(dir?: string): Record_[] {
     if (!existsSync(this.o.journal)) return [];
-    return readdirSync(this.o.journal).filter((f) => f.endsWith('.json'))
-      .map((f) => JSON.parse(readFileSync(join(this.o.journal, f), 'utf8')) as Record_)
-      .filter((r) => !dir || r.plan.dir === realpathSync(dir))
+    const root = dir && existsSync(dir) ? realpathSync(dir) : dir;
+    return readdirSync(this.o.journal)
+      .flatMap((id) => {
+        try { return [JSON.parse(readFileSync(join(this.o.journal, id, 'record.json'), 'utf8')) as Record_]; } catch { return []; }
+      })
+      .filter((r) => !root || r.plan.dir === root)
       .sort((a, b) => b.at - a.at);
+  }
+
+  /** Начатые и не законченные установки: при запуске приложение предлагает их откатить. */
+  unfinished(): Record_[] {
+    return this.history().filter((r) => r.status === 'pending' && !this.running.has(r.plan.id));
   }
 
   /** force: человек согласен потерять свои правки в этих файлах после установки. */
   async rollback(id: string, force = false): Promise<void> {
     const record = this.history().find((r) => r.plan.id === id);
     if (!record) throw new Error('Нет такой установки');
-    const edited = Object.keys(record.after).filter((f) => readOrNull(inside(record.plan.dir, f)) !== record.after[f]);
-    if (edited.length && !force) throw new Error(`После установки изменены файлы: ${edited.join(', ')}. Откат затрёт эти правки.`);
-    await this.revert(record.plan, record.before, record.extra);
-    rmSync(join(this.o.journal, `${id}.json`));
+    if (this.running.has(id)) throw new Error('Установка ещё идёт');
+    // У незаконченной установки нет состояния «после», сравнивать не с чем.
+    if (record.status === 'done' && !force) {
+      const edited = Object.keys(record.after).filter((f) => hashOrNull(inside(record.plan.dir, f)) !== record.after[f]);
+      if (edited.length) throw new Error(`После установки изменены файлы: ${edited.slice(0, 20).join(', ')}. Откат затрёт эти правки.`);
+    }
+    await this.revert(record);
   }
 
-  private async revert(plan: InstallPlan, before: Record<string, string | null>, extra: any): Promise<void> {
-    for (const [file, content] of Object.entries(before)) {
+  /** Журнал удаляется только после полного отката: иначе его можно повторить. */
+  private async revert({ plan, before, extra }: Record_): Promise<void> {
+    for (const [file, copy] of Object.entries(before)) {
       const path = inside(plan.dir, file);
-      if (content === null) rmSync(path, { force: true });
+      if (copy === null) rmSync(path, { force: true });
       else {
         mkdirSync(dirname(path), { recursive: true });
-        writeFileSync(path, Buffer.from(content, 'base64'));
+        copyFileSync(join(this.folder(plan.id), copy), path);
       }
     }
     await this.adapters[plan.stack].undo(plan, extra);
+    rmSync(this.folder(plan.id), { recursive: true, force: true });
   }
 
   private npm(): Adapter {
@@ -153,8 +205,8 @@ export class Installer {
         };
       },
       files: () => FILES,
-      apply: async (plan, payload, allowScripts, extra) => {
-        extra.hadModules = payload.hadModules;
+      prepare: async (_plan, payload) => ({ hadModules: payload.hadModules }),
+      apply: async (plan, _payload, allowScripts) => {
         await this.run('npm', ['install', `${plan.name}@${plan.version}`, '--save-exact', '--ignore-scripts', ...flags], plan.dir);
         if (allowScripts && plan.scripts.length) await this.run('npm', ['rebuild', plan.name, '--ignore-scripts=false', ...flags], plan.dir);
       },
@@ -219,10 +271,9 @@ export class Installer {
         };
       },
       files: () => [LOCK],
-      apply: async (plan, payload, _allow, extra) => {
-        extra.hadVenv = payload.hadVenv;
+      prepare: async (plan, payload) => ({ hadVenv: payload.hadVenv, ...(payload.hadVenv ? { packages: await freeze(plan.dir) } : {}) }),
+      apply: async (plan, payload) => {
         if (!payload.hadVenv) await this.run(system(), ['-I', '-m', 'venv', '.venv'], plan.dir);
-        else extra.packages = await freeze(plan.dir);
         const lockPath = inside(plan.dir, LOCK);
         if (!payload.items.length) {
           writeFileSync(lockPath, `${plan.name}==${plan.version} --hash=sha256:${payload.sdist}\n`);
@@ -308,11 +359,16 @@ export class Installer {
         };
       },
       files: (_plan, payload) => payload.files.map((f: Entry) => f.path),
-      apply: async (plan, payload, _allow, extra) => {
-        extra.dirs = [];
+      prepare: async (plan, payload) => {
+        const dirs = new Set<string>();
+        for (const f of payload.files as { path: string }[]) {
+          for (let d = dirname(inside(plan.dir, f.path)); !existsSync(d); d = dirname(d)) dirs.add(relative(plan.dir, d));
+        }
+        return { dirs: [...dirs] };
+      },
+      apply: async (plan, payload) => {
         for (const f of payload.files as { path: string; data: Buffer }[]) {
           const path = inside(plan.dir, f.path);
-          for (let d = dirname(path); !existsSync(d); d = dirname(d)) extra.dirs.push(relative(plan.dir, d));
           mkdirSync(dirname(path), { recursive: true });
           writeFileSync(path, f.data);
         }
@@ -354,6 +410,7 @@ export class Installer {
         };
       },
       files: () => [FILE],
+      prepare: async () => ({}),
       apply: async (plan, payload) => {
         const path = inside(plan.dir, FILE);
         const config = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
@@ -369,14 +426,23 @@ export class Installer {
   }
 }
 
+/** Чужой текст для окна подтверждения: одна строка, без управляющих и разворачивающих символов, не длиннее max. */
+export const clean = (value: string, max = 200): string => {
+  const line = value.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  return line.length > max ? `${line.slice(0, max)}… (ещё ${line.length - max} знаков)` : line;
+};
+const list = (items: string[], shown: number, max = 200): string =>
+  [...items.slice(0, shown).map((i) => clean(i, max)), ...(items.length > shown ? [`и ещё ${items.length - shown}`] : [])].join('\n  ');
+
 export const describePlan = (p: InstallPlan): string => [
-  `${p.stack}: ${p.name} ${p.version}`,
-  `Папка: ${p.dir}`,
-  `Скачается: ${p.downloads.slice(0, 8).join('\n  ')}${p.downloads.length > 8 ? `\n  и ещё ${p.downloads.length - 8}` : ''}`,
-  `Изменится: ${p.changes.join(', ')}`,
-  p.commands.length ? `Команды: ${p.commands.join('; ')}` : 'Команды не выполняются',
-  `Хеш: ${p.hash}`,
-  ...p.notes,
-  ...(p.scripts.length ? [`ВНИМАНИЕ, выполнится код пакета: ${p.scripts.join('; ')}`] : []),
-  p.repo ? `После установки соберу заметки из ${p.repo}` : '',
+  // Первой строкой: длинный хвост не должен вытолкнуть предупреждение за экран.
+  ...(p.scripts.length ? [`ВНИМАНИЕ, выполнится код пакета:\n  ${list(p.scripts, 4, 160)}`] : []),
+  `${p.stack}: ${clean(p.name)} ${clean(p.version, 60)}`,
+  `Папка: ${clean(p.dir, 300)}`,
+  `Скачается:\n  ${list(p.downloads, 8)}`,
+  `Изменится: ${clean(p.changes.join(', '), 300)}`,
+  p.commands.length ? `Команды: ${clean(p.commands.join('; '), 400)}` : 'Команды не выполняются',
+  `Хеш: ${clean(p.hash, 100)}`,
+  ...p.notes.slice(0, 4).map((n) => clean(n)),
+  p.repo ? `После установки соберу заметки из ${clean(p.repo)}` : '',
 ].filter(Boolean).join('\n');

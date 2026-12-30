@@ -246,6 +246,18 @@ function main(): void {
     if (response === 1) await shell.openExternal(url);
   });
 
+  session.defaultSession.setPermissionRequestHandler((_wc, _permission, done) => done(false));
+  const openWindow = () => {
+    window = new BrowserWindow({
+      width: 1400, height: 900, minWidth: 900, minHeight: 600, backgroundColor: '#0b0620', title: 'Singularity Brain', autoHideMenuBar: true,
+      webPreferences: { preload: join(here, '../preload/index.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    });
+    window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    window.webContents.on('will-navigate', (event) => event.preventDefault());
+    window.on('closed', () => { window = undefined; });
+    void (devUrl ? window.loadURL(devUrl) : window.loadFile(rendererFile));
+  };
+  openWindow();
   // Исполнитель агентов получает результат в packs; папку проекта и права даёт хранилище проектов.
   setupPacks({
     dataDir: data,
@@ -259,19 +271,6 @@ function main(): void {
       return response === 1;
     },
   });
-
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, done) => done(false));
-  const openWindow = () => {
-    window = new BrowserWindow({
-      width: 1400, height: 900, minWidth: 900, minHeight: 600, backgroundColor: '#0b0620', title: 'Singularity Brain', autoHideMenuBar: true,
-      webPreferences: { preload: join(here, '../preload/index.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
-    });
-    window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    window.webContents.on('will-navigate', (event) => event.preventDefault());
-    window.on('closed', () => { window = undefined; });
-    void (devUrl ? window.loadURL(devUrl) : window.loadFile(rendererFile));
-  };
-  openWindow();
   app.on('activate', () => { if (!window) openWindow(); });
   app.on('will-quit', () => void hub.close());
 

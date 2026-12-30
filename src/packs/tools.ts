@@ -5,7 +5,7 @@ import type { ToolSpec } from '../shared/types';
 import type { Complete, SkillStore } from '../skills/store';
 import { toInputSchema } from '../tools/knowledge';
 import { safePath } from './archive';
-import { describePlan, type Installer } from './install';
+import { clean, describePlan, type Installer } from './install';
 import type { PackLibrary } from './library';
 import { compare, searchAll, type Candidate, type SearchSource } from './search';
 
@@ -29,7 +29,7 @@ export interface PacksDeps {
 export async function installWithConsent(d: PacksDeps, plan: InstallPlan, projectId?: string) {
   const stage = (s: Extract<PackEvent, { type: 'install' }>['stage'], message?: string) => d.emit({ type: 'install', planId: plan.id, stage: s, message });
   stage('asking');
-  if (!(await d.confirm(`Установить ${plan.name} ${plan.version}?`, describePlan(plan), plan.scripts.length ? 'Установить и выполнить код пакета' : 'Установить'))) {
+  if (!(await d.confirm(`Установить ${clean(plan.name, 80)} ${clean(plan.version, 40)}?`, describePlan(plan), plan.scripts.length ? 'Установить и выполнить код пакета' : 'Установить'))) {
     d.installer.cancel(plan.id);
     stage('refused');
     return { installed: false as const };

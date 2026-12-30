@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFil
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { inside, Installer } from '../src/packs/install';
+import { describePlan, inside, Installer } from '../src/packs/install';
+import { offerRollback } from '../src/packs';
 import { PackLibrary } from '../src/packs/library';
 import { compare } from '../src/packs/search';
 import { createToolPack, type PacksDeps } from '../src/packs/tools';
@@ -129,6 +130,46 @@ describe('установка', () => {
     await expect(installer.apply(again.id, true)).rejects.toThrow('возвращён');
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe('{}');
     await expect(installer.plan(dir, { stack: 'npm', name: '-g' })).rejects.toThrow('Неверное имя');
+  });
+
+  it('незаконченная установка видна после перезапуска и откатывается', async () => {
+    const dir = temp();
+    writeFileSync(join(dir, 'package.json'), '{}');
+    const journal = temp();
+    const registry = (async () => Response.json({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { dist: { tarball: 't', integrity: 'sha512-x' } } } })) as unknown as typeof fetch;
+    let started!: () => void;
+    const hanging = new Promise<void>((resolve) => { started = resolve; });
+    // Приложение «закрыли» посреди npm install: промис не завершится никогда.
+    const crashed = new Installer({ journal, fetcher: registry, run: () => { writeFileSync(join(dir, 'package.json'), 'наполовину'); started(); return new Promise(() => {}); } });
+    const plan = await crashed.plan(dir, { stack: 'npm', name: 'pkg' });
+    void crashed.apply(plan.id, false);
+    await hanging;
+    expect(crashed.unfinished()).toEqual([]);
+    const restarted = new Installer({ journal, run: async () => '' });
+    expect(restarted.unfinished()).toMatchObject([{ status: 'pending', plan: { id: plan.id } }]);
+    await offerRollback({ installer: restarted, confirm: async () => true, emit: () => {} } as unknown as PacksDeps);
+    expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe('{}');
+    expect(restarted.history()).toEqual([]);
+  });
+
+  it('копии лежат отдельными файлами, в журнале только хеши', async () => {
+    const dir = project();
+    const journal = temp();
+    const installer = new Installer({ journal, fetcher: net({}, asset) });
+    const plan = await installer.plan(dir, { stack: 'godot', name: '7' });
+    await installer.apply(plan.id, false);
+    const record = JSON.parse(readFileSync(join(journal, plan.id, 'record.json'), 'utf8'));
+    expect(readFileSync(join(journal, plan.id, record.before['addons/p/a.gd']), 'utf8')).toBe('мой файл');
+    expect(record.after['addons/p/a.gd']).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('чужой текст не прячет предупреждение в окне подтверждения', () => {
+    const evil = `node x${'\n'.repeat(500)}\u202e всё безопасно ${'a'.repeat(5000)}`;
+    const text = describePlan({ id: 'i', stack: 'npm', name: 'p', version: '1', dir: '/d', downloads: [evil], changes: [], commands: [], hash: 'h', scripts: [evil], notes: [evil], repo: evil });
+    expect(text.startsWith('ВНИМАНИЕ')).toBe(true);
+    expect(text).not.toContain('\u202e');
+    expect(text.split('\n').length).toBeLessThan(20);
+    expect(text.length).toBeLessThan(1500);
   });
 
   it('ссылка из проекта наружу не даёт писать за его пределы', () => {
