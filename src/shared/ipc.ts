@@ -5,7 +5,7 @@
  * Канала «ответить на подтверждение» нет намеренно: подтверждения показывает и принимает
  * только главный процесс, страница видит их лишь как события.
  */
-import type { Agent, AgentInfo, FileEdit, Id, ModelRef, PermissionMode, Project } from './agents';
+import type { Agent, AgentInfo, Approval, FileEdit, Id, ModelRef, PermissionMode, Project } from './agents';
 
 /** Что страница может менять в проекте. Папка меняется только через project:chooseFolder. */
 export interface ProjectPatch {
@@ -28,8 +28,8 @@ export interface AgentChannels {
   /** clear = true: отвязать папку. null: человек закрыл диалог. */
   'project:chooseFolder': { input: { id: Id; clear?: boolean }; output: Project | null };
 
-  /** Агенты проекта без сообщений; координатор есть всегда. */
-  'agent:list': { input: Id; output: AgentInfo[] };
+  /** Агенты проекта без сообщений; координатор есть всегда. Без id: агенты всех проектов. */
+  'agent:list': { input: Id | undefined; output: AgentInfo[] };
   'agent:open': { input: Id; output: Agent | null };
   /** Новый тред, созданный человеком. */
   'agent:newThread': { input: { projectId: Id; title: string }; output: AgentInfo };
@@ -42,6 +42,9 @@ export interface AgentChannels {
   'agent:stop': { input: Id; output: void };
   'agent:stopAll': { input: Id | undefined; output: void };
   'agent:delete': { input: Id; output: void };
+
+  /** Кто сейчас ждёт системного окна: нужно после перезагрузки страницы. */
+  'approval:list': { input: undefined; output: Approval[] };
 
   'edit:list': { input: Id; output: FileEdit[] };
   'edit:revert': { input: { projectId: Id; editId: Id }; output: FileEdit };
