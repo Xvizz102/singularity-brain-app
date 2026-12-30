@@ -1,0 +1,58 @@
+export type { Graph } from '../../shared/types';
+import type { Graph } from '../../shared/types';
+
+/** Отступы в пикселях, занятые панелями поверх сцены. */
+export type Insets = { left: number; right: number; top: number; bottom: number };
+
+/**
+ * orbit: вращение вокруг дыры или выбранной заметки. free: полёт на WASD.
+ * follow: держит выбранную заметку, без выбора летит за чтением агента. cinema: медленный облёт до первого действия.
+ */
+export type CameraMode = 'orbit' | 'free' | 'follow' | 'cinema';
+
+export type GalaxyEvents = {
+  select(id: string | null): void;
+  /** Режим сменила сама сцена. На setCameraMode не приходит. */
+  camera?(mode: CameraMode): void;
+};
+
+export type Quality = 'high' | 'medium' | 'lite';
+
+/** Всё необязательно: без options сцена сама подбирает режим. */
+export type GalaxyOptions = {
+  /** 'auto' начинает с подходящего уровня и снижает его, если кадры не успевают. */
+  quality?: Quality | 'auto';
+  /** По умолчанию берётся из prefers-reduced-motion. */
+  reducedMotion?: boolean;
+  insets?: Insets;
+  cameraMode?: CameraMode;
+  /** Чувствительность вращения, зума и полёта, 1 по умолчанию. */
+  cameraSpeed?: number;
+  /** Пролёт при запуске, по умолчанию включён. Любое действие его пропускает. */
+  intro?: boolean;
+  /** Подпись количества под названием категории. */
+  formatCount?: (n: number) => string;
+};
+
+export type GalaxyStats = { fps: number; quality: Quality; nodes: number; renderer: string };
+
+export type GalaxyHandle = {
+  /** Перелёт к заметке или категории. id центра возвращает общий вид. on.select не вызывается. */
+  focus(id: string): void;
+  /** Подсветить заметки и приглушить остальные. Пустой массив снимает подсветку. */
+  highlight(ids: string[]): void;
+  /** То же, что наведение мышью: без on.select и без движения камеры. */
+  hover(id: string | null): void;
+  /** Агент только что прочитал заметки: разовый световой след от дыры. */
+  read(ids: string[]): void;
+  setCameraMode(mode: CameraMode): void;
+  getCameraMode(): CameraMode;
+  setCameraSpeed(k: number): void;
+  setGraph(g: Graph): void;
+  /** Видимая часть окна: в неё вписывается общий вид и в её середину летит камера. */
+  setInsets(insets: Insets): void;
+  dispose(): void;
+  /** Снять выбор и вернуть общий вид. */
+  reset(): void;
+  stats(): GalaxyStats;
+};
