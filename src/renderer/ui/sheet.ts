@@ -1,6 +1,6 @@
 import type { Id, Project } from '../../shared/agents';
 import { $, brain, errorText, h, iconButton } from './dom';
-import type { ModelPicker } from './models';
+import { type ModelPicker, setProjectModel } from './models';
 import { field } from './settings';
 
 /** Небольшое окно с формой. submit бросает ошибку: окно остаётся, введённое не теряется. */
@@ -32,10 +32,8 @@ export function newProject(picker: ModelPicker, done: (project: Project) => Prom
     if (!name.value.trim()) throw new Error('Назовите проект.');
     const model = picker.preferred;
     let project = await brain.createProject({ name: name.value.trim() });
-    project = await brain.updateProject({ id: project.id, patch: {
-      ...(instructions.value.trim() && { instructions: instructions.value.trim() }),
-      ...(model.model && { defaults: { coordinator: model, worker: model } }),
-    } });
+    if (instructions.value.trim()) project = await brain.updateProject({ id: project.id, patch: { instructions: instructions.value.trim() } });
+    if (model.model) project = (await setProjectModel(project, { coordinator: model, worker: model })).project;
     if (value === 'folder') project = (await brain.chooseFolder({ id: project.id })) ?? project;
     await done(project);
   });

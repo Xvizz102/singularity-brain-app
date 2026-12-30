@@ -1,7 +1,7 @@
 import type { AgentInfo, ModelRef, PermissionMode, Project } from '../../shared/agents';
 import type { ProjectPatch } from '../../shared/ipc';
 import { act, brain, errorNode, h, icon, stateMark, tokens } from './dom';
-import { modelText } from './models';
+import { modelText, setProjectModel } from './models';
 import { field } from './settings';
 import { modeSwitch, plainSwarm, swarmFields } from './swarm';
 import { type Factory, head } from './views';
@@ -30,18 +30,23 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
   }
   async function save(p: Project, patch: ProjectPatch): Promise<Project> {
     try {
-      const next = await brain.updateProject({ id: p.id, patch });
-      context.world.setProject(next);
-      status.className = 'state good';
-      status.textContent = 'Сохранено';
-      clearTimeout(saved);
-      saved = window.setTimeout(() => { status.textContent = ''; }, 2500);
-      return next;
+      return done(await brain.updateProject({ id: p.id, patch }));
     } catch (e) {
-      status.className = 'state bad';
-      status.replaceChildren(errorNode(e, 'Не сохранилось.'));
+      failed(e);
       return p;
     }
+  }
+  function done(next: Project): Project {
+    context.world.setProject(next);
+    status.className = 'state good';
+    status.textContent = 'Сохранено';
+    clearTimeout(saved);
+    saved = window.setTimeout(() => { status.textContent = ''; }, 2500);
+    return next;
+  }
+  function failed(e: unknown, lead = 'Не сохранилось.'): void {
+    status.className = 'state bad';
+    status.replaceChildren(errorNode(e, lead));
   }
 
   function render(p: Project, servers: string[]): void {
@@ -58,10 +63,12 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
     const model = (key: 'coordinator' | 'worker') => {
       const button = h('button', { type: 'button', class: 'pick', 'aria-haspopup': 'dialog' });
       const show = (ref: ModelRef) => button.replaceChildren(h('span', {}, ...modelText(ref)), icon('down'));
-      show(p.defaults[key]);
-      button.addEventListener('click', () => context.picker.open(button, p.defaults[key], (ref) => {
+      // Координатор один и уже создан: показываем его модель, а не настройку для новых.
+      const now = () => (key === 'coordinator' && context.world.inProject(p.id).find((a) => a.role === 'coordinator')?.model) || p.defaults[key];
+      show(now());
+      button.addEventListener('click', () => context.picker.open(button, now(), (ref) => {
         show(ref);
-        void save(p, { defaults: { ...p.defaults, [key]: ref } }).then((next) => { p = next; });
+        void setProjectModel(p, { [key]: ref }).then((next) => { p = done(next.project); if (next.coordinator) context.world.addAgents([next.coordinator]); }, failed);
       }));
       return button;
     };
@@ -83,9 +90,9 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
           field('Название', text('name', h('input', { maxLength: 80, autocomplete: 'off' }))),
           field('Инструкции', text('instructions', h('textarea', { rows: 6, class: 'prose' })), 'Ваши постоянные правила. Их видит каждый агент проекта.'),
           field('Память', text('memory', h('textarea', { rows: 6, class: 'prose' })), 'Сюда агенты сами записывают важное между задачами. Можно поправить или стереть.')),
-        h('section', {}, h('h2', {}, 'Модели для новых агентов'),
+        h('section', {}, h('h2', {}, 'Модели'),
           h('div', { class: 'pairs' }, h('span', {}, 'Координатор'), model('coordinator'), h('span', {}, 'Треды и субагенты'), model('worker')),
-          h('p', { class: 'soft' }, 'Модель уже созданного агента меняется под полем ввода в его чате.')),
+          h('p', { class: 'soft' }, 'Модель уже созданного треда меняется под полем ввода в его чате.')),
         h('section', {}, h('h2', {}, 'Режим роя'),
           h('p', { class: 'soft' }, 'Крупную задачу координатор делит между несколькими агентами. Каждый правит только свои файлы и тратит свои токены. Режим можно сменить у поля ввода для одного сообщения.'),
           modeSwitch(swarm.on, (on) => void save(p, { swarm: { ...swarm, on } }).then(redraw)),

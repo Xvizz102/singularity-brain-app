@@ -7,7 +7,7 @@ import { agentsScreen } from './ui/agents';
 import { CameraBar } from './ui/camera';
 import { ChatPanel } from './ui/chat';
 import { $, act, agentColor, brain, h, icon, skillsCount, shortcut } from './ui/dom';
-import { ModelPicker } from './ui/models';
+import { ModelPicker, setProjectModel } from './ui/models';
 import { renderNote } from './ui/note';
 import { indexNotes, localize } from './ui/notes';
 import { baseChanged, notesScreen } from './ui/editor';
@@ -394,5 +394,12 @@ if (last && !world.project(last.projectId)?.archived) await openAgent(last.id);
 else settle();
 void brain.proposals().then((list) => context.badges({ proposals: list.length }), () => {});
 void countSkills();
-if (localStorage.getItem('welcomed') !== 'yes') await welcome(picker, baseInfo());
+if (localStorage.getItem('welcomed') !== 'yes') {
+  // Проект «Личное» создан до выбора модели: отдаём ему то, что человек выбрал.
+  if (await welcome(picker, baseInfo()) && picker.preferred.model) for (const p of world.projects) {
+    const next = await setProjectModel(p, { coordinator: picker.preferred, worker: picker.preferred });
+    world.setProject(next.project);
+    if (next.coordinator) world.addAgents([next.coordinator]);
+  }
+}
 $('input').focus();

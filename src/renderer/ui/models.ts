@@ -1,4 +1,4 @@
-import type { Effort, ModelRef } from '../../shared/agents';
+import type { AgentInfo, Effort, ModelRef, Project } from '../../shared/agents';
 import type { ErrorKind, KeyedProvider, ProviderId } from '../../shared/types';
 import { $, brain, h, icon } from './dom';
 
@@ -35,6 +35,16 @@ export function explain(kind: ErrorKind | undefined, provider: ProviderId, messa
     case 'network': return { title: 'Нет связи', text: `Не удалось подключиться к ${name}. Проверьте интернет и повторите.`, action: 'retry' };
     default: return { title: 'Не получилось ответить', text: message || 'Повторите запрос или выберите другую модель.', action: 'retry' };
   }
+}
+
+/**
+ * Модель проекта: для координатора и для новых тредов. Координатор уже создан, поэтому одной настройки проекта мало,
+ * его агенту модель меняется отдельно.
+ */
+export async function setProjectModel(project: Project, models: Partial<Project['defaults']>): Promise<{ project: Project; coordinator?: AgentInfo }> {
+  const saved = await brain.updateProject({ id: project.id, patch: { defaults: { ...project.defaults, ...models } } });
+  const lead = models.coordinator && (await brain.agents(project.id)).find((a) => a.role === 'coordinator');
+  return { project: saved, ...(lead && { coordinator: await brain.setModel({ agentId: lead.id, model: models.coordinator! }) }) };
 }
 
 type Loaded = Awaited<ReturnType<typeof brain.models>>;
