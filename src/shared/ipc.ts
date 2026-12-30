@@ -5,7 +5,7 @@
  * Канала «ответить на подтверждение» нет намеренно: подтверждения показывает и принимает
  * только главный процесс, страница видит их лишь как события.
  */
-import type { Agent, AgentInfo, Approval, FileEdit, Id, ModelRef, PermissionMode, Project } from './agents';
+import type { Agent, AgentInfo, Approval, FileEdit, Id, ModelRef, PermissionMode, Project, Swarm, SwarmSettings } from './agents';
 
 /** Что страница может менять в проекте. Папка меняется только через project:chooseFolder. */
 export interface ProjectPatch {
@@ -17,6 +17,7 @@ export interface ProjectPatch {
   /** Расширение прав главный процесс подтверждает у человека. */
   permission?: PermissionMode;
   tokenLimit?: number;
+  swarm?: SwarmSettings;
   archived?: boolean;
 }
 
@@ -34,7 +35,7 @@ export interface AgentChannels {
   /** Новый тред, созданный человеком. */
   'agent:newThread': { input: { projectId: Id; title: string }; output: AgentInfo };
   /** Написать любому агенту. Ответ приходит событиями, вызов завершается сразу после постановки в очередь. */
-  'agent:send': { input: { agentId: Id; text: string }; output: void };
+  'agent:send': { input: { agentId: Id; text: string; swarm?: SwarmSettings }; output: void };
   'agent:setModel': { input: { agentId: Id; model: ModelRef }; output: AgentInfo };
   /** Продолжить остановленного или упавшего. */
   'agent:resume': { input: Id; output: void };
@@ -45,6 +46,10 @@ export interface AgentChannels {
 
   /** Кто сейчас ждёт системного окна: нужно после перезагрузки страницы. */
   'approval:list': { input: undefined; output: Approval[] };
+
+  'swarm:list': { input: Id; output: Swarm[] };
+  /** Останавливает исполнителей и проверяющего, освобождает их файлы. */
+  'swarm:stop': { input: Id; output: void };
 
   'edit:list': { input: Id; output: FileEdit[] };
   'edit:revert': { input: { projectId: Id; editId: Id }; output: FileEdit };

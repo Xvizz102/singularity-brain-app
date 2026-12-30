@@ -24,7 +24,10 @@ export function openrouterProvider(apiKey: string, baseURL = 'https://openrouter
         for await (const chunk of stream) {
           const failure = (chunk as { error?: { message?: string } }).error;
           if (failure) throw new Error(failure.message ?? 'OpenRouter не смог ответить');
-          if (chunk.usage) o.onUsage?.({ input: chunk.usage.prompt_tokens, output: chunk.usage.completion_tokens });
+          if (chunk.usage) {
+            const cached = chunk.usage.prompt_tokens_details?.cached_tokens ?? 0;
+            o.onUsage?.({ input: chunk.usage.prompt_tokens - cached, output: chunk.usage.completion_tokens, cached });
+          }
           const delta = chunk.choices?.[0]?.delta;
           if (!delta) continue;
           if (delta.content) { text += delta.content; o.onText(delta.content); }
