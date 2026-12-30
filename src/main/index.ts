@@ -380,15 +380,19 @@ function main(): void {
     dataDir: data,
     handle,
     projectDir: (id) => runtime.project(id).folder ?? undefined,
-    mayInstall: (_projectId, agentId) => {
+    mayWrite: (_projectId, agentId) => {
       const agent = runtime.get(agentId);
       return Boolean(agent) && runtime.permissionOf(agent!) !== 'plan';
     },
-    tainted: (agentId) => isTainted(runtime.get(agentId)?.messages),
+    // Текущий ход лежит в draft: страница, прочитанная только что, тоже считается.
+    tainted: (agentId) => {
+      const agent = runtime.get(agentId);
+      return isTainted(agent && [...agent.messages, ...(agent.draft ? [agent.draft] : [])]);
+    },
     emit: (event) => window?.webContents.send(PACK_EVENT, event),
-    confirm: (message, detail, yes) => inTurn(async () => {
-      if (!window) return false;
-      const { response } = await dialog.showMessageBox(window, { type: 'warning', message, detail, buttons: ['Отмена', yes], defaultId: 0, cancelId: 0, noLink: true });
+    confirm: (message, detail, yes, signal) => inTurn(async () => {
+      if (!window || signal?.aborted) return false;
+      const { response } = await dialog.showMessageBox(window, { type: 'warning', message, detail, buttons: ['Отмена', yes], defaultId: 0, cancelId: 0, noLink: true, signal });
       return response === 1;
     }),
   }));
