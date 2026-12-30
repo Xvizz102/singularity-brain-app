@@ -6,3 +6,4 @@ Pick one branch by what you are building, then one skill inside it.
 - `official`: company, government, bank, clinic sites; documentation. Trust comes first.
 - `commercial`: stores, SaaS, landing pages, portfolios, media. One action to win.
 - `entertainment`: games, fan sites, promos, interactive pieces. Fun and feel come first.
+- `shared`: skills any branch may need: code, data, documents, checks.
