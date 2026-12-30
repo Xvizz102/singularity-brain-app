@@ -20,6 +20,7 @@ import { openaiProvider } from '../chat/providers/openai';
 import { openrouterProvider } from '../chat/providers/openrouter';
 import { McpHub, serverConfigSchema, type McpSecrets } from '../mcp/hub';
 import { setupPacks } from '../packs';
+import { isTainted } from '../packs/taint';
 import { PACK_EVENT } from '../shared/packs';
 import { ScriptStore } from '../scripts/store';
 import { preview } from '../shared/preview';
@@ -27,7 +28,7 @@ import { activityPath, scriptsDir, sharedConfigPath, sharedDir } from '../shared
 import type { AppConfig, KeyedProvider, ProviderId } from '../shared/types';
 import { Toolbox, type Approve } from '../tools/toolbox';
 import { AGENT_EVENT } from '../shared/ipc';
-import type { AgentEvent, Approval } from '../shared/agents';
+import type { AgentEvent, Approval, ToolPack } from '../shared/agents';
 import { realpathSync } from 'node:fs';
 import { readJson, Secrets, writeJson } from './store';
 import { updateMode, Updater } from './updater';
@@ -141,7 +142,10 @@ function main(): void {
     bridge?.on(event);
     if (event.type === 'agent') updater?.refresh();
   };
+  // Скиллы и плагины подключаются ниже, после регистрации IPC: список читается на каждом ходу.
+  const packs: ToolPack[] = [];
   const runtime = new Runtime({
+    packs,
     store: new AgentStore(join(data, 'projects')),
     provider,
     toolbox: ({ approve: ask, servers, canSave }) => new Toolbox({
@@ -372,19 +376,22 @@ function main(): void {
     void (devUrl ? window.loadURL(devUrl) : window.loadFile(rendererFile));
   };
   openWindow();
-  // Исполнитель агентов получает результат в packs; папку проекта и права даёт хранилище проектов.
-  setupPacks({
+  packs.push(setupPacks({
     dataDir: data,
     handle,
-    projectDir: () => undefined,
-    mayInstall: () => false,
+    projectDir: (id) => runtime.project(id).folder ?? undefined,
+    mayInstall: (_projectId, agentId) => {
+      const agent = runtime.get(agentId);
+      return Boolean(agent) && runtime.permissionOf(agent!) !== 'plan';
+    },
+    tainted: (agentId) => isTainted(runtime.get(agentId)?.messages),
     emit: (event) => window?.webContents.send(PACK_EVENT, event),
-    confirm: async (message, detail, yes) => {
+    confirm: (message, detail, yes) => inTurn(async () => {
       if (!window) return false;
       const { response } = await dialog.showMessageBox(window, { type: 'warning', message, detail, buttons: ['Отмена', yes], defaultId: 0, cancelId: 0, noLink: true });
       return response === 1;
-    },
-  });
+    }),
+  }));
   app.on('activate', () => { if (!window) openWindow(); });
   app.on('will-quit', () => { runtime.stopAll(); void hub.close(); });
 
