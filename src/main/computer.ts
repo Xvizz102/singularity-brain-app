@@ -78,7 +78,7 @@ export function setupComputer(s: Setup) {
       if (parent.role !== 'coordinator') root = parent;
       next = parent;
     }
-    return { title: me.title, permission: narrowest(...modes), rootId: root.id, imagesGoTo: WHERE[me.model.provider] };
+    return { title: me.title, permission: narrowest(...modes), rootId: root.id, imagesGoTo: me.model.provider === 'ollama' && /[:-]cloud$/.test(me.model.model) ? 'уйдёт в Ollama Cloud' : WHERE[me.model.provider] };
   };
 
   const confirm = (ask: Ask, signal: AbortSignal) => {

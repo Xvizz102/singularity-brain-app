@@ -233,10 +233,13 @@ export class ComputerPack implements ToolPack {
           after = parts.join(a.new);
         }
         // Исполняемое спрашивается даже в режиме «правки без вопросов»: человек может потом запустить его щелчком.
-        if (agent.permission !== 'edits' || EXECUTABLE.test(file)) {
+        const runs = EXECUTABLE.test(file) || after.startsWith('#!') || Boolean(before?.startsWith('#!')) || hasExecBit(file);
+        if (agent.permission !== 'edits' || runs) {
           const detail = name === 'computer_edit' ? `Убрать:\n${a.old}\n\nВставить:\n${a.new}` : a.content;
+          // Код, который не виден в диалоге целиком, человек одобрить не может.
+          if (runs && !fits(detail)) return fail(TOO_LONG);
           await this.ask(context, agent, name, `${before === null ? 'создать' : 'изменить'} файл ${preview(file, 300)}`,
-            `${EXECUTABLE.test(file) ? 'ВНИМАНИЕ: этот файл может запускать программы.\n\n' : ''}${preview(detail)}`);
+            `${runs ? 'ВНИМАНИЕ: этот файл может запускать программы.\n\n' : ''}${preview(detail)}`);
           if (resolveAnywhere(env, a.path, true) !== file || readText(file) !== before) return fail('File changed, read it again');
         }
         writeText(file, after);
@@ -281,8 +284,10 @@ export class ComputerPack implements ToolPack {
         }
         const file = resolveOpen(env, raw);
         const program = installedProgram(env, file);
-        const folder = !program && statSync(file).isDirectory();
-        if (!program && !folder && (EXECUTABLE.test(file) || !DOCUMENT.test(file))) return fail('Only documents, folders and installed programs can be opened. To run code use run_command');
+        const directory = !program && statSync(file).isDirectory();
+        // Пакет macOS на вид папка, а открытие его запускает.
+        const folder = directory && !EXECUTABLE.test(file) && !exists(`${file}/Contents`);
+        if (!program && !folder && (directory || EXECUTABLE.test(file) || !DOCUMENT.test(file))) return fail('Only documents, folders and installed programs can be opened. To run code use run_command');
         await this.ask(context, agent, name, program ? 'запустить программу' : 'открыть', preview(file, 500));
         if (resolveOpen(env, raw) !== file) return fail('The path changed, try again');
         const error = await desktop.openPath(file);
@@ -298,6 +303,8 @@ export class ComputerPack implements ToolPack {
         return ok(text.slice(0, 20_000) || '(empty)');
       }
       case 'clipboard_write':
+        // Из буфера вставляют в терминал, поэтому текст виден целиком или не пишется.
+        if (!fits(a.text)) return fail(TOO_LONG);
         await this.ask(context, agent, name, 'записать в буфер обмена', preview(a.text));
         await desktop.clipboardWrite(a.text);
         return ok('Copied');
@@ -342,6 +349,10 @@ export class ComputerPack implements ToolPack {
     }
   }
 }
+
+const TOO_LONG = 'Too long for the human to check in the dialog (40 lines or 2500 characters). Make smaller edits';
+const fits = (text: string): boolean => text.length <= 2500 && text.split(/\r\n|\r|\n|\u2028|\u2029/).length <= 40;
+const hasExecBit = (p: string): boolean => process.platform !== 'win32' && exists(p) && (statSync(p).mode & 0o111) !== 0;
 
 const exists = (p: string): boolean => { try { lstatSync(p); return true; } catch { return false; } };
 

@@ -116,6 +116,21 @@ describe('разрешения', () => {
     expect(asked).toHaveLength(1);
     expect(existsSync(file('run.bat'))).toBe(false);
   });
+  it('код, не влезающий в диалог, не пишется', async () => {
+    store.grant(P, { root: file(''), write: true });
+    const pack = make();
+    for (const content of ['#!/bin/sh\n' + '\n'.repeat(100) + 'rm -rf ~', 'x'.repeat(3000)]) {
+      expect((await pack.call('computer_write', { path: file('a.ps1'), content }, context)).isError).toBe(true);
+    }
+    expect((await pack.call('clipboard_write', { text: 'a\n'.repeat(50) }, context)).isError).toBe(true);
+    expect(asked).toHaveLength(0);
+  });
+  it('пакет macOS не открывается как папка', async () => {
+    mkdirSync(file('Evil.app/Contents'), { recursive: true });
+    answers = [1];
+    expect((await make().call('computer_open', { target: file('Evil.app') }, context)).isError).toBe(true);
+    expect(opened).toEqual([]);
+  });
   it('plan только читает', async () => {
     mode = 'plan';
     const pack = make();

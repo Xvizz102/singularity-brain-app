@@ -45,6 +45,8 @@ export function closed(env: PathEnv, path: string, write = false): string | unde
     if (low.includes('appdata') || low.includes('application data') || low.includes('local settings')) return 'AppData is closed';
     if (low.includes('startup') && low.includes('start menu')) return 'Autostart is closed';
     if (contains(env, join(env.home, 'Documents', 'WindowsPowerShell'), path) || contains(env, join(env.home, 'Documents', 'PowerShell'), path)) return 'Shell startup files are closed';
+    // Documents часто переезжает в OneDrive, поэтому профиль узнаётся и по имени.
+    if (/[\\/](windows)?powershell[\\/]([^\\/]*profile\.ps1)$/i.test(path)) return 'Shell startup files are closed';
   } else {
     if (UNIX_SYSTEM.some((d) => contains(env, d, path))) return 'System folders are closed';
     if (contains(env, join(env.home, 'Library'), path)) return 'Library is closed';
@@ -98,7 +100,7 @@ export function resolveAnywhere(env: PathEnv, raw: string, write = false): strin
 }
 
 /** Расширения, которые при открытии или двойном щелчке запускают код. */
-export const EXECUTABLE = /\.(exe|bat|cmd|com|scr|pif|msi|msp|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|hta|cpl|jar|lnk|url|reg|inf|sh|bash|zsh|command|app|desktop|appimage|py|pyw|rb|pl|scpt|applescript|workflow|terminal)$/i;
+export const EXECUTABLE = /\.(exe|bat|cmd|com|scr|pif|msi|msp|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|hta|cpl|jar|lnk|url|reg|inf|sh|bash|zsh|command|app|desktop|appimage|py|pyw|rb|pl|scpt|applescript|workflow|terminal|ahk|psd1|scf|sct|wsc|msc|settingcontent-ms|prefpane|plugin|kext|qlgenerator|saver)$/i;
 /** Что можно открыть программой по умолчанию. Всё прочее не открывается. */
 export const DOCUMENT = /\.(txt|md|log|csv|tsv|json|xml|yaml|yml|pdf|png|jpe?g|gif|webp|bmp|svg|mp3|wav|ogg|flac|mp4|mkv|webm|mov|avi|docx?|xlsx?|pptx?|odt|ods|odp|rtf|zip)$/i;
 
