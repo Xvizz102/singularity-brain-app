@@ -150,14 +150,14 @@ function main(): void {
     packs,
     store: new AgentStore(join(data, 'projects')),
     provider,
-    toolbox: ({ approve: ask, servers, canSave, agentId }) => new Toolbox({
-      base: () => knowledge.base(),
-      propose: (args) => {
+    toolbox: ({ agentId, approve: ask, servers, canSave }) => new Toolbox({
+      base: () => knowledge.base(), store, workerPath: workerPath(), scripts: true, canSave, approve: ask,
+      // canSave снят в режиме планирования: тогда и предлагать заметки нельзя.
+      propose: canSave ? (args) => {
         const proposal = knowledge.propose(args, agentId);
         knowledgeChanged({ noteIds: [], proposals: knowledge.proposals().length });
         return proposal;
-      },
-      store, workerPath: workerPath(), scripts: true, canSave, approve: ask,
+      } : undefined,
       external: {
         specs: () => Object.fromEntries(Object.entries(hub.specs()).filter(([name]) => servers.includes(name))),
         call: async (server, tool, args, signal) => servers.includes(server)

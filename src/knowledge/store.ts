@@ -6,7 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
-import type { LangText, NoteDoc, NoteDraft, NoteMeta, NoteProposal, NoteVersion, NoteVersionInfo } from '../shared/knowledge-ipc';
+import type { ChangedNote, LangText, NoteDoc, NoteDraft, NoteMeta, NoteProposal, NoteVersion, NoteVersionInfo } from '../shared/knowledge-ipc';
 import { NOTE_KINDS, type Note, type NoteKind } from '../shared/types';
 import { KnowledgeBase } from './base';
 import { loadKnowledge, type CategoryMeta } from './load';
@@ -162,6 +162,18 @@ export class KnowledgeStore {
     rmSync(join(this.overlayDir, 'meta', `${id}.json`), { force: true });
     this.changed();
     return this.doc(id)!;
+  }
+
+  /** Правленые и свои заметки, свежие сверху. */
+  changedNotes(): ChangedNote[] {
+    return this.current.notes.flatMap(({ id, ru }) => {
+      const { origin, stale, baseChanged } = this.doc(id)!;
+      if (origin === 'builtin') return [];
+      // Имя версии начинается со времени записи, читать сами версии не нужно.
+      const dir = join(this.overlayDir, 'history', id);
+      const last = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).sort().at(-1) : undefined;
+      return [{ id, title: ru.title, origin, stale, baseChanged, at: last ? Number(last.slice(0, 13)) : 0 }];
+    }).sort((a, b) => b.at - a.at);
   }
 
   removed(): { id: string; title: string }[] {

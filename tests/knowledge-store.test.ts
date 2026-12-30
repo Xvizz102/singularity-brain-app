@@ -56,6 +56,8 @@ describe('слои правок', () => {
 
     const synced = store.save({ id: 'spacing-scale', ru, en: { title: 'Spacing', body: 'Use the scale.' } });
     expect(synced.stale).toBe(false);
+    expect(store.changedNotes()).toMatchObject([{ id: 'spacing-scale', title: ru.title, origin: 'edited', stale: false }]);
+    expect(store.changedNotes()[0].at).toBeGreaterThan(0);
     expect(store.reset('spacing-scale').origin).toBe('builtin');
   });
 
