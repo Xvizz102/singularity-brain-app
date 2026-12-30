@@ -16,6 +16,8 @@ import { ollamaProvider } from '../chat/providers/ollama';
 import { openaiProvider } from '../chat/providers/openai';
 import { openrouterProvider } from '../chat/providers/openrouter';
 import { McpHub, serverConfigSchema, type McpSecrets } from '../mcp/hub';
+import { setupPacks } from '../packs';
+import { PACK_EVENT } from '../shared/packs';
 import { ScriptStore } from '../scripts/store';
 import { preview } from '../shared/preview';
 import { activityPath, scriptsDir, sharedConfigPath } from '../shared/paths';
@@ -242,6 +244,20 @@ function main(): void {
       message: 'Открыть ссылку в браузере?', detail: url, buttons: ['Отмена', 'Открыть'], defaultId: 0, cancelId: 0,
     });
     if (response === 1) await shell.openExternal(url);
+  });
+
+  // Исполнитель агентов получает результат в packs; папку проекта и права даёт хранилище проектов.
+  setupPacks({
+    dataDir: data,
+    handle,
+    projectDir: () => undefined,
+    mayInstall: () => false,
+    emit: (event) => window?.webContents.send(PACK_EVENT, event),
+    confirm: async (message, detail, yes) => {
+      if (!window) return false;
+      const { response } = await dialog.showMessageBox(window, { type: 'warning', message, detail, buttons: ['Отмена', yes], defaultId: 0, cancelId: 0, noLink: true });
+      return response === 1;
+    },
   });
 
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, done) => done(false));
