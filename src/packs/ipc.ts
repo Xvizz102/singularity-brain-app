@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Ecosystem, PackChannels } from '../shared/packs';
 import { defaultSources, compare, searchAll } from './search';
-import { clean } from './install';
+import { clean, EditedError } from './install';
 import { installWithConsent, type PacksDeps } from './tools';
 
 export type Handle = <S extends z.ZodType>(channel: string, schema: S, fn: (input: z.infer<S>) => unknown) => void;
@@ -87,7 +87,7 @@ export function registerIpc(register: Handle, d: PacksDeps): void {
     try {
       await installer.rollback(planId);
     } catch (e) {
-      if (!(await d.confirm('Всё равно откатить?', clean((e as Error).message, 1000), 'Затереть правки и откатить'))) return;
+      if (!(await d.confirm('Всё равно откатить?', e instanceof EditedError ? `После установки изменены файлы: ${clean(e.files.join(', '), 800)}. Откат затрёт эти правки.` : clean((e as Error).message, 1000), 'Затереть правки и откатить'))) return;
       await installer.rollback(planId, true);
     }
     changed('installs', undefined);

@@ -22,6 +22,11 @@ export interface Record_ {
   at: number;
 }
 
+/** Файлы меняли после установки: агенту уходит английский текст, окно пишет своё по списку. */
+export class EditedError extends Error {
+  constructor(readonly files: string[]) { super(`Files changed after install: ${files.join(', ')}. Rollback would overwrite them.`); }
+}
+
 export type Run = (cmd: string, args: string[], cwd: string, env?: Record<string, string>) => Promise<string>;
 
 export const run: Run = (cmd, args, cwd, env) => new Promise((resolve, reject) => {
@@ -38,7 +43,7 @@ export function inside(dir: string, rel: string): string {
   for (let probe = target; probe !== root; probe = dirname(probe)) {
     let link = false;
     try { link = lstatSync(probe).isSymbolicLink(); } catch { continue; }
-    if (link || !(realpathSync(probe) + sep).startsWith(root + sep)) throw new Error(`Путь ведёт за пределы проекта: ${rel}`);
+    if (link || !(realpathSync(probe) + sep).startsWith(root + sep)) throw new Error(`Path leaves the project: ${rel}`);
   }
   return target;
 }
@@ -93,10 +98,10 @@ export class Installer {
   /** Вызывать только после согласия человека. Любая ошибка откатывает всё. */
   async apply(id: string, allowScripts: boolean): Promise<string> {
     const stored = this.plans.get(id);
-    if (!stored) throw new Error('План устарел, составьте заново');
+    if (!stored) throw new Error('Plan expired, make a new one');
     this.plans.delete(id);
     const { plan, payload } = stored;
-    if (plan.scripts.length && !allowScripts) throw new Error('Без скриптов установки этот пакет не поставить');
+    if (plan.scripts.length && !allowScripts) throw new Error('This package cannot be installed without running its scripts');
     const adapter = this.adapters[plan.stack];
     const names = adapter.files(plan, payload);
     const extra = await adapter.prepare(plan, payload);
@@ -121,16 +126,16 @@ export class Installer {
       try {
         await this.revert(record);
       } catch (undo) {
-        throw new Error(`Установка не удалась (${cause}), вернуть проект тоже не получилось: ${(undo as Error).message}. Откат можно повторить.`);
+        throw new Error(`Install failed (${cause}) and so did the restore: ${(undo as Error).message}. Rollback can be retried.`);
       }
-      throw new Error(`Установка отменена, проект возвращён как был: ${cause}`);
+      throw new Error(`Install aborted, project restored: ${cause}`);
     } finally {
       this.running.delete(id);
     }
   }
 
   private folder(id: string): string {
-    if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error('Неверный id установки');
+    if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error('Invalid install id');
     return join(this.o.journal, id);
   }
 
@@ -159,12 +164,12 @@ export class Installer {
   /** force: человек согласен потерять свои правки в этих файлах после установки. */
   async rollback(id: string, force = false): Promise<void> {
     const record = this.history().find((r) => r.plan.id === id);
-    if (!record) throw new Error('Нет такой установки');
-    if (this.running.has(id)) throw new Error('Установка ещё идёт');
+    if (!record) throw new Error('No such install');
+    if (this.running.has(id)) throw new Error('Install still running');
     // У незаконченной установки нет состояния «после», сравнивать не с чем.
     if (record.status === 'done' && !force) {
       const edited = Object.keys(record.after).filter((f) => hashOrNull(inside(record.plan.dir, f)) !== record.after[f]);
-      if (edited.length) throw new Error(`После установки изменены файлы: ${edited.slice(0, 20).join(', ')}. Откат затрёт эти правки.`);
+      if (edited.length) throw new EditedError(edited.slice(0, 20));
     }
     await this.revert(record);
   }
@@ -189,7 +194,7 @@ export class Installer {
     return {
       plan: async (dir, { name, version }) => {
         for (const other of ['yarn.lock', 'pnpm-lock.yaml', 'bun.lockb', 'bun.lock']) {
-          if (existsSync(join(dir, other))) throw new Error(`В проекте ${other}: пока умею только npm`);
+          if (existsSync(join(dir, other))) throw new Error(`Project uses ${other}: only npm is supported`);
         }
         const d = await npmDetails(name, version, this.o.fetcher);
         const scripts = ['preinstall', 'install', 'postinstall'].flatMap((s) => (d.v.scripts?.[s] ? [`${s}: ${d.v.scripts[s]}`] : []));
@@ -213,11 +218,11 @@ export class Installer {
       verify: async (plan, payload) => {
         const lock = JSON.parse(readFileSync(inside(plan.dir, 'package-lock.json'), 'utf8'));
         const entry = lock.packages?.[`node_modules/${plan.name}`];
-        if (entry?.version !== plan.version || entry.integrity !== payload.integrity) throw new Error('Версия или хеш в package-lock.json не те, что в плане');
+        if (entry?.version !== plan.version || entry.integrity !== payload.integrity) throw new Error('package-lock.json version or hash differs from the plan');
         const foreign = outsideRegistry(plan.dir).filter((k) => !payload.outside.includes(k));
-        if (foreign.length) throw new Error(`Зависимости не из registry.npmjs.org: ${foreign.slice(0, 5).join(', ')}`);
+        if (foreign.length) throw new Error(`Dependencies from outside registry.npmjs.org: ${foreign.slice(0, 5).join(', ')}`);
         const skipped = Object.entries(lock.packages as Record<string, any>).filter(([, p]) => p.hasInstallScript).map(([k]) => k.replace(/^.*node_modules\//, ''));
-        return `${plan.name}@${plan.version} установлен, хеш сошёлся${skipped.length ? `. Пакеты со скриптами (не запускались без согласия): ${skipped.join(', ')}` : ''}`;
+        return `${plan.name}@${plan.version} installed, hash verified${skipped.length ? `. Packages with scripts (not run without consent): ${skipped.join(', ')}` : ''}`;
       },
       undo: async (plan, extra) => {
         if (!extra.hadModules) return rmSync(join(plan.dir, 'node_modules'), { recursive: true, force: true });
@@ -240,7 +245,7 @@ export class Installer {
       plan: async (dir, { name, version }) => {
         const d = await pypiDetails(name, version, this.o.fetcher);
         const v = d.info.version as string;
-        if (!PYPI_NAME.test(name) || !VERSION.test(v)) throw new Error('Неверное имя или версия');
+        if (!PYPI_NAME.test(name) || !VERSION.test(v)) throw new Error('Invalid name or version');
         const wheel = d.urls.some((u: any) => u.packagetype === 'bdist_wheel');
         const sdist = d.urls.find((u: any) => u.packagetype === 'sdist');
         // Разрешение зависимостей только по wheel: оно не выполняет чужой код.
@@ -256,7 +261,7 @@ export class Installer {
           } finally {
             rmSync(temp, { recursive: true, force: true });
           }
-        } else if (!sdist) throw new Error('У этой версии нет файлов для установки');
+        } else if (!sdist) throw new Error('This version has no installable files');
         const hadVenv = existsSync(join(dir, '.venv'));
         return {
           payload: { items, hadVenv, sdist: sdist?.digests.sha256 },
@@ -299,9 +304,9 @@ export class Installer {
         const have = await freeze(plan.dir);
         const key = (n: string) => n.toLowerCase().replace(/[-_.]+/g, '-');
         const found = Object.entries(have).find(([n]) => key(n) === key(plan.name));
-        if (found?.[1] !== plan.version) throw new Error('Пакет не появился в .venv');
+        if (found?.[1] !== plan.version) throw new Error('Package did not appear in .venv');
         await pip(plan.dir, ['check']);
-        return `${plan.name} ${plan.version} установлен в .venv, pip check чисто`;
+        return `${plan.name} ${plan.version} installed into .venv, pip check clean`;
       },
       undo: async (plan, extra) => {
         if (!extra.hadVenv) return rmSync(join(plan.dir, '.venv'), { recursive: true, force: true });
@@ -333,16 +338,16 @@ export class Installer {
     };
     return {
       plan: async (dir, { name, version }) => {
-        if (!existsSync(join(dir, 'project.godot'))) throw new Error('В папке нет project.godot');
+        if (!existsSync(join(dir, 'project.godot'))) throw new Error('No project.godot in the folder');
         const a = await fetchArchive(name, version);
         // Берём только addons/: остальное в архиве это примеры, они не должны попасть в проект.
         const files = a.entries.flatMap((e: Entry) => {
           const at = e.path.search(/(^|\/)addons\//);
           if (at < 0) return [];
-          if (!e.data) throw new Error(`Файл аддона слишком большой: ${e.path}`);
+          if (!e.data) throw new Error(`Addon file is too large: ${e.path}`);
           return [{ path: e.path.slice(at).replace(/^\//, ''), data: e.data }];
         });
-        if (!files.length) throw new Error('В архиве нет папки addons/');
+        if (!files.length) throw new Error('Archive has no addons/ folder');
         const taken = files.filter((f) => existsSync(inside(dir, f.path))).map((f) => f.path);
         const addons = [...new Set(files.map((f) => f.path.split('/').slice(0, 2).join('/')))];
         const native = files.some((f) => /\.gdextension$/.test(f.path));
@@ -375,9 +380,9 @@ export class Installer {
       },
       verify: async (plan, payload) => {
         for (const f of payload.files as { path: string; data: Buffer }[]) {
-          if (sha256(readFileSync(inside(plan.dir, f.path))) !== sha256(f.data)) throw new Error(`Файл записан не полностью: ${f.path}`);
+          if (sha256(readFileSync(inside(plan.dir, f.path))) !== sha256(f.data)) throw new Error(`File was not fully written: ${f.path}`);
         }
-        return `Скопировано ${payload.files.length} файлов, хеши сошлись`;
+        return `Copied ${payload.files.length} files, hashes verified`;
       },
       undo: async (plan, extra) => {
         for (const dir of [...new Set<string>(extra.dirs ?? [])].sort((a, b) => b.length - a.length)) {
@@ -394,10 +399,10 @@ export class Installer {
         // name: имя пакета npm с MCP-сервером или https-адрес удалённого сервера.
         const remote = name.startsWith('https://');
         const d = remote ? undefined : await npmDetails(name, version, this.o.fetcher);
-        if (!remote && !NPM_NAME.test(name)) throw new Error('Неверное имя пакета');
+        if (!remote && !NPM_NAME.test(name)) throw new Error('Invalid package name');
         const key = (remote ? new URL(name).hostname : name).replace(/[^a-z0-9]+/gi, '_').slice(0, 30).toLowerCase();
         const current = existsSync(join(dir, FILE)) ? JSON.parse(readFileSync(inside(dir, FILE), 'utf8')) : {};
-        if (current.mcpServers?.[key]) throw new Error(`Сервер «${key}» уже есть в ${FILE}`);
+        if (current.mcpServers?.[key]) throw new Error(`Server "${key}" already exists in ${FILE}`);
         const server = remote ? { type: 'http', url: new URL(name).href } : { command: 'npx', args: ['-y', '--ignore-scripts', `${name}@${d!.version}`] };
         return {
           payload: { key, server },
@@ -418,8 +423,8 @@ export class Installer {
         writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`);
       },
       verify: async (plan, payload) => {
-        if (!JSON.parse(readFileSync(inside(plan.dir, FILE), 'utf8')).mcpServers?.[payload.key]) throw new Error('Сервер не записался');
-        return `Сервер «${payload.key}» записан в ${FILE}. Работает ли он, проверится при подключении`;
+        if (!JSON.parse(readFileSync(inside(plan.dir, FILE), 'utf8')).mcpServers?.[payload.key]) throw new Error('Server entry was not written');
+        return `Server "${payload.key}" added to ${FILE}. Not tested until it connects`;
       },
       undo: async () => {},
     };

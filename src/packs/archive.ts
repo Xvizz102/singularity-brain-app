@@ -14,14 +14,14 @@ export function safePath(raw: string): string {
   const parts = raw.split('/').filter((p) => p !== '' && p !== '.');
   const bad = !parts.length || raw.startsWith('/') || raw.includes('\\') || /[\0-\x1f]/.test(raw) || raw.length > 1000 ||
     parts.some((p) => p === '..' || p.includes(':') || /[. ]$/.test(p) || WINDOWS_RESERVED.test(p) || p.toLowerCase() === '.git');
-  if (bad) throw new Error(`Опасный путь в архиве: ${JSON.stringify(raw.slice(0, 200))}`);
+  if (bad) throw new Error(`Unsafe path in archive: ${JSON.stringify(raw.slice(0, 200))}`);
   return parts.join('/');
 }
 
 const octal = (b: Buffer): number => {
-  if (b[0] & 0x80) throw new Error('Слишком большой файл в архиве');
+  if (b[0] & 0x80) throw new Error('File in archive is too large');
   const n = parseInt(b.toString('ascii').replace(/\0.*$/, '').trim() || '0', 8);
-  if (!Number.isFinite(n) || n < 0) throw new Error('Повреждённый tar');
+  if (!Number.isFinite(n) || n < 0) throw new Error('Corrupt tar');
   return n;
 };
 const cstr = (b: Buffer): string => { const end = b.indexOf(0); return b.toString('utf8', 0, end < 0 ? b.length : end); };
@@ -38,7 +38,7 @@ class Reader {
     const next = await this.it.next();
     if (next.done) return false;
     this.total += next.value.length;
-    if (this.total > this.max) throw new Error('Архив распаковывается в слишком большой объём');
+    if (this.total > this.max) throw new Error('Archive expands to too much data');
     this.chunks.push(next.value);
     this.length += next.value.length;
     return true;
@@ -76,7 +76,7 @@ const paxPath = (data: Buffer): string | undefined => {
 
 /** tar.gz от GitHub. Ссылки не создаются никогда: они только перечисляются. */
 export async function untar(gz: Buffer, keep: (path: string, size: number) => boolean, limits: Limits = LIMITS): Promise<Unpacked> {
-  if (gz.length > limits.compressed) throw new Error('Архив слишком большой');
+  if (gz.length > limits.compressed) throw new Error('Archive is too large');
   const max = Math.min(limits.total, Math.max(20e6, gz.length * limits.ratio));
   const stream = Readable.from([gz]).pipe(createGunzip());
   const reader = new Reader(stream as AsyncIterable<Buffer>, max);
@@ -87,15 +87,15 @@ export async function untar(gz: Buffer, keep: (path: string, size: number) => bo
   try {
     for (;;) {
       const header = await reader.take(512);
-      if (!header) throw new Error('Архив оборван');
+      if (!header) throw new Error('Truncated archive');
       if (header.every((b) => b === 0)) break;
       const size = octal(header.subarray(124, 136));
       const type = String.fromCharCode(header[156] || 48);
       const padded = Math.ceil(size / 512) * 512;
       if ('xgLK'.includes(type)) {
-        if (size > 1e6) throw new Error('Слишком большой служебный блок tar');
+        if (size > 1e6) throw new Error('Oversized tar header block');
         const data = (await reader.take(padded))?.subarray(0, size);
-        if (!data) throw new Error('Архив оборван');
+        if (!data) throw new Error('Truncated archive');
         if (type === 'x') longName = paxPath(data) ?? longName;
         if (type === 'L') longName = cstr(data);
         continue;
@@ -106,19 +106,19 @@ export async function untar(gz: Buffer, keep: (path: string, size: number) => bo
       let data: Buffer | undefined;
       if (type === '0') {
         const path = safePath(name);
-        if (entries.length >= limits.files) throw new Error('В архиве слишком много файлов');
+        if (entries.length >= limits.files) throw new Error('Too many files in archive');
         const wanted = size <= limits.file && keep(path, size);
         const body = await reader.take(padded, wanted);
-        if (!body) throw new Error('Архив оборван');
+        if (!body) throw new Error('Truncated archive');
         if (wanted) {
           data = Buffer.from(body.subarray(0, size));
-          if ((kept += size) > limits.kept) throw new Error('Слишком много текста в архиве');
+          if ((kept += size) > limits.kept) throw new Error('Too much text in archive');
         }
         entries.push({ path, size, data });
       } else {
         if (type === '1' || type === '2') skippedLinks.push(safePath(name));
-        else if (type !== '5') throw new Error(`Недопустимый тип записи в архиве: ${type}`);
-        if (!(await reader.take(padded, false))) throw new Error('Архив оборван');
+        else if (type !== '5') throw new Error(`Forbidden entry type in archive: ${type}`);
+        if (!(await reader.take(padded, false))) throw new Error('Truncated archive');
       }
     }
   } finally {
@@ -129,18 +129,18 @@ export async function untar(gz: Buffer, keep: (path: string, size: number) => bo
 
 /** zip (Godot Asset Library отдаёт его). Без zip64 и шифрования. */
 export function unzip(zip: Buffer, keep: (path: string) => boolean, limits: Limits = LIMITS): Unpacked {
-  if (zip.length > limits.compressed) throw new Error('Архив слишком большой');
+  if (zip.length > limits.compressed) throw new Error('Archive is too large');
   let end = zip.length - 22;
   while (end >= 0 && zip.readUInt32LE(end) !== 0x06054b50) end--;
-  if (end < 0) throw new Error('Это не zip');
+  if (end < 0) throw new Error('Not a zip');
   const count = zip.readUInt16LE(end + 10);
   let at = zip.readUInt32LE(end + 16);
-  if (count === 0xffff || count > limits.files) throw new Error('В архиве слишком много файлов');
+  if (count === 0xffff || count > limits.files) throw new Error('Too many files in archive');
   const entries: Entry[] = [];
   const skippedLinks: string[] = [];
   let total = 0;
   for (let i = 0; i < count; i++) {
-    if (zip.readUInt32LE(at) !== 0x02014b50) throw new Error('Повреждённый zip');
+    if (zip.readUInt32LE(at) !== 0x02014b50) throw new Error('Corrupt zip');
     const flags = zip.readUInt16LE(at + 8);
     const method = zip.readUInt16LE(at + 10);
     const packed = zip.readUInt32LE(at + 20);
@@ -153,18 +153,18 @@ export function unzip(zip: Buffer, keep: (path: string) => boolean, limits: Limi
     if (name.endsWith('/')) continue;
     const path = safePath(name);
     if ((mode & 0o170000) === 0o120000) { skippedLinks.push(path); continue; }
-    if (flags & 1) throw new Error('Зашифрованный архив');
+    if (flags & 1) throw new Error('Encrypted archive');
     total += size;
-    if (total > limits.total || size > packed * limits.ratio + 1e6) throw new Error('Архив похож на распаковочную бомбу');
+    if (total > limits.total || size > packed * limits.ratio + 1e6) throw new Error('Archive looks like a decompression bomb');
     let data: Buffer | undefined;
     if (keep(path)) {
-      if (size > limits.kept || zip.readUInt32LE(local) !== 0x04034b50) throw new Error('Повреждённый или слишком большой файл в zip');
+      if (size > limits.kept || zip.readUInt32LE(local) !== 0x04034b50) throw new Error('Corrupt or oversized file in zip');
       const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
       const raw = zip.subarray(start, start + packed);
       if (method === 0) data = Buffer.from(raw);
       else if (method === 8) data = inflateRawSync(raw, { maxOutputLength: Math.max(size, 1) });
-      else throw new Error('Неизвестное сжатие в zip');
-      if (data.length !== size) throw new Error('Размер файла в zip не сходится');
+      else throw new Error('Unknown zip compression');
+      if (data.length !== size) throw new Error('Zip file size mismatch');
     }
     entries.push({ path, size, data });
   }

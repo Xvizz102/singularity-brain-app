@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import type { PackDiff, PackInfo, RepoPreview } from '../shared/packs';
-import { parseSkill } from '../skills/format';
+import { parseSkill } from '../shared/skill-md';
 import type { SkillStore } from '../skills/store';
 import { safePath, type Entry } from './archive';
 import { detect, keepText, type Detected } from './detect';
@@ -32,7 +32,7 @@ export class PackLibrary {
   constructor(private dir: string, private skills: SkillStore, private fetcher?: Fetch) {}
 
   private path(id: string, ...rest: string[]): string {
-    if (!ID.test(id)) throw new Error('Неверный id набора');
+    if (!ID.test(id)) throw new Error('Invalid pack id');
     return join(this.dir, id, ...rest);
   }
   private save(pack: Pack): Pack { writeFileSync(this.path(pack.id, 'pack.json'), JSON.stringify(pack), { mode: 0o600 }); return pack; }
@@ -78,7 +78,7 @@ export class PackLibrary {
   /** activate: человек сам нажал «добавить» и видел список, значит скиллы включаются сразу. */
   add(staged: string, activate: boolean): Pack {
     const snap = this.staged.get(staged);
-    if (!snap) throw new Error('Предпросмотр устарел, откройте репозиторий заново');
+    if (!snap) throw new Error('Preview expired, open the repository again');
     this.staged.delete(staged);
     const id = randomUUID();
     mkdirSync(this.path(id, 'files'), { recursive: true });
@@ -107,7 +107,7 @@ export class PackLibrary {
 
   read(id: string, file: string): string {
     const path = safePath(file);
-    if (!Object.hasOwn(this.get(id).files, path)) throw new Error(`Нет файла «${path}» в наборе`);
+    if (!Object.hasOwn(this.get(id).files, path)) throw new Error(`No file "${path}" in pack`);
     return readFileSync(this.path(id, 'files', ...path.split('/')), 'utf8');
   }
 
@@ -141,12 +141,12 @@ export class PackLibrary {
   private saveNotes(id: string, notes: PackNote[]): void { writeFileSync(this.path(id, 'notes.json'), JSON.stringify(notes), { mode: 0o600 }); }
 
   addNote(id: string, note: Omit<PackNote, 'id' | 'stale'>): PackNote {
-    if (!note.claims.length) throw new Error('Заметка без утверждений');
+    if (!note.claims.length) throw new Error('Note has no claims');
     for (const claim of note.claims) {
-      if (!claim.sources.length) throw new Error(`Утверждение без источника: «${claim.text.slice(0, 80)}»`);
+      if (!claim.sources.length) throw new Error(`Claim without a source: "${claim.text.slice(0, 80)}"`);
       for (const s of claim.sources) {
-        if (!this.verify(id, s)) throw new Error(`Цитата не найдена: ${s.file}:${s.line}`);
-        if (s.quote.length > 300) throw new Error('Цитата длиннее 300 знаков: пиши своими словами');
+        if (!this.verify(id, s)) throw new Error(`Quote not found: ${s.file}:${s.line}`);
+        if (s.quote.length > 300) throw new Error('Quote over 300 chars: use your own words');
       }
     }
     const saved: PackNote = { ...note, id: randomUUID() };
@@ -182,7 +182,7 @@ export class PackLibrary {
   applyUpdate(id: string, staged: string): Pack {
     const snap = this.staged.get(staged);
     const pack = this.get(id);
-    if (!snap || snap.url !== pack.url) throw new Error('Предпросмотр устарел, проверьте обновление заново');
+    if (!snap || snap.url !== pack.url) throw new Error('Preview expired, check for updates again');
     this.staged.delete(staged);
     const next = this.path(id, 'files.next');
     rmSync(next, { recursive: true, force: true });

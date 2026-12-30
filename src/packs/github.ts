@@ -5,7 +5,7 @@ export interface Repo { owner: string; repo: string; ref?: string }
 
 export function parseRepo(input: string): Repo {
   const match = /^(?:https:\/\/github\.com\/|git@github\.com:)?([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?(?:\/(?:tree|commit|releases\/tag)\/([A-Za-z0-9._/-]{1,200}))?\/?$/.exec(input.trim());
-  if (!match || match[2] === '.' || match[2] === '..' || match[3]?.includes('..')) throw new Error('Нужен адрес вида https://github.com/владелец/репозиторий');
+  if (!match || match[2] === '.' || match[2] === '..' || match[3]?.includes('..')) throw new Error('Expected https://github.com/owner/repo');
   return { owner: match[1], repo: match[2], ref: match[3] };
 }
 
@@ -20,7 +20,7 @@ export async function resolveCommit({ owner, repo, ref }: Repo, fetcher?: Fetch)
     const sha = refs.get(name);
     if (sha) return sha;
   }
-  throw new Error(ref ? `Нет ветки или тега «${ref}»` : 'Репозиторий пуст или недоступен');
+  throw new Error(ref ? `No branch or tag "${ref}"` : 'Repository is empty or unavailable');
 }
 
 export interface Snapshot extends Unpacked { owner: string; repo: string; commit: string; url: string; hash: string }

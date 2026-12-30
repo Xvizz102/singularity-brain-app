@@ -49,10 +49,10 @@ describe('наборы', () => {
     const { id } = pack();
     const note = (line: number, quote: string, sources = [{ file: 'docs/use.md', line, quote }]) =>
       lib.addNote(id, { title: 't', kind: 'recipe', claims: [{ text: 'сначала init', sources }] });
-    expect(() => note(1, '', [])).toThrow('без источника');
-    expect(() => note(2, 'Call shutdown() first')).toThrow('не найдена');
-    expect(() => note(50, 'Call init() before')).toThrow('не найдена');
-    expect(() => note(1, 'x', [{ file: '../pack.json', line: 1, quote: 'commit-commit' }])).toThrow('не найдена');
+    expect(() => note(1, '', [])).toThrow('without a source');
+    expect(() => note(2, 'Call shutdown() first')).toThrow('not found');
+    expect(() => note(50, 'Call init() before')).toThrow('not found');
+    expect(() => note(1, 'x', [{ file: '../pack.json', line: 1, quote: 'commit-commit' }])).toThrow('not found');
     expect(lib.renderNote(id, note(2, 'Call init() before anything else.'))).toContain(`/blob/${commit}/docs/use.md#L2`);
   });
 });
@@ -79,7 +79,7 @@ describe('свои скиллы', () => {
     store.reject(id);
     store.addExample(id, { task: 't', expect: ['x'] });
     const judge = (bad: string) => async (system: string, user: string) =>
-      system.startsWith('Ты проверяющий') ? (user.includes(bad) ? 'FAIL' : 'PASS') : system.includes('новое') ? 'new' : 'old';
+      system.startsWith('You are a grader') ? (user.includes(bad) ? 'FAIL' : 'PASS') : system.includes('новое') ? 'new' : 'old';
     const worse = await store.propose(id, change, 'r', false, judge('new'));
     expect(worse).toMatchObject({ comparison: { better: false } });
     expect(worse.skill.version).toBe(1);
@@ -109,7 +109,7 @@ describe('установка', () => {
     await installer.apply(plan.id, false);
     expect(existsSync(join(dir, 'demo.gd'))).toBe(false);
     writeFileSync(join(dir, 'addons/p/sub/b.gd'), 'правка');
-    await expect(installer.rollback(plan.id)).rejects.toThrow('изменены файлы');
+    await expect(installer.rollback(plan.id)).rejects.toThrow('Files changed');
     await installer.rollback(plan.id, true);
     expect(readFileSync(join(dir, 'addons/p/a.gd'), 'utf8')).toBe('мой файл');
     expect(existsSync(join(dir, 'addons/p/sub'))).toBe(false);
@@ -125,11 +125,11 @@ describe('установка', () => {
     });
     const plan = await installer.plan(dir, { stack: 'npm', name: 'pkg' });
     expect(plan.scripts).toEqual(['postinstall: node x']);
-    await expect(installer.apply(plan.id, false)).rejects.toThrow('Без скриптов');
+    await expect(installer.apply(plan.id, false)).rejects.toThrow('without running');
     const again = await installer.plan(dir, { stack: 'npm', name: 'pkg' });
-    await expect(installer.apply(again.id, true)).rejects.toThrow('возвращён');
+    await expect(installer.apply(again.id, true)).rejects.toThrow('restored');
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe('{}');
-    await expect(installer.plan(dir, { stack: 'npm', name: '-g' })).rejects.toThrow('Неверное имя');
+    await expect(installer.plan(dir, { stack: 'npm', name: '-g' })).rejects.toThrow('Invalid npm');
   });
 
   it('незаконченная установка видна после перезапуска и откатывается', async () => {
@@ -175,7 +175,7 @@ describe('установка', () => {
   it('ссылка из проекта наружу не даёт писать за его пределы', () => {
     const dir = temp();
     symlinkSync(temp(), join(dir, 'addons'), 'junction');
-    expect(() => inside(dir, 'addons/x.gd')).toThrow('за пределы');
+    expect(() => inside(dir, 'addons/x.gd')).toThrow('leaves the project');
   });
 
   it('без согласия агент ничего не ставит', async () => {
@@ -205,4 +205,11 @@ it('похожее на популярное имя помечается', async
   const known = [{ source: 'pypi' as const, name: 'requests', description: '', downloads: 1e6 }, { source: 'pypi' as const, name: 'request', description: '', downloads: 10, vulnerabilities: [] }];
   const [, fake] = await compare(known, known, (async () => Response.json({})) as unknown as typeof fetch);
   expect(fake.warnings.join()).toContain('подделка');
+});
+
+it('всё, что видит модель, на английском', () => {
+  const skills = new SkillStore(temp());
+  skills.create({ name: 'demo', description: 'd', body: 'b' }, { tainted: true, active: true });
+  const pack = createToolPack({ skills, packs: { list: () => [] }, projectDir: () => '/p' } as unknown as PacksDeps);
+  expect(JSON.stringify(pack.specs('p')) + pack.promptSection('p')).not.toMatch(/[а-яё]/i);
 });
