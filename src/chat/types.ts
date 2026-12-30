@@ -1,12 +1,12 @@
 import type { Effort, Usage } from '../shared/agents';
-import type { ChatMessage, ToolSpec } from '../shared/types';
+import type { ChatMessage, ToolImage, ToolSpec } from '../shared/types';
 
 export interface RunOptions {
   model: string;
   system: string;
   messages: ChatMessage[];
   tools: ToolSpec[];
-  callTool(name: string, args: unknown): Promise<{ text: string; isError?: boolean }>;
+  callTool(name: string, args: unknown): Promise<{ text: string; isError?: boolean; images?: ToolImage[] }>;
   onText(delta: string): void;
   signal: AbortSignal;
   effort?: Effort;

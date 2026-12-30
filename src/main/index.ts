@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell, type IpcMainInvokeEvent } from 'electron';
 import electronUpdater from 'electron-updater';
 import { readFileSync, watchFile } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { KnowledgeBase } from '../knowledge/base';
@@ -27,6 +27,8 @@ import { Toolbox, type Approve } from '../tools/toolbox';
 import { AGENT_EVENT } from '../shared/ipc';
 import { SWARM_LAYOUTS, SWARM_SIZE, type AgentEvent, type Approval } from '../shared/agents';
 import { realpathSync } from 'node:fs';
+import { withVision } from '../computer/vision';
+import { setupComputer } from './computer';
 import { readJson, Secrets, writeJson } from './store';
 import { updateMode, Updater } from './updater';
 
@@ -108,13 +110,15 @@ function main(): void {
     return true;
   };
 
-  const provider = (id: ProviderId): Provider => {
+  const rawProvider = (id: ProviderId): Provider => {
     if (id === 'claude-code') return claudeCodeProvider();
     if (id === 'ollama') return ollamaProvider();
     const key = secrets.get(id);
     if (!key) throw new Error(NO_KEY);
     return { anthropic: anthropicProvider, openai: openaiProvider, gemini: geminiProvider, openrouter: openrouterProvider }[id](key);
   };
+
+  const provider = (id: ProviderId): Provider => withVision(id, rawProvider(id));
 
   let updater: Updater | undefined;
   // Диалоги показываются по одному: иначе второй закроет первый.
@@ -141,12 +145,27 @@ function main(): void {
     return response === 2 ? ('always' as const) : ('once' as const);
   });
 
+  const appUrl = devUrl ?? pathToFileURL(rendererFile).href;
+  const handle = <S extends z.ZodType>(channel: string, schema: S, fn: (input: z.infer<S>) => unknown) => {
+    ipcMain.handle(channel, (event: IpcMainInvokeEvent, input: unknown) => {
+      const url = event.senderFrame?.url ?? '';
+      if (event.sender !== window?.webContents || !url.startsWith(appUrl)) throw new Error('Чужой отправитель');
+      return fn(schema.parse(input));
+    });
+  };
+
   const emit = (event: AgentEvent) => {
     window?.webContents.send(AGENT_EVENT, event);
     bridge?.on(event);
     if (event.type === 'agent') updater?.refresh();
   };
-  const runtime = new Runtime({
+  let runtime!: Runtime;
+  const computer = setupComputer({
+    data, appDirs: [data, sharedDir(), app.getAppPath(), ...(app.isPackaged ? [dirname(app.getPath('exe'))] : [])],
+    window: () => window, runtime: () => runtime, inTurn, emit, handle,
+  });
+  runtime = new Runtime({
+    packs: [computer],
     store: new AgentStore(join(data, 'projects')),
     provider,
     toolbox: ({ approve: ask, servers, canSave }) => new Toolbox({
@@ -179,15 +198,6 @@ function main(): void {
     onChange: (state) => window?.webContents.send('update:state', state),
   });
   updater.start();
-
-  const appUrl = devUrl ?? pathToFileURL(rendererFile).href;
-  const handle = <S extends z.ZodType>(channel: string, schema: S, fn: (input: z.infer<S>) => unknown) => {
-    ipcMain.handle(channel, (event: IpcMainInvokeEvent, input: unknown) => {
-      const url = event.senderFrame?.url ?? '';
-      if (event.sender !== window?.webContents || !url.startsWith(appUrl)) throw new Error('Чужой отправитель');
-      return fn(schema.parse(input));
-    });
-  };
 
   const settings = () => ({
     keys: Object.fromEntries(KEYED.map((k) => [k, Boolean(secrets.get(k))])) as Record<KeyedProvider, boolean>,

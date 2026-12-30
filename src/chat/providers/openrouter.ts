@@ -48,10 +48,14 @@ export function openrouterProvider(apiKey: string, baseURL = 'https://openrouter
           tool_calls: made.map((c) => ({ id: c.id, type: 'function' as const, function: { name: c.name, arguments: c.args || '{}' } })),
           ...(reasoning.length ? { reasoning_details: reasoning } : {}),
         });
+        // В сообщении инструмента картинки нет места: она идёт следом от имени пользователя.
+        const pictures: OpenAI.Chat.ChatCompletionContentPart[] = [];
         for (const call of made) {
           const result = await o.callTool(call.name, parseArgs(call.args));
           messages.push({ role: 'tool', tool_call_id: call.id, content: result.text });
+          for (const i of result.images ?? []) pictures.push({ type: 'image_url', image_url: { url: `data:${i.mime};base64,${i.data}` } });
         }
+        if (pictures.length) messages.push({ role: 'user', content: [{ type: 'text', text: 'Images returned by the tools above:' }, ...pictures] });
       }
       throw new Error(TOO_MANY_ROUNDS);
     },
