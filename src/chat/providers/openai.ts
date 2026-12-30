@@ -54,7 +54,9 @@ export function openaiProvider(apiKey: string, baseURL?: string): Provider {
         input.push(...(output as OpenAI.Responses.ResponseInputItem[]));
         for (const call of calls) {
           const result = await o.callTool(call.name, parseArgs(call.arguments));
-          input.push({ type: 'function_call_output', call_id: call.call_id, output: result.text });
+          input.push({ type: 'function_call_output', call_id: call.call_id, output: result.images?.length
+            ? [{ type: 'input_text', text: result.text }, ...result.images.map((i) => ({ type: 'input_image' as const, detail: 'auto' as const, image_url: `data:${i.mime};base64,${i.data}` }))]
+            : result.text });
         }
       }
       throw new Error(TOO_MANY_ROUNDS);

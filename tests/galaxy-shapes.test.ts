@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'vitest';
+import { test } from 'vitest';
 import { flow } from '../src/renderer/galaxy/build';
 import { layoutGraph } from '../src/renderer/galaxy/layout';
 import type { Graph, Shape } from '../src/renderer/galaxy/types';
