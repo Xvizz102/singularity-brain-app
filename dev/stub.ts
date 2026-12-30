@@ -3,12 +3,12 @@
  * В сборку приложения не попадает. Типы те же, что у preload, поэтому расхождение ловит tsc.
  */
 import type { Api, Settings } from '../src/preload';
-import type { Agent, AgentEvent, AgentInfo, Approval, FileEdit, Project } from '../src/shared/agents';
+import type { Agent, AgentEvent, AgentInfo, Approval, FileEdit, Project, Swarm } from '../src/shared/agents';
 import type { KnowledgeEvent, NoteDoc, NoteProposal, NoteVersion } from '../src/shared/knowledge-ipc';
 import type { Assessment, Candidate, InstallPlan, InstallRecord, PackEvent, PackInfo, SkillDetail } from '../src/shared/packs';
-import type { Graph, Note, ToolStep } from '../src/shared/types';
+import type { ToolStep } from '../src/shared/types';
+import { categories, docs, graph } from './skills';
 
-declare const DATA: { graph: Graph; notes: Note[] };
 const mode = new URLSearchParams(location.search).get('stub') ?? 'busy';
 const now = Date.now(), MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -36,21 +36,22 @@ const step = (name: string, detail: string, more: Partial<ToolStep> = {}): ToolS
 let agents: Agent[] = [
   agent('cafe-c', 'cafe', 'coordinator', 'Координатор', 'idle', 4 * MIN, { usage: { input: 412_000, output: 38_000 }, messages: [
     { role: 'user', content: 'Сделай страницу меню: карточки напитков, фильтр по категориям, и чтобы на телефоне было удобно. И проверь доступность всего сайта.' },
-    { role: 'assistant', model: 'claude-code/opus', steps: [step('search_knowledge', 'карточка товара', { ids: ['spacing-scale', 'alignment-grid'] }), step('get_checklist', 'форма входа'), step('spawn_thread', 'Собрать страницу меню'), step('spawn_thread', 'Проверить доступность сайта')],
-      content: 'Разделил на два треда, они уже работают.\n\n- **Собрать страницу меню**: карточки, фильтр, вид на телефоне. Отступы берёт из шкалы, см. [spacing-scale].\n- **Проверить доступность сайта**: контраст, клавиатура, подписи полей.\n\nСтраницу «О нас» не трогаю, как записано в памяти.' },
+    { role: 'assistant', model: 'claude-code/opus', steps: [step('route', 'карточка товара', { ids: ['shared/spacing-scale', 'shared/alignment-grid'] }), step('read_skill', 'commercial/checkout-form', { ids: ['commercial/checkout-form#steps'] }), step('spawn_thread', 'Собрать страницу меню'), step('spawn_thread', 'Проверить доступность сайта')],
+      content: 'Разделил на два треда, они уже работают.\n\n- **Собрать страницу меню**: карточки, фильтр, вид на телефоне. Отступы берёт из шкалы, см. [shared/spacing-scale].\n- **Проверить доступность сайта**: контраст, клавиатура, подписи полей.\n\nСтраницу «О нас» не трогаю, как записано в памяти.' },
     { role: 'user', from: 'cafe-t3', content: 'Фото сжаты: 14 файлов, было 11,2 МБ, стало 1,9 МБ. Размеры прописаны, сдвигов при загрузке нет.' },
     { role: 'assistant', model: 'claude-code/opus', content: 'Фото готовы: стали в шесть раз легче, страница больше не дёргается при загрузке. Меню и проверка доступности ещё идут.' },
   ] }),
   agent('cafe-t1', 'cafe', 'thread', 'Собрать страницу меню', 'working', 3 * MIN, { parentId: 'cafe-c', usage: { input: 655_000, output: 51_000 }, messages: [
     { role: 'user', from: 'cafe-c', content: 'Собери страницу меню: карточки напитков, фильтр по категориям, удобный вид на телефоне. Отступы и цвета из tokens.css.' },
-    { role: 'assistant', model: 'claude-code/sonnet', steps: [step('list_files', 'src/pages'), step('read_file', 'src/styles/tokens.css'), step('get_note', 'spacing-scale', { ids: ['spacing-scale'] }), step('write_file', 'src/pages/menu.astro'), step('edit_file', 'src/styles/card.css'), step('run_command', 'npm run build', { state: 'fail', exitCode: 1, output: 'src/pages/menu.astro:14:22\n  error  Property "price" does not exist on type "Drink"\n\n✖ 1 error' }), step('edit_file', 'src/data/drinks.ts'), step('run_command', 'npm run build', { exitCode: 0, output: '> astro build\n\n✓ 9 page(s) built in 1.84s\n✓ Complete!' })],
+    { role: 'assistant', model: 'claude-code/sonnet', steps: [step('list_files', 'src/pages'), step('read_file', 'src/styles/tokens.css'), step('read_skill', 'shared/spacing-scale', { ids: ['shared/spacing-scale'] }), step('write_file', 'src/pages/menu.astro'), step('edit_file', 'src/styles/card.css'), step('run_command', 'npm run build', { state: 'fail', exitCode: 1, output: 'src/pages/menu.astro:14:22\n  error  Property "price" does not exist on type "Drink"\n\n✖ 1 error' }), step('edit_file', 'src/data/drinks.ts'), step('run_command', 'npm run build', { exitCode: 0, output: '> astro build\n\n✓ 9 page(s) built in 1.84s\n✓ Complete!' })],
       content: 'Страница собрана, сборка проходит. Дальше фильтр: отдал его субагенту, сам проверяю вид на узком экране.' },
   ] }),
   agent('cafe-s1', 'cafe', 'subagent', 'Написать фильтр по категориям', 'working', 2 * MIN, { parentId: 'cafe-t1', usage: { input: 88_000, output: 9_400 }, messages: [{ role: 'user', from: 'cafe-t1', content: 'Сделай фильтр карточек по категории без перезагрузки. Выбор храни в адресе страницы.' }] }),
   agent('cafe-s2', 'cafe', 'subagent', 'Проверить меню на ширине 360', 'done', MIN, { parentId: 'cafe-t1', usage: { input: 61_000, output: 4_100 }, messages: [{ role: 'user', from: 'cafe-t1', content: 'Открой страницу на ширине 360 и опиши, что ломается.' }, { role: 'assistant', content: 'Ничего не вылезает. Цена в карточке «Раф» переносится на вторую строку, это терпимо.' }] }),
+  agent('cafe-s3', 'cafe', 'subagent', 'Проверить сборку и результат', 'working', MIN, { parentId: 'cafe-t1', usage: { input: 24_000, output: 1_900 }, messages: [{ role: 'user', from: 'cafe-t1', content: 'Собери сайт и сверь результат с задачей.' }] }),
   agent('cafe-t2', 'cafe', 'thread', 'Проверить доступность сайта', 'needs_you', 6 * MIN, { parentId: 'cafe-c', usage: { input: 240_000, output: 17_000 }, messages: [
     { role: 'user', from: 'cafe-c', content: 'Проверь доступность всего сайта и исправь найденное.' },
-    { role: 'assistant', model: 'claude-code/sonnet', steps: [step('get_note', 'contrast-check', { ids: ['contrast-aa'] }), step('read_file', 'src/layouts/Base.astro'), step('edit_file', 'src/layouts/Base.astro')], content: 'Нашёл три места: серый текст в подвале, поле подписки без подписи и пропавшая рамка фокуса. Первые два исправил. Чтобы проверить остальное, нужно прогнать тест.' },
+    { role: 'assistant', model: 'claude-code/sonnet', steps: [step('read_skill', 'shared/contrast-check', { ids: ['shared/contrast-check'] }), step('read_file', 'src/layouts/Base.astro'), step('edit_file', 'src/layouts/Base.astro')], content: 'Нашёл три места: серый текст в подвале, поле подписки без подписи и пропавшая рамка фокуса. Первые два исправил. Чтобы проверить остальное, нужно прогнать тест.' },
   ] }),
   agent('cafe-t3', 'cafe', 'thread', 'Сжать фотографии для главной', 'done', 22 * MIN, { parentId: 'cafe-c', usage: { input: 120_000, output: 6_000 }, messages: [{ role: 'user', content: 'Сожми фото' }, { role: 'assistant', content: 'Фото сжаты.' }] }),
   ...['Подключить шрифт с кириллицей', 'Настроить выкладку на Cloudflare', 'Сделать подвал с картой', 'Исправить меню на айфоне', 'Собрать главную', 'Завести проект на Astro', 'Выбрать палитру'].map((title, i) => agent(`cafe-o${i}`, 'cafe', 'thread', title, i === 3 ? 'stopped' : 'done', (i + 1) * DAY, { parentId: 'cafe-c', usage: { input: 40_000 * (i + 1), output: 3000 } })),
@@ -58,7 +59,7 @@ let agents: Agent[] = [
   agent('godot-t1', 'godot', 'thread', 'Выбрать движок воксельного ландшафта', 'needs_you', 14 * MIN, { parentId: 'godot-c', usage: { input: 77_000, output: 6000 }, messages: [{ role: 'user', content: 'Найди, на чём сделать копаемый мир' }, { role: 'assistant', model: 'claude-code/sonnet', content: 'Подходят два плагина: **Voxel Tools** умеет копать на лету, **Terrain3D** быстрее рисует, но рельеф в игре не меняет.\n\nМир должен меняться во время игры или только в редакторе?' }] }),
   agent('godot-t2', 'godot', 'thread', 'Подключить Jolt Physics', 'failed', 50 * MIN, { parentId: 'godot-c', usage: { input: 31_000, output: 2000 }, messages: [{ role: 'user', content: 'Подключи Jolt' }] }),
   agent('own-c', 'own', 'coordinator', 'Координатор', 'idle', 3 * DAY),
-  agent('own-t1', 'own', 'thread', 'Какие отступы взять в карточке товара?', 'idle', 3 * DAY, { messages: [{ role: 'user', content: 'Какие отступы взять в карточке товара?' }, { role: 'assistant', model: 'claude-code/haiku', content: 'Все отступы из одной шкалы: [spacing-scale].' }] }),
+  agent('own-t1', 'own', 'thread', 'Какие отступы взять в карточке товара?', 'idle', 3 * DAY, { messages: [{ role: 'user', content: 'Какие отступы взять в карточке товара?' }, { role: 'assistant', model: 'claude-code/haiku', content: 'Все отступы из одной шкалы: [shared/spacing-scale].' }] }),
   agent('old-c', 'old', 'coordinator', 'Координатор', 'idle', 90 * DAY),
 ];
 let approvals: Approval[] = [{ id: 'ap1', agentId: 'cafe-t2', tool: 'run_command', summary: 'Выполнить команду: npx playwright test a11y', detail: 'npx playwright test a11y' }];
@@ -72,31 +73,43 @@ let edits: FileEdit[] = [
 ];
 if (mode === 'empty') { projects = []; agents = []; approvals = []; edits = []; }
 
-// --- Заметки ---
-const notes = new Map(DATA.notes.map((n) => [n.id, { ...n, ...n.ru }]));
-const docs = new Map<string, NoteDoc>();
-const doc = (id: string): NoteDoc | null => {
-  const n = notes.get(id);
-  if (!n) return null;
-  if (!docs.has(id)) docs.set(id, { id, category: n.category, kind: n.kind, tags: n.tags, links: n.links, sources: n.sources, ru: { title: n.title, body: n.body }, en: { title: 'Spacing only from the scale', body: '## Rule\nEvery spacing value comes from one scale, for example 4, 8, 12, 16, 24, 32, 48.\n\n## Why\nArbitrary values create an uneven rhythm that is visible without a ruler.\n\n## Good\n`gap: var(--space-4)`.\n\n## Bad\n`margin: 13px 0 27px 11px`.\n\n## Check\nSearch the CSS for spacing values that are not on the scale.' }, stale: false, origin: 'builtin', baseChanged: false });
-  return copy(docs.get(id)!);
-};
+// --- База ---
+const doc = (id: string): NoteDoc | null => { const d = docs.get(id); return d ? copy(d) : null; };
 const versions = new Map<string, NoteVersion[]>();
-{
-  const d = doc('spacing-scale');
-  if (d && mode !== 'empty') {
-    const original = { ru: d.ru, en: d.en };
-    const edited: NoteDoc = { ...d, origin: 'edited', stale: true, original, ru: { ...d.ru, body: d.ru.body.replace('4, 8, 12, 16, 24, 32, 48', '4, 8, 12, 16, 24, 32, 48, 64') } };
-    docs.set(d.id, edited);
-    versions.set(d.id, [{ ...edited, versionId: 'v2', at: now - HOUR, title: d.ru.title, action: 'save' }, { ...d, versionId: 'v1', at: now - 2 * DAY, title: d.ru.title, action: 'save' }]);
-  }
+const removed = new Map<string, NoteDoc>();
+if (mode === 'empty') docs.clear();
+else {
+  const d = docs.get('shared/spacing-scale')!, original = d.text;
+  Object.assign(d, { origin: 'edited', original, text: original.replace('24, 32, 48.', '24, 32, 48, 64.'), issues: [{ level: 'warn', text: 'В теле 640 токенов, а нужно от 800. Добавьте пример или развилки.' }] });
+  versions.set(d.id, [{ versionId: 'v2', at: now - HOUR, title: d.title, action: 'save', text: d.text }, { versionId: 'v1', at: now - 2 * DAY, title: d.title, action: 'save', text: original }]);
+  const hidden = docs.get('commercial/blog-article')!;
+  removed.set(hidden.id, hidden);
+  docs.delete(hidden.id);
+}
+/** Разбирает правку так же грубо, как показывает: заголовки и куски под ними. */
+function saved(id: string, text: string, old?: NoteDoc): NoteDoc {
+  const name = /^name:\s*(.+)$/m.exec(text)?.[1] ?? id, category = id.split('/')[0];
+  const parts = text.replace(/^---[\s\S]*?\n---\n/, '').split(/^## /m).slice(1).map((p) => { const [title, ...body] = p.split('\n'); return { id: `${id}#${title.toLowerCase().replace(/\W+/g, '-')}`, title, body: body.join('\n').trim(), tokens: Math.round(p.length / 4) }; });
+  return { id, category, name, title: old?.title ?? name, description: /^description:\s*(.+)$/m.exec(text)?.[1] ?? '', inputs: [], sources: old?.sources ?? [], tokens: Math.round(text.length / 4), sections: parts, references: [], links: old?.links ?? [], backlinks: old?.backlinks ?? [], text, origin: old && old.origin !== 'own' ? 'edited' : 'own', original: old?.original ?? (old && old.origin === 'builtin' ? old.text : undefined), baseChanged: false, issues: text.length < 3200 ? [{ level: 'warn', text: `В теле ${Math.round(text.length / 4)} токенов, а нужно от 800.` }] : [] };
 }
 let proposals: NoteProposal[] = mode === 'empty' ? [] : [
-  { id: 'p1', createdAt: now - 8 * MIN, agentId: 'cafe-t2', type: 'new', noteId: 'focus-ring-on-dark', reason: 'В проекте дважды пропадала рамка фокуса на тёмном фоне, правила об этом в базе нет.', meta: { category: '08-accessibility', kind: 'do', tags: ['focus', 'contrast'], links: ['alignment-grid'], sources: ['https://www.w3.org/TR/WCAG22/'] },
-    ru: { title: 'Рамка фокуса видна и на тёмном фоне', body: '## Правило\nРамка фокуса отличается от фона не меньше чем в 3 раза по контрасту.\n\n## Почему\nБез неё с клавиатуры не видно, где ты.' }, en: { title: 'Focus ring stays visible on dark backgrounds', body: '## Rule\nThe focus ring has at least 3:1 contrast against the background.\n\n## Why\nWithout it keyboard users lose their place.' } },
-  { id: 'p2', createdAt: now - HOUR, agentId: 'cafe-t1', type: 'edit', noteId: 'alignment-grid', reason: 'На телефоне правый край для чисел мешает читать, добавил исключение.', meta: { category: '02-layout', kind: 'do', tags: ['layout'], links: ['spacing-scale'], sources: [] },
-    ru: { title: 'Общие линии выравнивания', body: (notes.get('alignment-grid')?.body ?? '').replace('по правому краю.', 'по правому краю. На ширине до 400 пикселей числа стоят под подписью, слева.') } },
+  { id: 'p1', createdAt: now - 8 * MIN, agentId: 'cafe-t2', type: 'new', noteId: 'shared/skip-link', reason: 'В проекте дважды забыли ссылку «к содержанию», скилла об этом в базе нет.', text: '---\nname: skip-link\ndescription: Adds a link that jumps over the menu. Use when a page has more than five links before the content.\nbranch: shared\n---\n\n## Use when\n- The header repeats on every page.\n\n## Steps\n1. Put the link first in `body`.\n2. Hide it until it gets focus.\n3. Point it to `main` with `tabindex="-1"`.\n\n## Done when\n- [ ] The first Tab shows the link.\n' },
+  { id: 'p2', createdAt: now - HOUR, agentId: 'cafe-t1', type: 'edit', noteId: 'shared/alignment-grid', reason: 'На телефоне две колонки ломают числа, добавил развилку.', text: docs.get('shared/alignment-grid')!.text.replace('| Narrow the column |', '| Narrow the column |\n| The screen is under 400 px | Put numbers under their labels |') },
 ];
+
+// --- Рой ---
+const swarms: Swarm[] = mode === 'empty' ? [] : [{
+  id: 'sw1', projectId: 'cafe', leadId: 'cafe-t1', layout: 'hierarchy', size: 3, tokenLimit: 600_000, usage: { input: 214_000, output: 21_000 }, state: 'running',
+  members: [
+    { agentId: 'cafe-s1', role: 'Фильтр', task: 'Сделать фильтр карточек по категории без перезагрузки', files: ['src/scripts/filter.ts', 'src/pages/menu.astro'] },
+    { agentId: 'cafe-s2', role: 'Вид на телефоне', task: 'Проверить меню на ширине 360 и поправить стили', files: ['src/styles/card.css'] },
+    { agentId: 'cafe-s3', role: 'Проверяющий', task: 'Собрать сайт и сверить результат с задачей', files: [] },
+  ],
+  board: [
+    { id: 'b1', at: now - 6 * MIN, agentId: 'cafe-t1', key: 'адреса', text: 'Категория хранится в адресе: ?type=coffee. Других параметров не добавлять.' },
+    { id: 'b2', at: now - 2 * MIN, agentId: 'cafe-s2', key: 'карточка', text: 'На ширине 360 цена переносится под название. Высоту карточки не задавать.' },
+  ],
+}];
 
 // --- Скиллы и плагины ---
 const skill = (id: string, name: string, description: string, more: Partial<SkillDetail['skill']> = {}, body = `# ${name}\n\n${description}\n`): SkillDetail => ({
@@ -130,12 +143,12 @@ const find = (id: string) => agents.find((a) => a.id === id)!;
 const info = ({ messages: _m, ...rest }: Agent): AgentInfo => copy(rest);
 const put = (id: string, state: Agent['state']) => { const a = find(id); a.state = state; a.updatedAt = Date.now(); emit({ type: 'agent', agent: info(a) }); };
 
-/** Ответ любого агента: думает, читает заметки, пишет текст. */
+/** Ответ любого агента: думает, читает скиллы, пишет текст. */
 async function answer(id: string, text: string): Promise<void> {
   put(id, 'working');
-  const steps: ToolStep[] = [], ids = DATA.graph.nodes.filter((_, i) => (i * 37 + id.length) % 53 === 0).slice(0, 4).map((n) => n.id);
+  const steps: ToolStep[] = [], ids = [...docs.keys()].filter((_, i) => (i * 7 + id.length) % 11 === 0).slice(0, 3);
   const alive = () => find(id)?.state === 'working';
-  for (const [name, detail, found] of [['search_knowledge', text.slice(0, 40), ids], ['get_note', ids[0], [ids[0]]]] as const) {
+  for (const [name, detail, found] of [['route', text.slice(0, 40), ids], ['read_skill', ids[0], [ids[0]]]] as const) {
     if (!alive()) return;
     const s = step(name, detail, { state: 'run' }), index = steps.push(s) - 1;
     emit({ type: 'tool', agentId: id, index, step: s });
@@ -144,16 +157,25 @@ async function answer(id: string, text: string): Promise<void> {
     emit({ type: 'read', agentId: id, ids: [...found] });
     emit({ type: 'tool', agentId: id, index, step: s });
   }
-  const reply = `Взял правило [${ids[0]}] и готов начать. Разобью работу на шаги и покажу первый результат.`;
+  const reply = `Взял скилл [${ids[0]}] и готов начать. Разобью работу на шаги и покажу первый результат.`;
   for (const word of reply.split(/(?<= )/)) { if (!alive()) return; emit({ type: 'text', agentId: id, delta: word }); await wait(30); }
   find(id).messages.push({ role: 'assistant', content: reply, steps, model: 'claude-code/sonnet' });
   put(id, find(id).role === 'coordinator' ? 'idle' : 'done');
+}
+async function hive(leadId: string, task: string, size: number, layout: Swarm['layout'], tokenLimit = 400_000): Promise<void> {
+  const lead = find(leadId), made = Array.from({ length: size + 1 }, (_, i) => agent(uid(), lead.projectId, 'subagent', i === size ? 'Проверяющий' : `Часть ${i + 1}: ${task.slice(0, 30)}`, 'working', 0, { parentId: leadId }));
+  agents.push(...made);
+  for (const a of made) emit({ type: 'agent', agent: info(a) });
+  const swarm: Swarm = { id: uid(), projectId: lead.projectId, leadId, layout, size, tokenLimit, usage: { input: 0, output: 0 }, state: 'running', board: [], members: made.map((a, i) => ({ agentId: a.id, role: i === size ? 'Проверяющий' : `Исполнитель ${i + 1}`, task: a.title, files: i === size ? [] : [`src/part-${i + 1}.ts`] })) };
+  swarms.push(swarm);
+  emit({ type: 'swarm', swarm });
+  for (const a of made) { await wait(400); emit({ type: 'signal', from: leadId, to: a.id }); }
 }
 /** Фоновая жизнь работающих агентов. */
 if (mode === 'busy') void (async () => {
   await wait(600);
   const life: [string, ToolStep][] = [
-    ['cafe-t1', step('read_file', 'src/components/Card.astro')], ['cafe-s1', step('get_note', 'alignment-grid', { ids: ['alignment-grid'] })],
+    ['cafe-t1', step('read_file', 'src/components/Card.astro')], ['cafe-s1', step('read_skill', 'shared/alignment-grid', { ids: ['shared/alignment-grid'] })],
     ['cafe-t1', step('edit_file', 'src/styles/card.css')], ['cafe-s1', step('search_files', 'data-category')],
     ['cafe-t1', step('run_command', 'npm run build -- --verbose')], ['cafe-s1', step('write_file', 'src/scripts/filter.ts')],
   ];
@@ -167,6 +189,8 @@ if (mode === 'busy') void (async () => {
     if (!last) emit({ type: 'tool', agentId: id, index, step: s });
   }
   emit({ type: 'text', agentId: 'cafe-t1', delta: 'Карточки теперь берут отступы из шкалы. Проверяю сборку, потом посмотрю на вид с телефона.' });
+  emit({ type: 'question', agentId: 'godot-t1', question: 'Мир копает игрок или он только для вида? От этого зависит, какой плагин брать.' });
+  emit({ type: 'read', agentId: 'cafe-t1', ids: ['shared/spacing-scale#steps', 'shared/spacing-scale#example'] });
   emit({ type: 'error', agentId: 'godot-t2', kind: 'limit', message: 'Лимит запросов исчерпан' });
 })();
 
@@ -176,9 +200,9 @@ const getSkill = (id: string) => skills.find((s) => s.skill.id === id)!;
 const touch = (id: string, patch: Partial<SkillDetail['skill']>) => { Object.assign(getSkill(id).skill, patch); packEvent({ type: 'changed', what: 'skills' }); return copy(getSkill(id).skill); };
 
 const api: Api = {
-  graph: async () => ({ graph: copy(DATA.graph), errors: [] }), reload: async () => ({ graph: copy(DATA.graph), errors: [] }), chooseKnowledge: async () => null,
-  note: async (id) => { const n = notes.get(id), d = docs.get(id); return n ? { ...n, ...(d && d.ru) } : null; },
-  search: async (q) => { const words = q.toLowerCase().split(/\s+/); return [...notes.values()].filter((n) => words.every((w) => `${n.title} ${n.tags.join(' ')} ${n.body}`.toLowerCase().includes(w))).sort((a, b) => Number(b.title.toLowerCase().includes(words[0])) - Number(a.title.toLowerCase().includes(words[0]))).slice(0, 10).map((n) => ({ id: n.id, title: n.title, category: n.category, kind: n.kind, snippet: '' })); },
+  graph: async () => ({ graph: graph(), errors: [] }), reload: async () => ({ graph: graph(), errors: [] }), chooseKnowledge: async () => null,
+  note: async () => null,
+  search: async (q) => { const words = q.toLowerCase().split(/\s+/); return [...docs.values()].filter((d) => words.every((w) => d.text.toLowerCase().includes(w) || d.title.toLowerCase().includes(w))).sort((a, b) => Number(b.title.toLowerCase().includes(words[0])) - Number(a.title.toLowerCase().includes(words[0]))).slice(0, 12).map((d) => ({ id: d.id, title: d.title, category: d.category, kind: 'skill' as const, snippet: d.description })); },
   projects: async () => copy(projects),
   createProject: async ({ name }) => { const p = project(uid(), name); projects.push(p); agents.push(agent(uid(), p.id, 'coordinator', 'Координатор', 'idle', 0)); return copy(p); },
   updateProject: async ({ id, patch }) => { const p = projects.find((x) => x.id === id)!; Object.assign(p, patch); return copy(p); },
@@ -188,9 +212,11 @@ const api: Api = {
   approvals: async () => copy(approvals),
   openAgent: async (id) => copy(find(id) ?? null),
   newThread: async ({ projectId, title }) => { const a = agent(uid(), projectId, 'thread', title, 'idle', 0); agents.push(a); emit({ type: 'agent', agent: info(a) }); return info(a); },
-  sendTo: async ({ agentId, text }) => { find(agentId).messages.push({ role: 'user', content: text }); if (find(agentId).state !== 'working') void answer(agentId, text); },
+  sendTo: async ({ agentId, text, swarm }) => { if (swarm?.on) void hive(agentId, text, swarm.size, swarm.layout, swarm.tokenLimit); find(agentId).messages.push({ role: 'user', content: text }); if (find(agentId).state !== 'working') void answer(agentId, text); },
   setModel: async ({ agentId, model: m }) => { find(agentId).model = m; return info(find(agentId)); },
   resumeAgent: async (id) => void answer(id, 'Продолжай'),
+  swarms: async (id) => copy(swarms.filter((x) => x.projectId === id)),
+  stopSwarm: async (id) => { const x = swarms.find((y) => y.id === id)!; x.state = 'stopped'; for (const m of x.members) if (['working', 'needs_you'].includes(find(m.agentId).state)) put(m.agentId, 'stopped'); emit({ type: 'swarm', swarm: x }); },
   stopAgent: async (id) => { for (const a of agents) if ((a.id === id || a.parentId === id) && (a.state === 'working' || a.state === 'needs_you')) put(a.id, 'stopped'); },
   stopAll: async () => { for (const a of agents) if (a.state === 'working' || a.state === 'needs_you') put(a.id, 'stopped'); },
   deleteAgent: async (id) => { agents = agents.filter((a) => a.id !== id && a.parentId !== id); },
@@ -198,20 +224,18 @@ const api: Api = {
   revertEdit: async ({ editId }) => { const e = edits.find((x) => x.id === editId)!; if (editId === 'e2') throw new Error("Error invoking remote method 'edit:revert': Error: Файл изменился после этой правки. Откатите сначала более свежую."); e.reverted = true; return copy(e); },
   onAgent: (f) => { listeners.agent.push(f); },
   noteDoc: async (id) => doc(id),
-  noteCategories: async () => DATA.graph.categories.map((c) => ({ id: c.id, title: c.title, titleEn: c.id })),
-  saveNote: async ({ id, ru, en, ...meta }) => { const d = doc(id)!, next: NoteDoc = { ...d, ...meta, ru, en: en ?? d.en, stale: !en, origin: d.origin === 'own' ? 'own' : 'edited', original: d.original ?? { ru: d.ru, en: d.en } }; docs.set(id, next); versions.set(id, [{ ...next, versionId: uid(), at: Date.now(), title: ru.title, action: 'save' }, ...(versions.get(id) ?? [])]); changed([id]); return copy(next); },
-  createNote: async ({ ru, en, category, kind, tags = [], links = [], sources = [] }) => { const id = `own-${notes.size}`; notes.set(id, { id, title: ru.title, category, kind, tags, links, sources, body: ru.body, ru }); docs.set(id, { id, category, kind, tags, links, sources, ru, en: en ?? { title: '', body: '' }, stale: !en, origin: 'own', baseChanged: false }); changed([id]); return doc(id)!; },
-  removeNote: async (id) => { notes.delete(id); changed([id]); },
-  resetNote: async (id) => { docs.delete(id); changed([id]); return doc(id)!; },
-  changedNotes: async () => (mode === 'empty' ? [] : [...docs.values()].filter((d) => d.origin !== 'builtin').map((d) => ({ id: d.id, title: d.ru.title, origin: d.origin as 'edited' | 'own', stale: d.stale, baseChanged: d.baseChanged, at: now - HOUR }))),
-  removedNotes: async () => (mode === 'empty' ? [] : [{ id: 'old-rule', title: 'Не ставь иконки без подписей' }]),
-  noteVersions: async (id) => (versions.get(id) ?? []).map(({ versionId, at, title, action }) => ({ versionId, at, title, action })),
+  noteCategories: async () => categories(),
+  saveNote: async ({ id, text }) => { if (!/^---\n[\s\S]*\n---/.test(text)) throw new Error("Error invoking remote method 'note:save': Error: В начале нужны поля между ---: name и description."); const next = saved(id, text, docs.get(id)); docs.set(id, next); versions.set(id, [{ versionId: uid(), at: Date.now(), title: next.title, action: 'save', text }, ...(versions.get(id) ?? [])]); changed([id]); return copy(next); },
+  createNote: async ({ category, text }) => { const id = `${category}/${/^name:\s*(.+)$/m.exec(text)?.[1] ?? 'skill'}`; docs.set(id, saved(id, text)); changed([id]); return doc(id)!; },
+  removeNote: async (id) => { removed.set(id, docs.get(id)!); docs.delete(id); changed([id]); },
+  resetNote: async (id) => { const d = removed.get(id) ?? docs.get(id)!; removed.delete(id); docs.set(id, { ...d, text: d.original ?? d.text, original: undefined, origin: 'builtin', issues: [] }); changed([id]); return doc(id)!; },
+  changedNotes: async () => [...docs.values()].flatMap((d) => (d.origin === 'builtin' ? [] : [{ id: d.id, title: d.title, origin: d.origin, baseChanged: d.baseChanged, at: now - HOUR }])),
+  removedNotes: async () => [...removed.values()].map(({ id, title }) => ({ id, title })),
+  noteVersions: async (id) => (versions.get(id) ?? []).map(({ text: _t, ...v }) => v),
   noteVersion: async ({ id, versionId }) => copy(versions.get(id)!.find((v) => v.versionId === versionId)!),
-  restoreNote: async ({ id, versionId }) => { const v = versions.get(id)!.find((x) => x.versionId === versionId)!; docs.set(id, { ...doc(id)!, ru: v.ru, en: v.en, stale: v.stale }); changed([id]); return doc(id)!; },
-  translateNote: async ({ ru }) => { await wait(900); const d = [...docs.values()].find((x) => x.ru.title === ru.title); return { title: d?.en.title || 'Translated title', body: (d?.en.body || '## Rule\nTranslated text.').replace('32, 48.', '32, 48, 64.') }; },
-  cancelTranslate: async () => {},
+  restoreNote: async ({ id, versionId }) => { const v = versions.get(id)!.find((x) => x.versionId === versionId)!; docs.set(id, saved(id, v.text, docs.get(id))); changed([id]); return doc(id)!; },
   proposals: async () => copy(proposals),
-  acceptProposal: async ({ proposalId }) => { const p = proposals.find((x) => x.id === proposalId)!; proposals = proposals.filter((x) => x !== p); if (!notes.has(p.noteId)) notes.set(p.noteId, { id: p.noteId, title: p.ru!.title, ...p.meta, body: p.ru!.body, ru: p.ru! }); changed([p.noteId]); return doc(p.noteId)!; },
+  acceptProposal: async ({ proposalId, text }) => { const p = proposals.find((x) => x.id === proposalId)!; proposals = proposals.filter((x) => x !== p); docs.set(p.noteId, saved(p.noteId, text ?? p.text, docs.get(p.noteId))); changed([p.noteId]); return doc(p.noteId)!; },
   rejectProposal: async (id) => { proposals = proposals.filter((p) => p.id !== id); changed([]); },
   onKnowledge: (f) => { listeners.knowledge.push(f); },
   skills: async () => ({ skills: skills.map((s) => copy(s.skill)), settings: { auto: false, askAlways: [] } }),

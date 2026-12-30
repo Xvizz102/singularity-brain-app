@@ -6,7 +6,7 @@ import type { CameraMode, GalaxyHandle, Insets, Look, Quality, SceneAgent } from
 import { agentsScreen } from './ui/agents';
 import { CameraBar } from './ui/camera';
 import { ChatPanel } from './ui/chat';
-import { $, act, agentColor, brain, h, icon, notesCount, shortcut } from './ui/dom';
+import { $, act, agentColor, brain, h, icon, skillsCount, shortcut } from './ui/dom';
 import { ModelPicker } from './ui/models';
 import { renderNote } from './ui/note';
 import { indexNotes } from './ui/notes';
@@ -23,7 +23,7 @@ import { initUpdates, updateNotice } from './ui/updates';
 import { type Context, type View, Views } from './ui/views';
 import { welcome } from './ui/welcome';
 import { commandsScreen, editsScreen } from './ui/work';
-import { World } from './world';
+import { skillOf, World } from './world';
 import './style.css';
 
 const stored = <T>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') as T; } catch { return fallback; } };
@@ -117,7 +117,7 @@ function onRead(ids: string[], by?: Id): void {
   else galaxy?.read(ids);
   // Подсветка приглушает остальные заметки, поэтому её зажигает только открытый агент и его дети.
   if (by && !world.path(by).some((a) => a.id === agentId)) return;
-  for (const id of ids) read.add(id);
+  for (const id of ids) read.add(skillOf(id));
   light();
 }
 
@@ -142,9 +142,9 @@ function notices(): void {
   const known = errors.join('\n');
   const list: HTMLElement[] = [];
   if (!graph.nodes.length) {
-    list.push(h('section', { class: 'blank' }, h('h2', {}, 'В базе пока нет заметок'),
-      h('p', {}, 'Создайте первую заметку или выберите папку, где лежат готовые.'),
-      h('div', { class: 'row' }, act('plus', 'Создать заметку', () => views.go({ name: 'notes', create: true }), 'primary'), action('Выбрать папку…', () => void chooseBase(false)), action('Перечитать файлы', () => void reload()))));
+    list.push(h('section', { class: 'blank' }, h('h2', {}, 'База пуста'),
+      h('p', {}, 'Создайте первый скилл или выберите папку, где лежат готовые.'),
+      h('div', { class: 'row' }, act('plus', 'Создать скилл', () => views.go({ name: 'notes', create: true }), 'primary'), action('Выбрать папку…', () => void chooseBase(false)), action('Перечитать файлы', () => void reload()))));
   }
   if (flat && graph.nodes.length) list.push(h('p', { class: 'chip' }, icon('alert'), 'Видеокарта не дала запустить 3D, поэтому база показана списком.'));
   if (known && known !== dismissed) {
@@ -152,7 +152,7 @@ function notices(): void {
       action('Показать', () => void settings.open('base')), action('Скрыть', () => { dismissed = known; notices(); })));
   }
   if (!hits && read.size) {
-    list.push(h('p', { class: 'chip' }, icon('eye'), `Агент смотрел: ${notesCount(read.size)}`, action('Погасить', () => { read.clear(); light(); })));
+    list.push(h('p', { class: 'chip' }, icon('eye'), `Агент прочитал: ${skillsCount(read.size)}`, action('Погасить', () => { read.clear(); light(); })));
   }
   const update = updateNotice(notices);
   if (update) list.push(update);
@@ -178,11 +178,11 @@ async function chooseBase(builtIn: boolean): Promise<void> {
 let noteRun = 0;
 async function showNote(id: string | null, fly = true): Promise<void> {
   const run = ++noteRun;
-  const note = id ? await brain.note(id) : null;
+  const note = id ? await brain.noteDoc(skillOf(id)) : null;
   if (run !== noteRun) return;
   const wasOpen = openNote;
   openNote = note?.id ?? null;
-  if (note) renderNote(note);
+  if (note) renderNote(note, world, (agent) => void openAgent(agent), id !== note.id ? id! : undefined);
   panels.setNote(Boolean(note));
   if (note && fly) galaxy?.focus(note.id);
   if (!note && fly && wasOpen) galaxy?.reset();
@@ -249,6 +249,7 @@ const chat = new ChatPanel(world, picker, {
   remove: (id) => void removeAgent(id),
   crew: () => goto({ name: 'agents' }),
   limit: () => views.go({ name: 'project', focus: 'limit' }),
+  create: () => createProject(),
 });
 const badges: Badges = { proposals: 0, skills: 0 };
 const context: Context = {
@@ -287,6 +288,8 @@ const countSkills = () => brain.skills().then(({ skills }) => context.badges({ s
 brain.onAgent((e) => {
   world.apply(e);
   if (e.type === 'read') onRead(e.ids, e.agentId);
+  // Огоньки между кораблями: только картинка, модели о них не знают.
+  if (e.type === 'signal' && camera.ships) galaxy?.signal(e.from, e.to);
 });
 brain.onRead((ids) => onRead(ids));
 brain.onPack((e) => {
@@ -306,7 +309,7 @@ const commands = (): Command[] => {
   return [
     ...(here ? [{ title: 'Новый тред', hint: here.name, icon: 'plus' as const, run: () => createThread() }] : []),
     { title: 'Новый проект', icon: 'folder', run: createProject },
-    { title: 'Новая заметка', icon: 'edit', run: () => goto({ name: 'notes', create: true }) },
+    { title: 'Новый скилл в базе', icon: 'edit', run: () => goto({ name: 'notes', create: true }) },
     ...(busy ? [{ title: 'Остановить всех агентов', hint: `Заняты: ${busy}`, icon: 'stop' as const, run: () => void brain.stopAll() }] : []),
     { title: 'Показать галактику', hint: `${shortcut('1')}`, icon: 'orbit', run: () => goto({ name: 'galaxy' }) },
     ...(here ? [
@@ -315,8 +318,8 @@ const commands = (): Command[] => {
       { title: 'Команды и их вывод', hint: shortcut('4'), icon: 'terminal' as const, run: () => goto({ name: 'commands' }) },
       { title: 'Настройки проекта', hint: shortcut('5'), icon: 'sliders' as const, run: () => goto({ name: 'project' }) },
     ] : []),
-    { title: 'Предложения и свои заметки', icon: 'book', run: () => goto({ name: 'notes' }) },
-    { title: 'Скиллы', icon: 'spark', run: () => goto({ name: 'skills' }) },
+    { title: 'База: ветки, предложения, правки', icon: 'book', run: () => goto({ name: 'notes' }) },
+    { title: 'Свои скиллы', icon: 'spark', run: () => goto({ name: 'skills' }) },
     { title: 'Найти или добавить плагин', icon: 'plug', run: () => goto({ name: 'plugins' }) },
     { title: 'Форма и центр галактики', icon: 'orbit', run: () => void settings.open('view') },
     { title: 'Модели и ключи', icon: 'key', run: () => void settings.open('models') },
@@ -333,7 +336,7 @@ const palette = new Palette(world, {
 });
 
 // --- Настройки ---
-const baseInfo = () => ({ notes: graph.nodes.length, categories: graph.categories.length, errors });
+const baseInfo = () => ({ notes: graph.nodes.filter((n) => n.kind === 'skill').length, categories: graph.categories.length, errors });
 const settings = new SettingsDialog(picker, {
   base: baseInfo, reload, chooseBase, quality,
   speed: () => camera.speed,
@@ -383,6 +386,7 @@ mount();
 views.go({ name: 'galaxy' });
 void initUpdates(notices);
 world.load(await brain.projects(), await brain.agents(), await brain.approvals());
+world.addSwarms((await Promise.all(world.projects.map((p) => brain.swarms(p.id).catch(() => [])))).flat());
 const last = world.agents.get(localStorage.getItem('agent') ?? '');
 if (last && !world.project(last.projectId)?.archived) await openAgent(last.id);
 else settle();

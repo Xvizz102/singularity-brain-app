@@ -1,9 +1,11 @@
-import { diffWordsWithSpace, structuredPatch } from 'diff';
+import { diffArrays, structuredPatch } from 'diff';
 
 export interface Line { kind: 'same' | 'add' | 'del'; text: string; old?: number; now?: number; parts?: { text: string; hit: boolean }[] }
 export interface FileDiff { hunks: Line[][]; added: number; removed: number; /** Слишком велик, чтобы сравнивать. */ huge?: boolean }
 
 const LIMIT = 400_000;
+/** Свои слова: встроенные в diff кончаются на латинице, и русский текст рассыпался бы по буквам. */
+const WORDS = /[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu;
 
 /** Построчная разница с тремя строками вокруг. В парных строках отмечены изменённые слова. */
 export function diffLines(before: string, after: string): FileDiff {
@@ -35,9 +37,9 @@ function pair(lines: Line[]): void {
     if (dels && dels === adds) for (let k = 0; k < dels; k++) {
       const a = lines[i + k], b = lines[i + dels + k];
       if (a.text.length + b.text.length > 4000) continue;
-      const words = diffWordsWithSpace(a.text, b.text), same = words.filter((w) => !w.added && !w.removed).reduce((n, w) => n + w.value.length, 0);
+      const words = diffArrays(a.text.match(WORDS) ?? [], b.text.match(WORDS) ?? []).map((w) => ({ ...w, value: w.value.join('') })), same = words.filter((w) => !w.added && !w.removed).reduce((n, w) => n + w.value.length, 0);
       // Если общего почти нет, подсветка слов только мешает.
-      if (same * 3 < Math.max(a.text.length, b.text.length)) continue;
+      if (same * 2 < Math.max(a.text.length, b.text.length)) continue;
       a.parts = words.filter((w) => !w.added).map((w) => ({ text: w.value, hit: Boolean(w.removed) }));
       b.parts = words.filter((w) => !w.removed).map((w) => ({ text: w.value, hit: Boolean(w.added) }));
     }

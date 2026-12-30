@@ -1,8 +1,9 @@
 import type { AgentInfo, ModelRef, PermissionMode, Project } from '../../shared/agents';
 import type { ProjectPatch } from '../../shared/ipc';
-import { act, brain, errorText, h, icon, stateMark, tokens } from './dom';
+import { act, brain, errorNode, h, icon, stateMark, tokens } from './dom';
 import { modelText } from './models';
 import { field } from './settings';
+import { modeSwitch, plainSwarm, swarmFields } from './swarm';
 import { type Factory, head } from './views';
 
 const MODES: { id: PermissionMode; title: string; text: string }[] = [
@@ -14,7 +15,7 @@ const MODES: { id: PermissionMode; title: string; text: string }[] = [
 /** Всё о проекте на одном экране. Поля сохраняются сами, когда из них выходят. */
 export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) => {
   let saved = 0, run = 0;
-  const status = h('p', { class: 'state good', role: 'status' });
+  const status = h('div', { class: 'state good', role: 'status' });
 
   async function draw(): Promise<void> {
     const mine = ++run;
@@ -38,12 +39,13 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
       return next;
     } catch (e) {
       status.className = 'state bad';
-      status.textContent = `Не сохранилось. ${errorText(e)}`;
+      status.replaceChildren(errorNode(e, 'Не сохранилось.'));
       return p;
     }
   }
 
   function render(p: Project, servers: string[]): void {
+    const swarm = p.swarm ?? plainSwarm;
     const redraw = (next: Project | null) => { if (next) { context.world.setProject(next); render(next, servers); } };
     const text = (key: 'name' | 'instructions' | 'memory', control: HTMLInputElement | HTMLTextAreaElement) => {
       control.value = p[key];
@@ -83,6 +85,10 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
         h('section', {}, h('h2', {}, 'Модели для новых агентов'),
           h('div', { class: 'pairs' }, h('span', {}, 'Координатор'), model('coordinator'), h('span', {}, 'Треды и субагенты'), model('worker')),
           h('p', { class: 'soft' }, 'Модель уже созданного агента меняется под полем ввода в его чате.')),
+        h('section', {}, h('h2', {}, 'Режим роя'),
+          h('p', { class: 'soft' }, 'Крупную задачу координатор делит между несколькими агентами. Каждый правит только свои файлы и тратит свои токены. Режим можно сменить у поля ввода для одного сообщения.'),
+          modeSwitch(swarm.on, (on) => void save(p, { swarm: { ...swarm, on } }).then(redraw)),
+          swarm.on && h('div', { class: 'swarm-set' }, ...swarmFields('project-swarm', swarm, (next) => void save(p, { swarm: next }).then((saved) => { p = saved; })))),
         h('section', {}, h('h2', {}, 'Что можно без вопросов'), h('fieldset', {}, h('legend', { class: 'sr' }, 'Режим разрешений'), ...modes)),
         h('section', {}, h('h2', {}, 'MCP-серверы'), ...(tools.length ? tools : [h('p', { class: 'soft' }, 'Подключённых серверов нет. Их добавляют в общих настройках.')])),
         spending(p),
@@ -108,7 +114,7 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
 
   async function remove(p: Project): Promise<void> {
     // Спрашивает и может отказать главный процесс, поэтому итог проверяем по списку.
-    try { await brain.deleteProject(p.id); } catch (e) { status.className = 'state bad'; status.textContent = errorText(e); return; }
+    try { await brain.deleteProject(p.id); } catch (e) { status.className = 'state bad'; status.replaceChildren(errorNode(e)); return; }
     if ((await brain.projects()).some((x) => x.id === p.id)) return;
     context.world.removeProject(p.id);
     context.go({ name: 'galaxy' });

@@ -51,6 +51,7 @@ export function mountList(el: HTMLElement, graph: Graph, on: GalaxyEvents, inset
     setAgents: () => {},
     agentRead: () => {},
     focusAgent: () => {},
+    signal: () => {},
     setGraph,
     setInsets,
     dispose: () => root.remove(),

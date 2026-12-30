@@ -1,4 +1,4 @@
-import type { World } from '../world';
+import { skillOf, type World } from '../world';
 import { $, brain, h, icon, type IconName, iconButton, kindMark, stateMark, STATES } from './dom';
 import { noteRef } from './notes';
 
@@ -20,10 +20,10 @@ export function score(query: string, text: string): number {
 const best = <T>(query: string, list: T[], text: (x: T) => string, max: number): T[] =>
   list.map((x) => ({ x, n: score(query, text(x)) })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n).slice(0, max).map((r) => r.x);
 
-/** Ctrl+K: проекты, треды, заметки, скиллы и действия в одном поле. Найденные заметки светятся в галактике. */
+/** Ctrl+K: проекты, треды, скиллы и действия в одном поле. Найденное в базе светится в галактике. */
 export class Palette {
   private dialog = $<HTMLDialogElement>('palette');
-  private input = h('input', { type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'found', 'aria-autocomplete': 'list', 'aria-label': 'Найти или перейти', placeholder: 'Проект, тред, заметка, скилл или действие', autocomplete: 'off', spellcheck: false });
+  private input = h('input', { type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'found', 'aria-autocomplete': 'list', 'aria-label': 'Найти или перейти', placeholder: 'Проект, тред, скилл или действие', autocomplete: 'off', spellcheck: false });
   private list = h('div', { id: 'found', role: 'listbox', 'aria-label': 'Найденное' });
   private status = h('p', { class: 'sr', role: 'status' });
   private items: Item[] = [];
@@ -75,8 +75,8 @@ export class Palette {
         ['Проекты', projects(best(q, world.projects, (p) => p.name, 5))],
         ['Треды и субагенты', best(q, threads, (a) => a.title, 6).map((a) => agentItem(a.id))],
         ['Действия', best(q, commands, (c) => c.title, 5).map(command)],
-        ['Заметки', found.slice(0, 8).map((n) => ({ key: `n-${n.id}`, title: n.title, hint: noteRef(n.id)?.category ?? n.category, mark: kindMark(n.kind), note: n.id, run: () => this.on.note(n.id) }))],
-        ['Скиллы', best(q, this.skills, (s) => `${s.name} ${s.description}`, 5).map((s) => ({ key: `s-${s.id}`, title: s.name, hint: s.description, mark: icon('spark'), run: () => this.on.skill(s.id) }))],
+        ['База', found.filter((n, i) => found.findIndex((x) => skillOf(x.id) === skillOf(n.id)) === i).slice(0, 8).map((n) => ({ key: `n-${n.id}`, title: noteRef(skillOf(n.id))?.title ?? n.title, hint: noteRef(n.id)?.category ?? n.category, mark: kindMark(n.kind), note: n.id, run: () => this.on.note(n.id) }))],
+        ['Свои скиллы', best(q, this.skills, (s) => `${s.name} ${s.description}`, 5).map((s) => ({ key: `s-${s.id}`, title: s.name, hint: s.description, mark: icon('spark'), run: () => this.on.skill(s.id) }))],
       ];
     }
     groups = groups.filter(([, items]) => items.length);

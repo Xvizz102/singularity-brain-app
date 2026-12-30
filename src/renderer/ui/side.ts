@@ -150,8 +150,8 @@ export class Side {
     }, icon(glyph), h('span', {}, text), badge > 0 && h('b', { title: hint }, String(badge)));
     const settings = h('button', { type: 'button', id: 'open-settings', 'data-key': 'settings', title: `Настройки (${shortcut(',')})`, on: { click: this.on.settings } }, icon('settings'), h('span', {}, 'Настройки'));
     $('places').replaceChildren(
-      place('notes', 'book', 'Заметки', this.badges.proposals, 'Предложения агентов'),
-      place('skills', 'spark', 'Скиллы', this.badges.skills, 'Ждут решения'),
+      place('notes', 'book', 'База', this.badges.proposals, 'Предложения агентов'),
+      place('skills', 'spark', 'Свои скиллы', this.badges.skills, 'Ждут решения'),
       place('plugins', 'plug', 'Плагины'), settings);
   }
 }

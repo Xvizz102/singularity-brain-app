@@ -1,6 +1,6 @@
 import type { Assessment, Candidate, Ecosystem, InstallPlan, InstallRecord, InstallTarget, PackDiff, PackEvent, PackInfo, RepoContents, RepoPreview } from '../../shared/packs';
 import { renderMarkdown } from '../markdown';
-import { act, brain, errorText, h, icon, plural, when } from './dom';
+import { act, brain, errorNode, h, icon, plural, when } from './dom';
 import { blank, type Factory, head } from './views';
 
 const SOURCES: Record<Ecosystem, string> = { github: 'GitHub', npm: 'npm', pypi: 'PyPI', crates: 'crates.io', mcp: 'реестр MCP', godot: 'Godot Asset Library' };
@@ -30,7 +30,7 @@ const pair = (name: string, value: Node | string) => [h('span', { class: 'soft' 
 
 type Stage =
   | { at: 'home' } | { at: 'compare'; list: Assessment[] } | { at: 'preview'; repo: RepoPreview }
-  | { at: 'plan'; plan: InstallPlan; stage?: Extract<PackEvent, { type: 'install' }>['stage']; message?: string }
+  | { at: 'plan'; plan: InstallPlan; stage?: Extract<PackEvent, { type: 'install' }>['stage']; message?: string | Node }
   | { at: 'pack'; pack: PackInfo; notes: Awaited<ReturnType<typeof brain.packNotes>>; update?: { preview: RepoPreview; diff: PackDiff } | null };
 
 /** Поиск, изучение репозиториев и установка в папку проекта. Подтверждает установку окно приложения, а не эта страница. */
@@ -39,8 +39,8 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
   let query = view.url ?? '', where = '', results: { candidates: Candidate[]; failed: string[] } | undefined;
   let packs: PackInfo[] = [], history: InstallRecord[] = [];
   const chosen = new Set<Candidate>();
-  const status = h('p', { class: 'state', role: 'status' });
-  const say = (text: string, cls = '') => { status.className = `state ${cls}`; status.textContent = text; };
+  const status = h('div', { class: 'state', role: 'status' });
+  const say = (text: string | Node, cls = '') => { status.className = `state ${cls}`; status.replaceChildren(text); };
   const show = (next: Stage) => { stage = next; render(); el.querySelector('.scroll')?.scrollTo(0, 0); el.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); };
   const home = (text = 'К поиску') => act('back', text, () => { say(''); show({ at: 'home' }); });
 
@@ -58,7 +58,7 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
     } catch (e) {
       if (mine !== search) return;
       busy = undefined;
-      say(errorText(e), 'bad');
+      say(errorNode(e), 'bad');
     }
     render();
   }
@@ -85,13 +85,13 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
     if (!p?.folder) { say('Ставить некуда: у проекта нет папки. Выберите её на экране «Проект».', 'bad'); return; }
     void work('Составляю план установки', () => brain.planInstall({ projectId: p.id, target: t }), (made) => show({ at: 'plan', plan: made }));
   }
-  const openPack = async (pack: PackInfo) => { try { show({ at: 'pack', pack, notes: await brain.packNotes(pack.id) }); } catch (e) { say(errorText(e), 'bad'); } };
+  const openPack = async (pack: PackInfo) => { try { show({ at: 'pack', pack, notes: await brain.packNotes(pack.id) }); } catch (e) { say(errorNode(e), 'bad'); } };
 
   const loading = () => busy && h('div', { class: 'ask calm', role: 'status' }, h('span', { class: 'spin' }), h('p', {}, busy.text), busy.id && h('button', { type: 'button', on: { click: () => { void brain.cancelPlugins(busy!.id!); search++; busy = undefined; render(); } } }, 'Отменить'));
   const contents = (f: RepoContents) => [...(f.skills.length ? pair('Скиллы', list(f.skills)) : []), ...(f.mcp.length ? pair('MCP-серверы', list(f.mcp)) : []), ...(f.godot.length ? pair('Плагин Godot', list(f.godot, true)) : []), ...(f.packages.length ? pair('Пакеты', list(f.packages, true)) : []), ...(f.scripts.length ? pair('Скрипты', list(f.scripts, true)) : [])];
   const actions = (c: Candidate) => {
     const t = target(c), repo = c.repo && isRepo(c.repo) ? c.repo : undefined;
-    return h('div', { class: 'row' }, t && act('down', 'План установки', () => plan(t)), repo && act('eye', 'Изучить репозиторий', () => void preview(repo)), (c.url ?? c.repo) && h('a', { href: c.url ?? c.repo }, 'Открыть страницу'));
+    return h('div', { class: 'row' }, t && act('list', 'План установки', () => plan(t)), repo && act('eye', 'Изучить репозиторий', () => void preview(repo)), (c.url ?? c.repo) && h('a', { href: c.url ?? c.repo }, 'Открыть страницу'));
   };
 
   function render(): void {
@@ -130,7 +130,7 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
           bar, h('ul', { class: 'cards' }, ...results.candidates.map(card))),
         packs.length > 0 && h('section', {}, h('h2', {}, 'Добавленные наборы'), h('ul', { class: 'lines' }, ...packs.map((p) => h('li', {}, h('button', { type: 'button', class: 'line', on: { click: () => void openPack(p) } }, icon('folder'), h('span', {}, h('b', {}, p.name), h('small', {}, `${p.found.kinds.map((k) => KINDS[k]).join(', ') || 'код и документация'}. ${p.projects ? `Проекты: ${p.projects.map((id) => context.world.project(id)?.name ?? id).join(', ') || 'ни одного'}` : 'Во всех проектах'}`))), p.scriptsAllowed && h('span', { class: 'tag warn' }, 'скрипты разрешены'))))),
         history.length > 0 && h('section', {}, h('h2', {}, `Поставлено в «${context.project()?.name}»`), h('ul', { class: 'lines' }, ...history.map((r) => h('li', {}, h('div', { class: 'line' }, icon('plug'), h('span', {}, h('b', {}, `${r.plan.name} ${r.plan.version}`), h('small', {}, `${when(r.at)}. Изменено: ${r.plan.changes.slice(0, 3).join(', ')}${r.plan.changes.length > 3 ? ` и ещё ${r.plan.changes.length - 3}` : ''}`))),
-          act('undo', 'Откатить', () => void brain.rollbackInstall(r.id).then(draw, (e) => say(errorText(e), 'bad'))))))),
+          act('undo', 'Откатить', () => void brain.rollbackInstall(r.id).then(draw, (e) => say(errorNode(e), 'bad'))))))),
         !results && !busy && !packs.length && !history.length && blank('plug', 'Пока ничего не добавлено', 'Вставьте адрес репозитория на GitHub, и приложение покажет, что внутри: скиллы, серверы, плагины. Агент тоже умеет искать: попросите его в чате.')),
     ];
   }
@@ -155,7 +155,7 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
         !repo.found.kinds.length && h('p', { class: 'soft' }, 'Скиллов, серверов и плагинов не нашлось. Набор всё равно пригодится: агенты смогут читать код и документацию.')),
       h('section', {}, h('h2', {}, 'Что будет, если добавить'), h('p', {}, `Файлы лягут в папку приложения, в проект ничего не попадёт.${skills ? ` Агенты сразу получат ${plural(skills, 'скилл', 'скилла', 'скиллов')}.` : ''} Скрипты из набора останутся запрещены.`),
         h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', disabled: Boolean(busy), on: { click: () => void add() } }, 'Добавить набор'),
-          repo.found.godot.length > 0 && act('down', 'План установки в проект', () => plan({ stack: 'godot', name: repo.url })))))];
+          repo.found.godot.length > 0 && act('list', 'План установки в проект', () => plan({ stack: 'godot', name: repo.url })))))];
   }
 
   function planScreen(s: Extract<Stage, { at: 'plan' }>): HTMLElement[] {
@@ -168,7 +168,7 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
         const ok = await brain.runInstall(p.id);
         if (!ok) s.stage = 'refused';
         else s.stage = 'done';
-      } catch (e) { s.stage = 'failed'; s.message = errorText(e); }
+      } catch (e) { s.stage = 'failed'; s.message = errorNode(e); }
       const project = context.project();
       if (project?.folder) history = await brain.installs(project.id);
       if (stage === s) render();
@@ -178,7 +178,7 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
       ...part('Выполнит чужой код', p.scripts, 'При установке запустятся программы автора пакета. Ставьте, только если доверяете ему.'),
       ...part('Что изменится в проекте', p.changes), ...part('Что скачается', p.downloads), ...part('Какие команды запустятся', p.commands),
       p.notes.length > 0 && h('section', {}, h('h2', {}, 'Учтите'), list(p.notes)), h('p', { class: 'soft path' }, `Контрольная сумма: ${p.hash}`)),
-    h('footer', { class: 'foot' }, h('p', { class: `state ${s.stage === 'done' ? 'good' : s.stage === 'failed' ? 'bad' : ''}`, role: 'status' }, running && h('span', { class: 'spin' }), s.stage ? `${TEXT[s.stage]} ${s.message ?? ''}` : 'Пока ничего не изменено.'),
+    h('footer', { class: 'foot' }, h('div', { class: `state ${s.stage === 'done' ? 'good' : s.stage === 'failed' ? 'bad' : ''}`, role: 'status' }, running && h('span', { class: 'spin' }), s.stage ? `${TEXT[s.stage]} ` : 'Пока ничего не изменено.', s.message),
       h('div', { class: 'row' }, s.stage === 'done' || s.stage === 'refused' || s.stage === 'failed' ? home('Готово') : [
         h('button', { type: 'button', disabled: running, on: { click: () => { void brain.cancelInstall(p.id); show({ at: 'home' }); } } }, 'Не ставить'),
         h('button', { type: 'button', class: 'primary', disabled: running, on: { click: () => void start() } }, 'Установить…')].reduce((box, b) => (box.append(b), box), h('div', { class: 'row' }))))];
@@ -187,12 +187,12 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
   function packScreen(s: Extract<Stage, { at: 'pack' }>): HTMLElement[] {
     const { pack: p } = s;
     const set = (next: PackInfo) => { packs = packs.map((x) => (x.id === next.id ? next : x)); s.pack = next; render(); };
-    const guard = (job: Promise<PackInfo>) => void job.then(set, (e) => { say(errorText(e), 'bad'); render(); });
+    const guard = (job: Promise<PackInfo>) => void job.then(set, (e) => { say(errorNode(e), 'bad'); render(); });
     const projects = context.world.projects.filter((x) => !x.archived);
     const everywhere = h('input', { id: 'plugin-all', type: 'checkbox', checked: !p.projects, on: { change: () => guard(brain.setPackProjects({ id: p.id, projects: everywhere.checked ? null : projects.map((x) => x.id) })) } });
     const scripts = h('input', { id: 'plugin-scripts', type: 'checkbox', checked: p.scriptsAllowed, on: { change: () => guard(brain.allowPackScripts({ id: p.id, allow: scripts.checked })) } });
     const check = () => work('Проверяю обновление', () => brain.checkPack(p.id), (update) => { s.update = update; });
-    const remove = () => { if (confirm(`Удалить набор «${p.name}»? Вместе с ним пропадут его скиллы и заметки. Поставленное в проекты останется.`)) void brain.removePack(p.id).then(async () => { packs = await brain.packs(); say('Набор удалён.'); show({ at: 'home' }); }, (e) => say(errorText(e), 'bad')); };
+    const remove = () => { if (confirm(`Удалить набор «${p.name}»? Вместе с ним пропадут его скиллы и заметки. Поставленное в проекты останется.`)) void brain.removePack(p.id).then(async () => { packs = await brain.packs(); say('Набор удалён.'); show({ at: 'home' }); }, (e) => say(errorNode(e), 'bad')); };
     const diff = s.update?.diff;
     return [head(p.name, h('a', { href: p.url }, p.url), home('К плагинам'), h('button', { type: 'button', class: 'danger', on: { click: remove } }, 'Удалить набор')), h('div', { class: 'scroll sheet wide' }, status, loading(),
       h('section', {}, h('h2', {}, 'Что внутри'), h('div', { class: 'pairs' }, ...pair('Лицензия', p.found.license || 'Не найдена'), ...pair('Объём', `${plural(p.files, 'файл', 'файла', 'файлов')}, ${size(p.size)}`), ...contents(p.found))),
@@ -212,7 +212,7 @@ export const pluginsScreen: Factory = (el, context, view: { url?: string }) => {
     draw, switched: () => void draw(),
     leave: () => { if (busy?.id) void brain.cancelPlugins(busy.id); search++; return true; },
     pack(e) {
-      if (e.type === 'install' && stage.at === 'plan' && stage.plan.id === e.planId) { stage.stage = e.stage; stage.message = e.message; render(); }
+      if (e.type === 'install' && stage.at === 'plan' && stage.plan.id === e.planId) { stage.stage = e.stage; stage.message = e.message && errorNode(e.message); render(); }
       if (e.type === 'changed' && e.what !== 'skills' && stage.at === 'home' && !busy) void draw();
     },
   };

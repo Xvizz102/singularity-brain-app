@@ -25,7 +25,7 @@ export class Panels {
   constructor(private onChange: (insets: Insets) => void) {
     label($('show-chat'), 'chat', 'Открыть чат', shortcut('J'));
     $('show-chat').append('Чат');
-    label($('close-note'), 'close', 'Закрыть заметку', 'Esc');
+    label($('close-note'), 'close', 'Закрыть скилл', 'Esc');
     // Шапка чата перерисовывается, поэтому кнопку ловим на панели.
     $('chat').addEventListener('click', (e) => {
       if (!(e.target as HTMLElement).closest('[data-hide-chat]')) return;

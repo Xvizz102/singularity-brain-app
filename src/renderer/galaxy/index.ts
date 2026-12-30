@@ -839,7 +839,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     read,
     setCameraMode(mode) { setMode(mode, false); },
     getCameraMode: () => rig.mode,
-    setLook: () => {}, getLook: () => ({ shape: 'spiral', center: 'hole' }), setAgents: () => {}, agentRead: () => {}, focusAgent: () => {},
+    setLook: () => {}, getLook: () => ({ shape: 'spiral', center: 'hole' }), setAgents: () => {}, agentRead: () => {}, focusAgent: () => {}, signal: () => {},
     setCameraSpeed(k) { rig.sensitivity = Math.min(Math.max(k || 1, 0.1), 5); },
     setGraph,
     setInsets(next) { insets = next; reframe(); },

@@ -1,20 +1,21 @@
-import type { Agent, AgentInfo, Id } from '../../shared/agents';
+import type { Agent, AgentInfo, Id, SwarmSettings } from '../../shared/agents';
 import type { ChatMessage, ErrorKind } from '../../shared/types';
 import { renderMarkdown } from '../markdown';
 import type { World } from '../world';
-import { $, brain, copyButton, errorText, h, icon, iconButton, label, stateMark, STATES, tokens } from './dom';
+import { $, brain, copyButton, errorNode, h, icon, iconButton, label, stateMark, STATES, tokens } from './dom';
 import { explain, type ModelPicker, modelLabel, modelText } from './models';
 import { stepsBlock } from './steps';
+import { modeSwitch, plainSwarm, swarmFields, swarmLine } from './swarm';
 
 const box = $('messages');
 const input = $<HTMLTextAreaElement>('input');
 
 const EXAMPLES: Record<string, string[]> = {
   coordinator: ['Разбей задачу на треды и запусти их', 'Проверь форму входа: что сделать и чего избежать?', 'Дай чек-лист перед релизом'],
-  thread: ['Прочитай файлы проекта и предложи план', 'Найди в базе правила для этой задачи'],
+  thread: ['Прочитай файлы проекта и предложи план', 'Подбери скилл из базы для этой задачи'],
 };
 
-interface Hooks { settings(): void; open(id: Id): void; asked(id: Id): void; remove(id: Id): void; crew(): void; limit(): void }
+interface Hooks { settings(): void; open(id: Id): void; asked(id: Id): void; remove(id: Id): void; crew(): void; limit(): void; create(): void }
 
 /** Чат выбранного агента: координатора, треда или субагента. */
 export class ChatPanel {
@@ -22,6 +23,8 @@ export class ChatPanel {
   /** Отправлено, пока агент был занят: прочитает после текущего хода. */
   private queued = new Map<Id, string[]>();
   private drafts = new Map<Id, string>();
+  /** Разовый выбор режима у поля ввода. Нет записи: как в проекте. */
+  private modes = new Map<Id, SwarmSettings>();
   private liveNode: HTMLElement | null = null;
   private frame = 0;
   private stick = true;
@@ -111,12 +114,31 @@ export class ChatPanel {
     this.world.failures.delete(agent.id);
     this.stick = true;
     this.on.asked(agent.id);
+    const swarm = this.canSwarm(agent) ? this.mode(agent) : undefined;
+    this.modes.delete(agent.id);
     this.render();
     try {
-      await brain.sendTo({ agentId: agent.id, text });
+      await brain.sendTo({ agentId: agent.id, text, ...(swarm && { swarm }) });
     } catch (e) {
-      this.world.apply({ type: 'error', agentId: agent.id, kind: 'other', message: errorText(e) });
+      this.world.apply({ type: 'error', agentId: agent.id, kind: 'other', message: String((e as Error)?.message ?? e) });
     }
+  }
+
+  private canSwarm(agent: AgentInfo): boolean { return agent.role !== 'subagent' && agent.permission !== 'plan' && this.world.swarmOf(agent.id)?.state !== 'running'; }
+  private mode(agent: AgentInfo): SwarmSettings { return this.modes.get(agent.id) ?? this.world.project(agent.projectId)?.swarm ?? plainSwarm; }
+  /** Переключатель «Обычный / Рой» и строка настроек роя над полем. */
+  private swarm(agent: AgentInfo): void {
+    const can = this.canSwarm(agent), mode = this.mode(agent), row = $('swarm-row');
+    const set = (next: SwarmSettings) => { this.modes.set(agent.id, next); };
+    $('mode').hidden = !can;
+    row.hidden = !can || !mode.on;
+    // Пока человек печатает число, поле не пересоздаётся.
+    if ($('composer').querySelector('#mode :focus, #swarm-row :focus') && $('mode').dataset.on === String(mode.on)) return;
+    const focused = $('mode').contains(document.activeElement);
+    $('mode').dataset.on = String(mode.on);
+    $('mode').replaceChildren(modeSwitch(mode.on, (on) => { set({ ...this.mode(agent), on }); this.swarm(agent); }));
+    row.replaceChildren(...(mode.on ? swarmFields('swarm', mode, set) : []));
+    if (focused) $('mode').querySelector<HTMLElement>('[aria-pressed=true]')?.focus();
   }
 
   // --- Шапка, поле ввода и всё, что зависит от состояния ---
@@ -127,6 +149,7 @@ export class ChatPanel {
     this.crew(agent);
     this.attention(agent);
     this.buttons();
+    this.swarm(agent);
     $('model-button').replaceChildren(h('span', {}, ...modelText(agent.model)), icon('down'));
     $('model-button').title = 'Сменить модель этого агента';
     input.placeholder = agent.state === 'needs_you' && !this.world.approvalOf(agent.id) ? 'Ваш ответ агенту'
@@ -157,13 +180,15 @@ export class ChatPanel {
 
   /** Полоса над полем ввода: что нужно от человека. */
   private attention(agent: AgentInfo): void {
-    const approval = this.world.approvalOf(agent.id);
+    const approval = this.world.approvalOf(agent.id), hive = this.world.swarmOf(agent.id);
     const strip = (cls: string, title: string, text: string | Node, ...buttons: Node[]) =>
-      h('div', { class: `ask ${cls}`, role: 'status' }, h('div', {}, h('b', {}, title), h('p', {}, text)), ...buttons);
+      h('div', { class: `ask ${cls}`, role: 'status' }, h('div', {}, h('b', {}, title), h('p', {}, text)), buttons.length > 0 && h('div', { class: 'row' }, ...buttons));
     $('attention').replaceChildren(...(
       agent.state === 'needs_you' ? [approval
         ? strip('', 'Ждёт разрешения в системном окне', this.world.request(agent.id)!)
-        : strip('', 'Агент ждёт ответа', 'Напишите его в поле ниже, и работа продолжится.')]
+        : strip('', 'Агент ждёт ответа', this.world.questions.get(agent.id) ?? 'Напишите его в поле ниже, и работа продолжится.')]
+      : hive?.state === 'running' && hive.leadId === agent.id ? [strip('calm', 'Рой работает', swarmLine(this.world, hive), h('button', { type: 'button', on: { click: this.on.crew } }, 'Кто что делает'), h('button', { type: 'button', class: 'danger', on: { click: () => void brain.stopSwarm(hive.id) } }, 'Стоп'))]
+      : agent.state === 'failed' && !this.world.failures.has(agent.id) ? [strip('calm', 'Прервался из-за ошибки', 'Переписка сохранена, можно попробовать ещё раз.', h('button', { type: 'button', on: { click: () => void brain.resumeAgent(agent.id) } }, 'Продолжить'))]
       : agent.state === 'stopped' ? [strip('calm', 'Остановлен', 'Переписка сохранена, можно продолжить с того же места.', h('button', { type: 'button', on: { click: () => void brain.resumeAgent(agent.id) } }, 'Продолжить'))]
       : []));
   }
@@ -173,7 +198,7 @@ export class ChatPanel {
     const info = this.info, working = Boolean(info && (info.state === 'working' || (info.state === 'needs_you' && this.world.approvalOf(info.id)) || (info.role !== 'coordinator' && this.world.pending(info)))), empty = !input.value.trim();
     $('stop').hidden = !(working && empty);
     $('send').hidden = working && empty;
-    $('composer').toggleAttribute('inert', !this.agent);
+    $('composer').hidden = !this.agent;
   }
 
   // --- Переписка ---
@@ -198,7 +223,9 @@ export class ChatPanel {
     const { agent } = this, info = this.info;
     if (!agent || !info) {
       for (const id of ['chat-bar', 'crew', 'attention']) $(id).replaceChildren();
-      box.replaceChildren(h('div', { class: 'empty' }, h('h2', {}, 'Агент не выбран'), h('p', {}, 'Выберите проект или тред в списке слева.')));
+      box.replaceChildren(this.world.projects.length
+        ? h('div', { class: 'empty' }, h('h2', {}, 'Агент не выбран'), h('p', {}, 'Выберите проект или тред в списке слева.'))
+        : h('div', { class: 'empty' }, h('h2', {}, 'Начните с проекта'), h('p', {}, 'Опишите задачу, а координатор разделит её между агентами. Их работа будет видна здесь и в галактике.'), h('button', { type: 'button', class: 'primary', on: { click: this.on.create } }, 'Создать проект')));
       return this.buttons();
     }
     const failure = this.world.failures.get(agent.id), working = info.state === 'working';
@@ -243,17 +270,21 @@ export class ChatPanel {
   private failure(f: { kind: ErrorKind; message: string }, agent: AgentInfo): HTMLElement {
     const again = (text: string, cls = '') => h('button', { type: 'button', class: cls, on: { click: () => { this.world.failures.delete(agent.id); this.render(); void brain.resumeAgent(agent.id); } } }, text);
     // Предел проекта и пауза это не лимит провайдера: сменой модели их не обойти.
-    if (f.kind === 'limit' && /предел токенов/i.test(f.message)) {
+    if (f.kind === 'project-limit') {
       const { input: read, output } = this.world.usage(agent.projectId), limit = this.world.project(agent.projectId)?.tokenLimit;
       return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, 'Проект потратил все токены'),
         h('p', {}, `Израсходовано ${tokens(read + output)}${limit ? ` при пределе ${tokens(limit)}` : ''}. Поднимите предел в настройках проекта, потом нажмите «Продолжить».`),
         h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', on: { click: this.on.limit } }, 'Поднять предел'), again('Продолжить')));
     }
-    if (f.kind === 'limit' && /без человека/.test(f.message)) {
+    if (f.kind === 'swarm-limit') {
+      return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, 'Рой потратил свой предел токенов'), h('p', {}, 'Сделанное сохранено. Чтобы доделать, поднимите предел роя у поля ввода и напишите ещё раз.'));
+    }
+    if (f.kind === 'paused') {
       return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, 'Агенты взяли паузу'), h('p', {}, 'Они долго работали без вас. Проверьте, туда ли всё идёт, и продолжите.'), h('div', { class: 'row' }, again('Продолжить', 'primary')));
     }
     const t = explain(f.kind, agent.model.provider, f.message);
-    return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, t.title), h('p', {}, t.text),
+    const plain = f.kind === 'other' ? errorNode(f.message) : t.text;
+    return h('div', { class: 'trouble', role: 'alert' }, h('b', {}, t.title), h('div', { class: 'why' }, plain),
       h('div', { class: 'row' },
         t.action === 'settings' && h('button', { type: 'button', class: 'primary', on: { click: this.on.settings } }, 'Открыть ключи'),
         t.action === 'models' && h('button', { type: 'button', class: 'primary', on: { click: () => $('model-button').click() } }, 'Выбрать модель'),
@@ -265,7 +296,7 @@ export class ChatPanel {
     return h('div', { class: 'empty' }, h('h2', {}, coordinator ? 'С чего начнём' : 'Тред готов к работе'),
       h('p', {}, coordinator
         ? 'Координатор ответит сам или раздаст работу тредам. Они появятся слева и полетят кораблями по галактике.'
-        : 'Опишите задачу. Агент возьмёт правила из базы и покажет каждый шаг.'),
+        : 'Опишите задачу. Агент возьмёт нужные скиллы из базы и покажет каждый шаг.'),
       ...(EXAMPLES[agent.role] ?? []).map((text) => h('button', { type: 'button', on: { click: () => this.suggest(text) } }, text)));
   }
 }

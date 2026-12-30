@@ -1,11 +1,15 @@
-import type { AgentEvent, AgentInfo, AgentState, Approval, FileEdit, Id, Project, Usage } from '../shared/agents';
+import type { AgentEvent, AgentInfo, AgentState, Approval, FileEdit, Id, Project, Swarm, Usage } from '../shared/agents';
 import type { ErrorKind, ToolStep } from '../shared/types';
 
 /** Ответ, который ещё пишется: в историю он попадёт, когда агент закончит ход. */
 export interface Live { text: string; steps: ToolStep[] }
 export interface Failure { kind: ErrorKind; message: string }
 /** list: проекты, агенты, запросы. live: текст и шаги агента. turn: ход начался или закончился, историю пора перечитать. */
-export type Change = { type: 'list' } | { type: 'live'; agentId: Id } | { type: 'turn'; agentId: Id } | { type: 'edits'; projectId: Id };
+export type Change = { type: 'list' } | { type: 'live'; agentId: Id } | { type: 'turn'; agentId: Id } | { type: 'edits'; projectId: Id } | { type: 'swarm'; swarmId: Id };
+/** Кто и когда открывал скилл с запуска приложения. */
+export interface Reader { at: number; sections: Set<string> }
+/** «shared/focus-ring#steps» → «shared/focus-ring» */
+export const skillOf = (id: string): string => id.split('#')[0];
 
 const RANK: Record<AgentState, number> = { needs_you: 0, working: 1, failed: 2, stopped: 2, idle: 2, done: 2 };
 const busy = (state: AgentState | undefined) => state === 'working' || state === 'needs_you';
@@ -17,6 +21,10 @@ export class World {
   approvals = new Map<Id, Approval>();
   live = new Map<Id, Live>();
   failures = new Map<Id, Failure>();
+  /** Вопрос, который агент задал человеку. */
+  questions = new Map<Id, string>();
+  swarms = new Map<Id, Swarm>();
+  readers = new Map<string, Map<Id, Reader>>();
   /** Когда агент начал текущий ход: из этого считается время работы. */
   since = new Map<Id, number>();
   private listeners = new Set<(change: Change) => void>();
@@ -33,6 +41,11 @@ export class World {
     this.approvals = new Map(approvals.map((a) => [a.id, a]));
     for (const a of agents) if (busy(a.state)) this.since.set(a.id, this.since.get(a.id) ?? a.updatedAt);
     this.emit({ type: 'list' });
+  }
+
+  addSwarms(list: Swarm[]): void {
+    for (const s of list) this.swarms.set(s.id, s);
+    if (list.length) this.emit({ type: 'list' });
   }
 
   setProject(project: Project): void {
@@ -59,8 +72,9 @@ export class World {
   }
 
   private forget(id: Id): void {
-    for (const map of [this.agents, this.live, this.failures, this.since]) map.delete(id);
+    for (const map of [this.agents, this.live, this.failures, this.since, this.questions]) map.delete(id);
     for (const a of this.approvals.values()) if (a.agentId === id) this.approvals.delete(a.id);
+    for (const s of this.swarms.values()) if (s.leadId === id) this.swarms.delete(s.id);
   }
 
   apply(e: AgentEvent): void {
@@ -68,6 +82,7 @@ export class World {
       case 'agent': {
         const before = this.agents.get(e.agent.id)?.state;
         this.agents.set(e.agent.id, e.agent);
+        if (e.agent.state !== 'needs_you' && before === 'needs_you') this.questions.delete(e.agent.id);
         if (busy(e.agent.state) && !busy(before)) { this.since.set(e.agent.id, Date.now()); this.failures.delete(e.agent.id); }
         if (!busy(e.agent.state)) this.since.delete(e.agent.id);
         this.emit({ type: 'list' });
@@ -83,7 +98,16 @@ export class World {
       case 'approval_done': this.approvals.delete(e.id); return this.emit({ type: 'list' });
       case 'error': this.failures.set(e.agentId, { kind: e.kind, message: e.message }); this.live.delete(e.agentId); return this.emit({ type: 'turn', agentId: e.agentId });
       case 'edit': return this.emit({ type: 'edits', projectId: (e.edit as FileEdit).projectId });
-      case 'read': return;
+      case 'read': return this.note(e.agentId, e.ids);
+      case 'question': this.questions.set(e.agentId, e.question); return this.emit({ type: 'list' });
+      case 'swarm': this.swarms.set(e.swarm.id, e.swarm); return this.emit({ type: 'list' });
+      case 'board': {
+        const swarm = this.swarms.get(e.swarmId);
+        if (!swarm || swarm.board.some((b) => b.id === e.entry.id)) return;
+        swarm.board = [...swarm.board, e.entry];
+        return this.emit({ type: 'swarm', swarmId: e.swarmId });
+      }
+      case 'signal': return;
     }
   }
 
@@ -93,7 +117,23 @@ export class World {
     return live;
   }
 
+  private note(agentId: Id, ids: string[]): void {
+    for (const id of ids) {
+      const skill = skillOf(id), readers = this.readers.get(skill) ?? new Map<Id, Reader>();
+      const mine = readers.get(agentId) ?? { at: 0, sections: new Set<string>() };
+      mine.at = Date.now();
+      if (id !== skill) mine.sections.add(id);
+      this.readers.set(skill, readers.set(agentId, mine));
+    }
+  }
+
   // --- Выборки ---
+  /** Рой, который ведёт этот агент или в котором он состоит: работающий важнее закончившего. */
+  swarmOf(agentId: Id): Swarm | undefined {
+    const mine = [...this.swarms.values()].filter((s) => s.leadId === agentId || s.members.some((m) => m.agentId === agentId));
+    return mine.find((s) => s.state === 'running') ?? mine.at(-1);
+  }
+  swarmsIn(projectId: Id): Swarm[] { return [...this.swarms.values()].filter((s) => s.projectId === projectId).reverse(); }
   project(id: Id | undefined): Project | undefined { return this.projects.find((p) => p.id === id); }
   inProject(id: Id): AgentInfo[] { return [...this.agents.values()].filter((a) => a.projectId === id); }
   coordinator(projectId: Id): AgentInfo | undefined { return this.inProject(projectId).find((a) => a.role === 'coordinator'); }
@@ -119,7 +159,7 @@ export class World {
   /** Сам свободен, но ждёт итогов от тех, кого создал. */
   pending(a: AgentInfo): boolean { return a.state === 'idle' && this.under(a.id).some((k) => busy(k.state)); }
   /** Суть запроса без «Агент «…»:» в начале: имя агента на экране и так рядом. */
-  request(agentId: Id): string | undefined { return this.approvalOf(agentId)?.summary.replace(/^Агент «.*?»: /, '').replace(/^./u, (c) => c.toUpperCase()); }
+  request(agentId: Id): string | undefined { return (this.approvalOf(agentId)?.summary ?? this.questions.get(agentId))?.replace(/^Агент «.*?»: /, '').replace(/^./u, (c) => c.toUpperCase()); }
   approvalOf(agentId: Id): Approval | undefined { return [...this.approvals.values()].find((a) => a.agentId === agentId); }
 
   usage(projectId: Id): Usage {

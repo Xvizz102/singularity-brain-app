@@ -72,6 +72,8 @@ export type GalaxyHandle = {
   agentRead(id: string, noteIds: string[]): void;
   /** Камера держит корабль, null отпускает. */
   focusAgent(id: string | null): void;
+  /** Огонёк от корабля к кораблю. null: к человеку, то есть к центру. */
+  signal(from: string, to: string | null): void;
   setGraph(g: Graph): void;
   /** Видимая часть окна: в неё вписывается общий вид и в её середину летит камера. */
   setInsets(insets: Insets): void;

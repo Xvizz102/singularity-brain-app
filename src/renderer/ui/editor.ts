@@ -1,277 +1,213 @@
-import type { LangText, NoteDoc, NoteProposal, NoteVersion } from '../../shared/knowledge-ipc';
-import { NOTE_KINDS, type NoteKind } from '../../shared/types';
+import type { NoteDoc, NoteIssue, NoteProposal, NoteVersion } from '../../shared/knowledge-ipc';
 import { renderMarkdown } from '../markdown';
-import { act, brain, errorText, h, icon, iconButton, KINDS, kindMark, plural, stateMark, when, whenFull } from './dom';
 import { diffView } from './diff';
-import { noteRef } from './notes';
+import { act, brain, errorNode, h, icon, iconButton, plural, skillsCount, stateMark, tokens, when, whenFull } from './dom';
+import { allRefs, noteRef } from './notes';
 import { field } from './settings';
 import { blank, type Context, type Factory, head, type Screen } from './views';
 
-const same = (a: LangText, b: LangText) => a.title.trim() === b.title.trim() && a.body.trim() === b.body.trim();
-const flat = (t: LangText) => `${t.title}\n\n${t.body.trim()}\n`;
-const EMPTY: LangText = { title: '', body: '' };
-const TEMPLATE = '## Правило\n\n\n## Почему\n\n\n## Хорошо\n\n\n## Плохо\n\n\n## Как проверить\n';
-const ACTIONS = { create: 'Создана', save: 'Сохранена', remove: 'Удалена', reset: 'Возвращён исходный вид', restore: 'Возвращена версия' };
+const ACTIONS = { create: 'Создан', save: 'Сохранён', remove: 'Удалён', reset: 'Возвращён исходный вид', restore: 'Возвращена версия' };
+/** Разделы из SKILL-TREE.md. Скилл читают модели, поэтому заготовка английская. */
+const template = (branch: string) => `---
+name: my-skill
+description: What it does and when to use it, in the third person.
+branch: ${branch}
+inputs: []
+sources: []
+---
+
+## Use when
+
+
+## Inputs
+
+
+## Stop reading
+
+
+## Steps
+1. 
+
+## Decisions
+
+
+## Do not
+
+
+## Example
+
+
+## Done when
+- [ ] 
+`;
+/** Заголовок с полями человеку удобнее видеть таблицей в тексте правки, а в предпросмотре он не нужен. */
+const bodyOf = (text: string) => text.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+const titleOf = (p: NoteProposal) => noteRef(p.noteId)?.title ?? /^name:\s*(.+)$/m.exec(p.text)?.[1] ?? p.noteId;
 
 export const notesScreen: Factory = (el, context, view: { edit?: string; create?: boolean; proposal?: string }) =>
   view.edit || view.create ? editor(el, context, view.edit) : view.proposal ? review(el, context, view.proposal) : overview(el, context);
 
-/** Поле на одном языке: заголовок, текст и предпросмотр. */
-function langField(name: string, start: LangText, changed: () => void) {
-  const title = h('input', { type: 'text', value: start.title, maxLength: 200, autocomplete: 'off', placeholder: 'Название', 'aria-label': `${name}: название`, class: 'note-name' });
-  const body = h('textarea', { value: start.body, placeholder: 'Текст в Markdown', 'aria-label': `${name}: текст`, spellcheck: true });
-  const shown = h('div', { class: 'markdown shown', hidden: true, tabIndex: 0 });
-  const view = h('button', { type: 'button', class: 'link', on: { click: () => preview(shown.hidden) } }, 'Как выглядит');
-  const preview = (on: boolean) => {
-    shown.hidden = !on;
-    body.hidden = on;
-    view.textContent = on ? 'Править текст' : 'Как выглядит';
-    if (on) shown.replaceChildren(renderMarkdown(body.value));
-    else body.focus();
-  };
-  for (const c of [title, body]) c.addEventListener('input', changed);
-  return {
-    title, body, view, nodes: [title, body, shown] as Node[],
-    get value(): LangText { return { title: title.value.trim(), body: body.value.trim() }; },
-    set value(next: LangText) { title.value = next.title; body.value = next.body; if (!shown.hidden) shown.replaceChildren(renderMarkdown(next.body)); },
-  };
-}
-
-/** Связи с другими заметками: чипы и поиск по базе. */
-function linksField(ids: string[], changed: () => void): { node: HTMLElement; readonly value: string[] } {
-  let links = [...ids], run = 0;
-  const chips = h('div', { class: 'links' }), found = h('div', { class: 'suggest', role: 'group', 'aria-label': 'Найденные заметки' });
-  const input = h('input', { type: 'text', autocomplete: 'off', spellcheck: false });
-  const draw = () => chips.replaceChildren(...links.map((id) => {
-    const ref = noteRef(id), title = ref?.title ?? id;
-    const chip = h('span', { class: 'chip-link' }, h('i'), title, iconButton('close', `Убрать связь: ${title}`, () => { links = links.filter((x) => x !== id); draw(); changed(); }));
-    chip.style.setProperty('--c', ref?.color ?? 'var(--edge)');
-    return chip;
-  }));
-  input.addEventListener('input', async () => {
-    const mine = ++run, q = input.value.trim(), hits = q ? await brain.search(q) : [];
-    if (mine !== run) return;
-    found.replaceChildren(...hits.filter((x) => !links.includes(x.id)).slice(0, 5).map((x) => h('button', { type: 'button', on: { click: () => { links.push(x.id); input.value = ''; found.replaceChildren(); draw(); changed(); input.focus(); } } }, kindMark(x.kind), x.title)));
-  });
+/** Markdown скилла и его вид рядом. На узком экране вид открывается вместо текста. */
+function textField(start: string, changed: () => void) {
+  const input = h('textarea', { value: start, spellcheck: false, 'aria-label': 'Текст скилла' });
+  const shown = h('div', { class: 'markdown shown', tabIndex: 0, role: 'region', 'aria-label': 'Как выглядит' });
+  let frame = 0;
+  const draw = () => shown.replaceChildren(renderMarkdown(bodyOf(input.value)));
+  input.addEventListener('input', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); changed(); });
+  // Tab остаётся переходом между полями, прокрутка вида идёт за текстом.
+  input.addEventListener('scroll', () => { shown.scrollTop = (input.scrollTop / Math.max(1, input.scrollHeight - input.clientHeight)) * (shown.scrollHeight - shown.clientHeight); });
   draw();
-  return { node: h('div', { class: 'linker' }, field('Связи', input, 'Начните писать название, чтобы связать заметки.'), found, chips), get value() { return links; } };
+  return { input, shown };
 }
+const issuesList = (issues: NoteIssue[]) => (issues.length ? h('details', { class: 'issues', open: issues.some((i) => i.level === 'error') }, h('summary', {}, icon('alert'), `Замечания проверки: ${issues.length}`), h('ul', { class: 'plain' }, ...issues.map((i) => h('li', { class: i.level }, i.text)))) : null);
 
 function editor(el: HTMLElement, context: Context, id: string | undefined): Screen {
-  let doc: NoteDoc | null = null, dirty = false, busy = '';
-  /** Что показано справа: английский текст, предложенный перевод или прошлая версия. */
-  let side: { kind: 'en' } | { kind: 'translation'; text: LangText } | { kind: 'history' } = { kind: 'en' };
-  const status = h('p', { class: 'state', role: 'status' });
-  const say = (text: string, cls = '') => { status.className = `state ${cls}`; status.textContent = text; };
-  const guard = async (job: () => Promise<void>) => { try { await job(); } catch (e) { say(errorText(e), 'bad'); } };
+  let doc: NoteDoc | null = null, dirty = false, history = false, saveKey: ((e: KeyboardEvent) => void) | undefined;
+  const status = h('div', { class: 'state', role: 'status' });
+  const say = (text: string | Node, cls = '') => { status.className = `state ${cls}`; status.replaceChildren(text); };
+  const guard = async (job: () => Promise<void>) => { try { await job(); } catch (e) { say(errorNode(e), 'bad'); } };
+  const back = () => act('back', 'К базе', () => context.go({ name: 'notes' }));
 
   async function draw(): Promise<void> {
-    const categories = await brain.noteCategories();
+    const branches = await brain.noteCategories();
     if (id) {
       doc = await brain.noteDoc(id);
-      if (!doc) return el.replaceChildren(head('Заметки нет', 'Её удалили или скрыли.', back()));
+      if (!doc) return el.replaceChildren(head('Скилла нет', 'Его удалили или скрыли.', back()));
     }
-    render(categories);
+    render(branches);
   }
-  const back = () => act('back', 'К заметкам', () => context.go({ name: 'notes' }));
 
-  function render(categories: { id: string; title: string }[]): void {
-    const start = doc ?? { ru: { title: '', body: TEMPLATE }, en: EMPTY, kind: 'do' as NoteKind, category: categories[0]?.id ?? '', tags: [], links: [], sources: [] };
-    const touch = () => { dirty = true; footer(); };
-    const ru = langField('Русский', start.ru, touch), en = langField('Английский', start.en, touch);
-    const kind = h('select', { on: { change: touch } }, ...NOTE_KINDS.map((k) => h('option', { value: k, selected: k === start.kind }, KINDS[k].title)));
-    const category = h('select', { on: { change: touch }, disabled: Boolean(doc) }, ...categories.map((c) => h('option', { value: c.id, selected: c.id === start.category }, c.title)));
-    const tags = h('input', { type: 'text', value: start.tags.join(', '), autocomplete: 'off', on: { input: touch } });
-    const sources = h('textarea', { rows: 2, value: start.sources.join('\n'), spellcheck: false, on: { input: touch } });
-    const links = linksField(start.links, touch);
-    const right = h('div', { class: 'lang' }), foot = h('footer', { class: 'foot' });
+  function render(branches: { id: string; title: string }[]): void {
+    const branch = h('select', { id: 'branch' }, ...branches.map((b) => h('option', { value: b.id }, b.title)));
+    const save = h('button', { type: 'button', class: 'primary', disabled: true, on: { click: () => void store() } }, doc ? 'Сохранить' : 'Создать скилл');
+    const text = textField(doc?.text ?? template(branches[0]?.id ?? 'shared'), () => { dirty = true; save.disabled = false; });
+    branch.addEventListener('change', () => { text.input.value = text.input.value.replace(/^branch:.*$/m, `branch: ${branch.value}`); });
+    const pane = h('div', { class: 'pane-side' });
 
-    /** Отстанет ли английский, если сохранить прямо сейчас. */
-    const enStale = () => (doc ? (!same(ru.value, doc.ru) || doc.stale) && same(en.value, doc.en) : !en.value.title || !en.value.body);
-    const list = (text: string, by: RegExp) => text.split(by).map((x) => x.trim()).filter(Boolean);
-
-    async function translate(): Promise<void> {
-      const text = ru.value, model = context.project()?.defaults.worker ?? context.picker.preferred;
-      if (!text.title || !text.body) { say('Сначала напишите название и текст на русском.', 'bad'); return; }
-      const requestId = crypto.randomUUID();
-      busy = requestId;
-      footer();
-      try {
-        const next = await brain.translateNote({ requestId, ru: text, provider: model.provider, model: model.model || 'default' });
-        if (busy !== requestId) return;
-        side = { kind: 'translation', text: next };
-        say('');
-      } catch (e) {
-        if (busy === requestId) say(`Перевод не получился. ${errorText(e)}`, 'bad');
-      } finally {
-        if (busy === requestId) busy = '';
-        footer();
-        aside();
-      }
-    }
-    async function save(): Promise<void> {
-      const texts = { ru: ru.value, en: en.value };
-      if (!texts.ru.title || !texts.ru.body) { say('Нужны русское название и текст.', 'bad'); (texts.ru.title ? ru.body : ru.title).focus(); return; }
-      const meta = { kind: kind.value as NoteKind, tags: list(tags.value, /,/), links: links.value, sources: list(sources.value, /\n/) };
-      // Если английский не меняли, он не отправляется: главный процесс сам пометит его устаревшим.
-      const withEn = texts.en.title && texts.en.body && !(doc && same(texts.en, doc.en)) ? { en: texts.en } : {};
+    async function store(): Promise<void> {
+      save.disabled = true;
       await guard(async () => {
-        const next = doc ? await brain.saveNote({ id: doc.id, ru: texts.ru, ...withEn, ...meta }) : await brain.createNote({ ru: texts.ru, ...withEn, ...meta, category: category.value });
+        const next = doc ? await brain.saveNote({ id: doc.id, text: text.input.value }) : await brain.createNote({ category: branch.value, text: text.input.value });
         doc = next;
         dirty = false;
         id = next.id;
-        render(categories);
-        say(next.stale ? 'Сохранено. Английский текст отстал: модели пока читают прежний.' : 'Сохранено на двух языках.', next.stale ? 'warn' : 'good');
+        render(branches);
+        say(next.issues.length ? 'Сохранено, но проверка нашла замечания.' : 'Сохранено. Агенты уже читают новый текст.', next.issues.length ? 'warn' : 'good');
       });
+      save.disabled = !dirty;
     }
-
-    function footer(): void {
-      const lag = enStale();
-      foot.replaceChildren(status,
-        h('div', { class: 'row' },
-          busy ? h('button', { type: 'button', on: { click: () => { void brain.cancelTranslate(busy); busy = ''; footer(); } } }, h('span', { class: 'spin' }), 'Перевожу, отменить')
-            : h('button', { type: 'button', class: lag && side.kind !== 'translation' ? 'primary' : '', on: { click: () => void translate() } }, 'Обновить английский'),
-          h('button', { type: 'button', class: !lag && dirty ? 'primary' : '', disabled: !dirty || Boolean(busy), on: { click: () => void save() } }, lag && dirty ? 'Сохранить только русский' : 'Сохранить')));
-    }
-    function aside(): void {
-      if (side.kind === 'translation') {
-        const { text } = side;
-        const take = () => { en.value = text; side = { kind: 'en' }; dirty = true; aside(); footer(); };
-        right.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Предложенный английский'), h('div', { class: 'row' },
-          h('button', { type: 'button', class: 'primary', on: { click: take } }, 'Взять перевод'), h('button', { type: 'button', on: { click: () => { side = { kind: 'en' }; aside(); footer(); } } }, 'Оставить прежний'))),
-        h('div', { class: 'grow' }, diffView(flat(en.value), flat(text), true)));
-        right.querySelector<HTMLElement>('.primary')?.focus();
-      } else if (side.kind === 'history') void history();
-      else {
-        right.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Английский'), doc?.stale && same(en.value, doc.en) ? h('span', { class: 'tag warn' }, 'отстал от русского') : h('span', { class: 'soft' }, 'его читают модели'), en.view), ...en.nodes);
-      }
-    }
-    async function history(): Promise<void> {
+    async function past(): Promise<void> {
       if (!doc) return;
-      const versions = await brain.noteVersions(doc.id), out = h('div', { class: 'grow' });
-      const now = flat(ru.value);
-      const show = (text: { ru: LangText; en: LangText }, restore: () => Promise<NoteDoc>, name: string) => out.replaceChildren(
-        h('p', { class: 'soft' }, 'Зелёное вернётся, красное пропадёт.'), h('h3', {}, 'Русский'), diffView(now, flat(text.ru), true), h('h3', {}, 'Английский'), diffView(flat(en.value), flat(text.en), true),
-        h('div', { class: 'row' }, act('undo', name, () => void guard(async () => {
-          if (dirty && !confirm('Несохранённые правки пропадут. Вернуть эту версию?')) return;
-          doc = await restore();
-          dirty = false;
-          side = { kind: 'en' };
-          render(categories);
-          say('Версия возвращена.', 'good');
-        }), 'primary')));
+      const current = doc, versions = await brain.noteVersions(current.id), out = h('div', { class: 'grow' });
+      const show = (old: string, restore: () => Promise<NoteDoc>, name: string) => out.replaceChildren(h('p', { class: 'soft' }, 'Зелёное вернётся, красное пропадёт.'), diffView(text.input.value, old, true), h('div', { class: 'row' }, act('undo', name, () => void guard(async () => {
+        if (dirty && !confirm('Несохранённые правки пропадут. Вернуть эту версию?')) return;
+        doc = await restore();
+        dirty = history = false;
+        render(branches);
+        say('Версия возвращена.', 'good');
+      }), 'primary')));
       const pick = h('select', { 'aria-label': 'Версия' }, h('option', { value: '' }, 'Выберите версию'),
-        ...(doc.original ? [h('option', { value: 'original' }, doc.baseChanged ? 'Встроенная, обновилась после вашей правки' : 'Встроенная')] : []),
+        ...(current.original ? [h('option', { value: 'original' }, current.baseChanged ? 'Встроенная, обновилась после вашей правки' : 'Встроенная')] : []),
         ...versions.map((v) => h('option', { value: v.versionId }, `${whenFull(v.at)}. ${ACTIONS[v.action]}`)));
       pick.addEventListener('change', () => void guard(async () => {
-        const current = doc!;
         if (!pick.value) return out.replaceChildren();
         if (pick.value === 'original') return show(current.original!, () => brain.resetNote(current.id), 'Вернуть встроенный текст');
         const v: NoteVersion = await brain.noteVersion({ id: current.id, versionId: pick.value });
-        show(v, () => brain.restoreNote({ id: current.id, versionId: v.versionId }), 'Вернуть эту версию');
+        show(v.text, () => brain.restoreNote({ id: current.id, versionId: v.versionId }), 'Вернуть эту версию');
       }));
-      right.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Прошлые версии'), h('button', { type: 'button', on: { click: () => { side = { kind: 'en' }; aside(); } } }, 'Закрыть')),
-        versions.length || doc.original ? pick : h('p', { class: 'soft' }, 'Прошлых версий пока нет: заметку ещё не меняли.'), out);
-      if (doc.original) { pick.value = 'original'; pick.dispatchEvent(new Event('change')); }
+      pane.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Прошлые версии'), h('button', { type: 'button', on: { click: () => { history = false; side(); } } }, 'Закрыть')),
+        versions.length || current.original ? pick : h('p', { class: 'soft' }, 'Прошлых версий пока нет: скилл ещё не меняли.'), out);
+      if (current.original) { pick.value = 'original'; pick.dispatchEvent(new Event('change')); }
       pick.focus();
     }
+    const side = () => { if (history) return void past(); pane.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Как выглядит')), text.shown); };
     async function remove(): Promise<void> {
-      const current = doc!, own = current.origin === 'own';
-      if (!confirm(own ? `Удалить «${current.ru.title}»? Агенты перестанут её видеть.` : `Скрыть «${current.ru.title}»? Агенты перестанут её видеть. Вернуть можно на экране «Заметки».`)) return;
+      const current = doc!;
+      if (!confirm(current.origin === 'own' ? `Удалить «${current.title}»? Агенты перестанут его видеть.` : `Скрыть «${current.title}»? Агенты перестанут его видеть. Вернуть можно на экране «База».`)) return;
       await guard(async () => { await brain.removeNote(current.id); dirty = false; context.go({ name: 'notes' }); });
     }
-
-    const tag = !doc ? null : doc.origin === 'builtin' ? h('span', { class: 'tag' }, 'встроенная') : h('span', { class: 'tag' }, doc.origin === 'own' ? 'ваша' : 'встроенная, изменена вами');
+    const origin = doc && { builtin: 'встроенный', edited: 'изменён вами', own: 'ваш' }[doc.origin];
     el.replaceChildren(
-      head(doc ? 'Правка заметки' : 'Новая заметка', tag ?? 'Пишите по-русски. Английский текст для моделей приложение предложит само.', back(),
-        doc && act('clock', 'История', () => { side = { kind: side.kind === 'history' ? 'en' : 'history' }; aside(); }), doc && iconButton('trash', doc.origin === 'own' ? 'Удалить заметку' : 'Скрыть заметку', () => void remove())),
-      ...(doc?.baseChanged ? [h('div', { class: 'ask calm inset' }, h('div', {}, h('b', {}, 'Встроенный текст обновился после вашей правки'), h('p', {}, 'Сравните его со своим и решите, что оставить.')), h('button', { type: 'button', on: { click: () => { side = { kind: 'history' }; aside(); } } }, 'Сравнить'))] : []),
-      h('div', { class: 'scroll editor' },
-        h('div', { class: 'langs' }, h('div', { class: 'lang' }, h('div', { class: 'lang-head' }, h('h2', {}, 'Русский'), h('span', { class: 'soft' }, 'его видите вы'), ru.view), ...ru.nodes), right),
-        h('details', { class: 'meta', open: !doc }, h('summary', {}, 'Категория, связи и источники'),
-          h('div', { class: 'meta-grid' }, field('Категория', category, doc ? 'У готовой заметки не меняется.' : undefined), field('Вид', kind), field('Метки', tags, 'Через запятую'), field('Источники', sources, 'Адреса, по одному в строке'), links.node))),
-      foot);
-    aside();
-    footer();
-    if (!doc) ru.title.focus();
+      head(doc ? doc.title : 'Новый скилл', doc ? `${noteRef(doc.id)?.category ?? doc.category}, ${origin}, ${tokens(doc.tokens)} токенов` : 'Пишите по-английски: скилл читают модели, и так выходит короче.', back(),
+        doc && act('clock', 'Версии', () => { history = !history; side(); }), doc && iconButton('trash', doc.origin === 'own' ? 'Удалить скилл' : 'Скрыть скилл', () => void remove())),
+      ...(doc?.baseChanged ? [h('div', { class: 'ask calm' }, h('div', {}, h('b', {}, 'Встроенный текст обновился после вашей правки'), h('p', {}, 'Сравните его со своим и решите, что оставить.')), h('button', { type: 'button', on: { click: () => { history = true; side(); } } }, 'Сравнить'))] : []),
+      ...(doc ? [] : [h('div', { class: 'filters' }, field('Ветка', branch, 'По ветке агент решает, где искать.'))]),
+      h('div', { class: 'writer' }, h('div', { class: 'pane-text' }, h('div', { class: 'lang-head' }, h('h2', {}, 'Текст'), h('span', { class: 'soft' }, 'Markdown, поля вверху между ---')), text.input), pane),
+      h('footer', { class: 'foot' }, status, doc && issuesList(doc.issues), h('div', { class: 'row' }, save)));
+    side();
+    if (!doc) text.input.focus();
     if (saveKey) el.removeEventListener('keydown', saveKey);
-    saveKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); if (dirty && !busy) void save(); } };
+    saveKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); if (dirty) void store(); } };
     el.addEventListener('keydown', saveKey);
   }
-  let saveKey: ((e: KeyboardEvent) => void) | undefined;
   return { draw, leave: () => {
-    if (dirty && !confirm('Уйти без сохранения? Правки в этой заметке пропадут.')) return false;
-    if (busy) void brain.cancelTranslate(busy);
+    if (dirty && !confirm('Уйти без сохранения? Правки в этом скилле пропадут.')) return false;
     if (saveKey) el.removeEventListener('keydown', saveKey);
     return true;
   } };
 }
 
-/** Предложение агента: оба языка рядом, человек принимает, правит или отклоняет. */
+/** Предложение агента: человек принимает, правит или отклоняет. */
 function review(el: HTMLElement, context: Context, id: string): Screen {
-  let editing = false, touched = false;
-  const status = h('p', { class: 'state bad', role: 'alert' });
+  let touched = false;
+  const status = h('div', { class: 'state bad', role: 'alert' });
+  const list = () => { touched = false; context.go({ name: 'notes' }); };
   async function draw(): Promise<void> {
     const p = (await brain.proposals()).find((x) => x.id === id);
-    if (!p) return el.replaceChildren(head('Предложение уже разобрано', '', act('back', 'К заметкам', () => context.go({ name: 'notes' }))));
-    const old = p.type === 'edit' ? await brain.noteDoc(p.noteId) : null;
-    render(p, old);
+    if (!p) return el.replaceChildren(head('Предложение уже разобрано', '', act('back', 'К базе', list)));
+    render(p, p.type === 'edit' ? await brain.noteDoc(p.noteId) : null);
   }
-  function render(p: NoteProposal, old: NoteDoc | null): void {
-    const agent = context.world.agents.get(p.agentId);
-    const ru = langField('Русский', p.ru ?? old?.ru ?? EMPTY, () => { touched = true; }), en = langField('Английский', p.en ?? old?.en ?? EMPTY, () => { touched = true; });
-    const side = (title: string, hint: string, field: typeof ru, text: LangText | undefined, before: LangText | undefined, missing: string) => h('div', { class: 'lang' },
-      h('div', { class: 'lang-head' }, h('h2', {}, title), h('span', { class: 'soft' }, hint), editing && field.view),
-      ...(editing ? field.nodes : [!text ? h('p', { class: 'ask calm' }, missing) : before ? diffView(flat(before), flat(text), true) : h('div', { class: 'markdown shown' }, h('h2', {}, text.title), renderMarkdown(text.body))]));
-    const decide = async (job: () => Promise<unknown>, next: () => void) => { try { await job(); next(); } catch (e) { status.textContent = errorText(e); } };
-    const list = () => { touched = false; context.go({ name: 'notes' }); };
-    const accept = () => decide(() => brain.acceptProposal({ proposalId: p.id, ...(editing && { ru: ru.value, ...(en.value.title && en.value.body && { en: en.value }) }) }), list);
-    const needRu = !p.ru && p.type === 'new';
+  function render(p: NoteProposal, old: NoteDoc | null, editing = false): void {
+    const agent = context.world.agents.get(p.agentId), text = textField(p.text, () => { touched = true; });
+    const decide = async (job: () => Promise<unknown>) => { try { await job(); list(); } catch (e) { status.replaceChildren(errorNode(e)); } };
     el.replaceChildren(
-      head(p.type === 'new' ? 'Новая заметка от агента' : `Правка заметки «${old?.ru.title ?? p.noteId}»`,
-        h('span', { class: 'by' }, agent ? stateMark(agent) : icon('plug'), agent ? agent.title : p.agentId === 'mcp' ? 'Внешний агент' : 'Агент удалён', `, ${when(p.createdAt)}`), act('back', 'К заметкам', () => { if (screen.leave!()) list(); })),
-      h('div', { class: 'scroll editor' },
-        h('div', { class: 'ask calm why' }, h('div', {}, h('b', {}, 'Зачем'), h('p', {}, p.reason))),
-        h('div', { class: 'langs' }, side('Русский', 'его видите вы', ru, p.ru, old?.ru, needRu ? 'Агент прислал только английский. Нажмите «Поправить» и впишите русский текст.' : 'Русский текст агент не менял.'),
-          side('Английский', 'его прочитают модели', en, p.en, old?.en, p.type === 'new' ? 'Агент прислал только русский. После принятия английский нужно будет обновить.' : 'Английский агент не менял. После принятия он отстанет от русского.')),
-        h('p', { class: 'soft about' }, kindMark(p.meta.kind), KINDS[p.meta.kind].title, p.meta.tags.length ? `. Метки: ${p.meta.tags.join(', ')}` : '', p.meta.links.length ? `. Связана: ${p.meta.links.map((l) => noteRef(l)?.title ?? l).join(', ')}` : ''),
-        p.meta.sources.length > 0 && h('ul', { class: 'sources' }, ...p.meta.sources.map((s) => h('li', {}, h('a', { href: s }, s))))),
+      head(p.type === 'new' ? `Новый скилл: ${titleOf(p)}` : `Правка: ${old?.title ?? titleOf(p)}`,
+        h('span', { class: 'by' }, agent ? stateMark(agent) : icon('plug'), `${agent ? agent.title : p.agentId === 'mcp' ? 'Внешний агент' : 'Агент удалён'}, ${when(p.createdAt)}`), act('back', 'К базе', () => context.go({ name: 'notes' }))),
+      h('div', { class: 'ask calm' }, h('div', {}, h('b', {}, 'Зачем'), h('p', {}, p.reason))),
+      editing ? h('div', { class: 'writer' }, h('div', { class: 'pane-text' }, text.input), h('div', { class: 'pane-side' }, text.shown))
+        : h('div', { class: 'scroll sheet wide' }, h('section', {}, old ? diffView(old.text, p.text, true) : h('div', { class: 'markdown' }, renderMarkdown(bodyOf(p.text))))),
       h('footer', { class: 'foot' }, status, h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'danger', on: { click: () => void decide(() => brain.rejectProposal(p.id), list) } }, 'Отклонить'),
-        !editing && h('button', { type: 'button', on: { click: () => { editing = true; render(p, old); el.querySelector<HTMLElement>('textarea')?.focus(); } } }, 'Поправить'),
-        h('button', { type: 'button', class: 'primary', disabled: needRu && !editing, on: { click: () => void accept() } }, editing ? 'Принять с моими правками' : p.type === 'new' ? 'Добавить в базу' : 'Принять правку'))));
+        h('button', { type: 'button', class: 'danger', on: { click: () => void decide(() => brain.rejectProposal(p.id)) } }, 'Отклонить'),
+        !editing && h('button', { type: 'button', on: { click: () => { render(p, old, true); el.querySelector<HTMLElement>('textarea')?.focus(); } } }, 'Поправить'),
+        h('button', { type: 'button', class: 'primary', on: { click: () => void decide(() => brain.acceptProposal({ proposalId: p.id, ...(editing && { text: text.input.value }) })) } }, editing ? 'Принять с моими правками' : p.type === 'new' ? 'Добавить в базу' : 'Принять правку'))));
   }
-  const screen: Screen = { draw, leave: () => !touched || confirm('Уйти без сохранения? Ваши поправки пропадут, само предложение останется.') };
-  return screen;
+  return { draw, leave: () => !touched || confirm('Уйти без сохранения? Ваши поправки пропадут, само предложение останется.') };
 }
 
-/** Что ждёт решения, что человек поменял сам и что скрыл. */
+/** База: что ждёт решения, что человек поменял сам, и всё дерево по веткам. */
 function overview(el: HTMLElement, context: Context): Screen {
   let run = 0;
+  const opened = new Set<string>();
   async function draw(): Promise<void> {
     const mine = ++run;
-    const [proposals, changed, removed] = await Promise.all([brain.proposals(), brain.changedNotes(), brain.removedNotes()]);
+    const [proposals, changed, removed, branches] = await Promise.all([brain.proposals(), brain.changedNotes(), brain.removedNotes(), brain.noteCategories()]);
     if (mine !== run) return;
     context.badges({ proposals: proposals.length });
     const create = () => context.go({ name: 'notes', create: true });
-    const row = (mark: Node, title: string, text: string, run: () => void, ...extra: (Node | false)[]) => h('li', {}, h('button', { type: 'button', class: 'line', on: { click: run } }, mark, h('span', {}, h('b', {}, title), h('small', {}, text))), ...extra);
+    const row = (mark: Node, title: string, text: string, go: () => void, ...extra: (Node | false)[]) => h('li', {}, h('button', { type: 'button', class: 'line', on: { click: go } }, mark, h('span', {}, h('b', {}, title), text && h('small', {}, text))), ...extra);
     const section = (title: string, rows: HTMLElement[]) => (rows.length ? [h('section', {}, h('h2', {}, title), h('ul', { class: 'lines' }, ...rows))] : []);
-    const stale = changed.filter((n) => n.stale).length;
+    const skills = allRefs().filter((r) => r.kind === 'skill');
+    const branch = (b: (typeof branches)[number]) => {
+      const own = skills.filter((r) => r.branch === b.id), dot = h('i', { class: 'dot' });
+      dot.style.setProperty('--c', own[0]?.color ?? 'var(--edge)');
+      return h('details', { open: opened.has(b.id), on: { toggle: (e: Event) => { (e.target as HTMLDetailsElement).open ? opened.add(b.id) : opened.delete(b.id); } } },
+        h('summary', {}, dot, h('b', {}, b.title), h('small', {}, `${skillsCount(b.count)}, ${tokens(b.tokens)} токенов`)),
+        h('ul', { class: 'lines' }, ...own.map((r) => { const readers = context.world.readers.get(r.id)?.size ?? 0; return row(icon('book'), r.title, '', () => { context.go({ name: 'galaxy' }); context.note(r.id); }, readers > 0 && h('span', { class: 'tag' }, `читали: ${readers}`), iconButton('edit', `Править: ${r.title}`, () => context.go({ name: 'notes', edit: r.id }))); })));
+    };
     el.replaceChildren(
-      head('Заметки', proposals.length ? `Агенты предложили: ${plural(proposals.length, 'заметку', 'заметки', 'заметок')}` : stale ? `Английский текст отстал: ${stale}` : 'Правила, по которым работают агенты', act('plus', 'Новая заметка', create, 'primary')),
-      proposals.length + changed.length + removed.length
+      head('База', 'Скиллы, по которым работают агенты. Модель сама выбирает ветку и открывает только нужные разделы.', act('plus', 'Новый скилл', create, 'primary')),
+      branches.length + proposals.length + removed.length
         ? h('div', { class: 'scroll sheet wide' },
           ...section('Предложения агентов', proposals.map((p) => {
             const agent = context.world.agents.get(p.agentId);
-            return row(agent ? stateMark(agent) : icon('plug'), p.ru?.title ?? p.en?.title ?? p.noteId, p.reason, () => context.go({ name: 'notes', proposal: p.id }), h('span', { class: 'tag' }, p.type === 'new' ? 'новая' : 'правка'));
+            return row(agent ? stateMark(agent) : icon('plug'), titleOf(p), p.reason, () => context.go({ name: 'notes', proposal: p.id }), h('span', { class: 'tag warn' }, p.type === 'new' ? 'новый' : 'правка'));
           })),
-          ...section('Ваши и изменённые', changed.map((n) => row(noteRef(n.id) ? kindMark(noteRef(n.id)!.kind) : icon('edit'), n.title, `${n.origin === 'own' ? 'Ваша заметка' : 'Встроенная, изменена вами'}, ${when(n.at)}`, () => context.go({ name: 'notes', edit: n.id }),
-            n.stale && h('span', { class: 'tag warn' }, 'английский отстал'), n.baseChanged && h('span', { class: 'tag' }, 'встроенная обновилась')))),
-          ...section('Скрытые', removed.map((n) => row(icon('eye'), n.title, 'Агенты её не видят', () => void brain.resetNote(n.id).then(draw), h('button', { type: 'button', on: { click: () => void brain.resetNote(n.id).then(draw) } }, 'Вернуть')))))
-        : blank('book', 'Всё как в поставке', 'Здесь появятся предложения агентов и заметки, которые вы создали или поправили. Чтобы поправить готовую, откройте её в галактике и нажмите «Править».', act('plus', 'Новая заметка', create)));
+          h('section', { class: 'branches' }, h('h2', {}, `Ветки. Всего ${plural(skills.length, 'скилл', 'скилла', 'скиллов')}`), ...branches.map(branch)),
+          ...section('Ваши и изменённые', changed.map((n) => row(icon('edit'), n.title, `${n.origin === 'own' ? 'Ваш скилл' : 'Встроенный, изменён вами'}, ${when(n.at)}`, () => context.go({ name: 'notes', edit: n.id }), n.baseChanged && h('span', { class: 'tag warn' }, 'встроенный обновился')))),
+          ...section('Скрытые', removed.map((n) => h('li', {}, h('div', { class: 'line' }, icon('eye'), h('span', {}, h('b', {}, n.title), h('small', {}, 'Агенты его не видят'))), h('button', { type: 'button', on: { click: () => void brain.resetNote(n.id).then(draw) } }, 'Вернуть')))))
+        : blank('book', 'База пуста', 'Создайте первый скилл или выберите папку с готовыми в настройках.', act('plus', 'Новый скилл', create)));
   }
-  const refresh = () => { if (el.isConnected && !el.hidden) void draw(); };
-  onBase = refresh;
+  onBase = () => { if (el.isConnected && !el.hidden) void draw(); };
   return { draw, leave: () => { onBase = () => {}; return true; } };
 }
 let onBase = () => {};

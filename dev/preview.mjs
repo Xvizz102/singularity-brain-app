@@ -1,20 +1,14 @@
 // Интерфейс без Electron: собирает renderer с заглушкой и раздаёт его. node dev/preview.mjs [порт]
 import { build } from 'esbuild';
 import { createServer } from 'vite';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 export async function stubScript() {
-  const out = join(mkdtempSync(join(tmpdir(), 'brain-')), 'base.mjs');
-  await build({ entryPoints: [join(root, 'src/knowledge/base.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error', banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" } });
-  const { KnowledgeBase } = await import(pathToFileURL(out).href);
-  const base = KnowledgeBase.load(join(root, 'knowledge'));
-  const { outputFiles } = await build({ entryPoints: [join(root, 'dev/stub.ts')], bundle: true, format: 'iife', write: false, define: { DATA: 'window.__DATA' }, logLevel: 'error' });
-  return `window.__DATA = ${JSON.stringify({ graph: base.graph(), notes: base.notes })};\n${outputFiles[0].text}`;
+  const { outputFiles } = await build({ entryPoints: [join(root, 'dev/stub.ts')], bundle: true, format: 'iife', write: false, logLevel: 'error' });
+  return outputFiles[0].text;
 }
 
 export async function serve(port = 5199) {

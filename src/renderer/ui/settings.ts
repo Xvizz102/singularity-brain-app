@@ -2,7 +2,7 @@ import type { Settings } from '../../preload';
 import type { KeyedProvider, McpServerConfig, ProviderId } from '../../shared/types';
 import type { Look } from '../galaxy/types';
 import { CENTERS, SHAPES } from '../galaxy/variants';
-import { $, brain, h, icon, type IconName, label, notesCount } from './dom';
+import { $, brain, h, icon, type IconName, label, skillsCount } from './dom';
 import { updateSection } from './updates';
 import { explain, isKeyed, type ModelPicker, PROVIDERS, providerName } from './models';
 
@@ -216,7 +216,7 @@ export class SettingsDialog {
       out.textContent = done;
     };
     return [
-      h('p', { class: 'lead' }, `Сейчас загружено: ${notesCount(notes)}, категорий: ${categories}.`),
+      h('p', { class: 'lead' }, `Сейчас загружено: ${skillsCount(notes)}, веток: ${categories}.`),
       h('section', {}, h('h2', {}, 'Папка базы'), h('p', { class: 'path' }, s.knowledgeDir ?? 'Встроенная в приложение'),
         h('div', { class: 'row' },
           h('button', { type: 'button', on: { click: () => void run(() => this.hooks.chooseBase(false), '') } }, 'Выбрать папку…'),
@@ -244,7 +244,7 @@ export class SettingsDialog {
       h('p', { class: 'lead' }, 'Галактика за окном меняется сразу.'),
       h('section', {}, choice('shape', 'Форма', SHAPES), choice('center', 'Центр', CENTERS)),
       h('section', {}, h('h2', {}, 'Агенты'), h('label', { class: 'check' }, ships, 'Показывать работающих агентов кораблями'),
-        h('p', { class: 'soft' }, 'Корабль летит к заметкам, которые читает агент. Субагент отделяется от того, кто его создал.')),
+        h('p', { class: 'soft' }, 'Корабль летит к скиллам, которые читает агент. Субагент отделяется от того, кто его создал.')),
       h('section', {}, h('h2', {}, 'Движение и качество'), speedField, field('Качество', select, 'Если компьютер шумит или картинка дёргается, поставьте экономное.'),
         h('p', { class: 'soft' }, 'Чтобы убрать анимацию, включите «Уменьшить движение» в настройках системы.')),
     ];

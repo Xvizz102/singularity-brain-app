@@ -1,6 +1,7 @@
 import type { Api } from '../../preload';
 import type { AgentState } from '../../shared/agents';
 import type { NoteKind } from '../../shared/types';
+import { plainError } from '../errors';
 
 declare global { interface Window { brain: Api } }
 export const brain = window.brain;
@@ -86,13 +87,7 @@ export function label(button: HTMLElement, name: IconName, text: string, key = '
   button.title = key ? `${text} (${key})` : text;
 }
 
-export const KINDS: Record<NoteKind, { title: string; icon: IconName }> = {
-  do: { title: 'Делать', icon: 'check' },
-  dont: { title: 'Не делать', icon: 'cross' },
-  reference: { title: 'Справка', icon: 'book' },
-  checklist: { title: 'Чек-лист', icon: 'list' },
-};
-export const kindMark = (kind: NoteKind): HTMLElement => h('span', { class: `kind ${kind}`, title: KINDS[kind].title }, icon(KINDS[kind].icon));
+export const kindMark = (kind: NoteKind): SVGSVGElement => icon(kind === 'section' ? 'list' : 'book');
 
 export const isMac = navigator.platform.startsWith('Mac');
 export const shortcut = (key: string): string => (isMac ? `⌘${key}` : `Ctrl+${key}`);
@@ -120,12 +115,12 @@ export function copyButton(what: string, text: () => string): HTMLButtonElement 
 }
 
 const rules = new Intl.PluralRules('ru');
-/** plural(3, 'заметка', 'заметки', 'заметок') */
+/** plural(3, 'скилл', 'скилла', 'скиллов') */
 export function plural(n: number, one: string, few: string, many: string): string {
   const form = rules.select(n);
   return `${n} ${form === 'one' ? one : form === 'few' ? few : many}`;
 }
-export const notesCount = (n: number): string => plural(n, 'заметка', 'заметки', 'заметок');
+export const skillsCount = (n: number): string => plural(n, 'скилл', 'скилла', 'скиллов');
 
 export const agentsCount = (n: number): string => plural(n, 'агент', 'агента', 'агентов');
 
@@ -171,9 +166,10 @@ export function iconButton(name: IconName, text: string, run: (e: MouseEvent) =>
   label(button, name, text, key);
   return button;
 }
-/** Текст ошибки из главного процесса: без обёртки Electron, а ошибки проверки полей без JSON. */
-export function errorText(e: unknown): string {
-  const text = String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
-  if (!text.startsWith('[')) return text;
-  try { return (JSON.parse(text) as { message: string }[]).map((x) => x.message).join('. '); } catch { return text; }
+/** Русский текст ошибки одной строкой. */
+export const errorText = (e: unknown): string => plainError(e).text;
+/** То же с исходным текстом под «Подробнее». */
+export function errorNode(e: unknown, lead = ''): HTMLElement {
+  const { text, detail } = plainError(e);
+  return h('span', {}, lead ? `${lead} ${text}` : text, detail && h('details', { class: 'raw' }, h('summary', {}, 'Подробнее'), h('code', {}, detail)));
 }

@@ -57,7 +57,7 @@ export interface ToolSpec { name: string; description: string; inputSchema: Reco
 export interface ToolOutput { text: string; readIds: string[]; isError?: boolean; exitCode?: number }
 
 /** По виду ошибки интерфейс решает, какую кнопку предложить. */
-export type ErrorKind = 'no-key' | 'bad-key' | 'no-claude' | 'claude-login' | 'no-ollama' | 'limit' | 'network' | 'other';
+export type ErrorKind = 'no-key' | 'bad-key' | 'no-claude' | 'claude-login' | 'no-ollama' | 'limit' | 'project-limit' | 'swarm-limit' | 'paused' | 'network' | 'other';
 
 export type ChatEvent =
   | { chatId: string; type: 'text'; delta: string }

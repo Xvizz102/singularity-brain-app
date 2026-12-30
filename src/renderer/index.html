@@ -24,7 +24,7 @@
     <div id="camera"></div>
   </div>
   <aside id="note" class="panel" aria-labelledby="note-title" hidden>
-    <div class="grip" role="separator" aria-orientation="vertical" aria-label="Ширина заметки" tabindex="0"></div>
+    <div class="grip" role="separator" aria-orientation="vertical" aria-label="Ширина скилла" tabindex="0"></div>
     <div class="bar">
       <p id="note-meta"></p>
       <button id="edit-note" type="button"></button>
@@ -44,9 +44,11 @@
     <button id="to-end" type="button" hidden></button>
     <div id="attention"></div>
     <form id="composer">
+      <div id="swarm-row" class="swarm-set" hidden></div>
       <textarea id="input" rows="1" aria-label="Сообщение"></textarea>
       <div class="tools">
         <button id="model-button" type="button" aria-haspopup="dialog"></button>
+        <div id="mode"></div>
         <button id="send" type="submit" class="round"></button>
         <button id="stop" type="button" class="round" hidden></button>
       </div>

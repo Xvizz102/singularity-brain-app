@@ -1,7 +1,7 @@
 import type { SkillDetail, SkillInfo } from '../../shared/packs';
 import { renderMarkdown } from '../markdown';
 import { diffView } from './diff';
-import { act, brain, errorText, h, icon, iconButton, plural } from './dom';
+import { act, brain, errorNode, h, icon, iconButton, plural } from './dom';
 import { field } from './settings';
 import { blank, type Context, type Factory, head, type Screen } from './views';
 
@@ -26,7 +26,7 @@ function overview(el: HTMLElement, context: Context): Screen {
       auto.checked = (await brain.setSkillSettings({ ...settings, auto: auto.checked })).auto;
     } } });
     el.replaceChildren(
-      head('Скиллы', 'Приёмы, которые агенты записали себе, чтобы в следующий раз сделать быстрее', act('plug', 'Найти готовые', () => context.go({ name: 'plugins' }))),
+      head('Свои скиллы', 'Приёмы, которые агенты записали себе, чтобы в следующий раз сделать быстрее', act('plug', 'Найти готовые', () => context.go({ name: 'plugins' }))),
       skills.length
         ? h('div', { class: 'scroll sheet wide' }, ...section('Ждут вашего решения', skills.filter(waits)), ...section('Работают', skills.filter((s) => !waits(s) && s.state === 'active')), ...section('Выключены', skills.filter((s) => !waits(s) && s.state === 'off')),
           h('section', {}, h('label', { class: 'check' }, auto, 'Включать проверенные новые версии без вопроса'), h('p', { class: 'soft' }, 'Скиллы, в которые попал чужой текст, спросят всё равно.')))
@@ -37,7 +37,7 @@ function overview(el: HTMLElement, context: Context): Screen {
 
 function detail(el: HTMLElement, context: Context, id: string): Screen {
   let editing = false, touched = false, shown = 0, run = 0;
-  const status = h('p', { class: 'state', role: 'status' });
+  const status = h('div', { class: 'state', role: 'status' });
   const back = () => act('back', 'К скиллам', () => context.go({ name: 'skills' }));
   async function job(work: () => Promise<unknown>, done: string): Promise<void> {
     try {
@@ -47,7 +47,7 @@ function detail(el: HTMLElement, context: Context, id: string): Screen {
       await draw();
       status.className = 'state good';
       status.textContent = done;
-    } catch (e) { status.className = 'state bad'; status.textContent = errorText(e); }
+    } catch (e) { status.className = 'state bad'; status.replaceChildren(errorNode(e)); }
   }
   async function draw(): Promise<void> {
     const mine = ++run;
@@ -79,7 +79,7 @@ function detail(el: HTMLElement, context: Context, id: string): Screen {
     const old = past.find((b) => b.version === shown);
     const pick = h('select', { 'aria-label': 'Прошлая версия', on: { change: (e: Event) => { shown = Number((e.target as HTMLSelectElement).value); redraw(); el.querySelector<HTMLElement>('.versions select')?.focus(); } } },
       h('option', { value: '0' }, 'Выберите версию'), ...past.map((b) => h('option', { value: String(b.version), selected: b.version === shown }, `Версия ${b.version}`)));
-    const remove = () => { if (confirm(`Удалить скилл «${s.name}» со всеми версиями? Вернуть не получится.`)) void brain.removeSkill(id).then(() => context.go({ name: 'skills' }), (e) => { status.className = 'state bad'; status.textContent = errorText(e); }); };
+    const remove = () => { if (confirm(`Удалить скилл «${s.name}» со всеми версиями? Вернуть не получится.`)) void brain.removeSkill(id).then(() => context.go({ name: 'skills' }), (e) => { status.className = 'state bad'; status.replaceChildren(errorNode(e)); }); };
 
     el.replaceChildren(
       head(s.name, `${ORIGIN[s.origin]}, версия ${s.version}. ${record(s.stats)}`, back(),

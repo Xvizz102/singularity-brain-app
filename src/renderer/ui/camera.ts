@@ -4,7 +4,7 @@ import { $, h, icon, type IconName } from './dom';
 const MODES: { id: CameraMode; title: string; hint: string; icon: IconName }[] = [
   { id: 'orbit', title: 'Орбита', hint: 'Вращение вокруг центра', icon: 'orbit' },
   { id: 'free', title: 'Свободная', hint: 'Полёт куда угодно', icon: 'fly' },
-  { id: 'follow', title: 'Слежение', hint: 'Держит выбранную заметку или летит за открытым агентом', icon: 'target' },
+  { id: 'follow', title: 'Слежение', hint: 'Держит выбранный скилл или летит за открытым агентом', icon: 'target' },
   { id: 'cinema', title: 'Кино', hint: 'Плавный облёт', icon: 'film' },
 ];
 export const FREE_KEYS: [string, string][] = [['W A S D', 'лететь'], ['Q E', 'ниже и выше'], ['Shift', 'быстрее'], ['Мышь', 'осмотреться'], ['Колесо', 'скорость'], ['Esc', 'выйти']];

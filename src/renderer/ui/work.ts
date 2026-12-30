@@ -1,6 +1,6 @@
 import type { AgentInfo, FileEdit } from '../../shared/agents';
 import type { ToolStep } from '../../shared/types';
-import { act, brain, copyButton, errorText, h, icon, plural, stateMark, when } from './dom';
+import { act, brain, copyButton, errorNode, h, icon, plural, stateMark, when } from './dom';
 import { diffLines } from '../diff';
 import { diffView } from './diff';
 import { blank, type Factory, head } from './views';
@@ -8,7 +8,7 @@ import { blank, type Factory, head } from './views';
 /** Правки файлов: список слева не нужен, каждая правка раскрывается на месте. */
 export const editsScreen: Factory = (el, context, view: { agentId?: string }) => {
   let edits: FileEdit[] = [], limit = 40, only = view.agentId, run = 0;
-  const open = new Set<string>(), failed = new Map<string, string>();
+  const open = new Set<string>(), failed = new Map<string, unknown>();
 
   async function draw(): Promise<void> {
     const project = context.project(), mine = ++run;
@@ -44,7 +44,7 @@ export const editsScreen: Factory = (el, context, view: { agentId?: string }) =>
         e.reverted ? h('p', { class: 'soft' }, 'Правка откачена, файл вернулся к прежнему виду.')
           : act('undo', e.before === null ? 'Удалить созданный файл' : 'Откатить правку', () => void revert(e)),
         agent && h('button', { type: 'button', on: { click: () => context.open(agent.id) } }, 'Открыть чат агента')),
-      error ? h('p', { class: 'state bad', role: 'alert' }, error) : '');
+      error ? h('div', { class: 'state bad', role: 'alert' }, errorNode(error)) : '');
     const details = h('details', { open: open.has(e.id), on: { toggle: () => { if (details.open) { open.add(e.id); if (!body.childElementCount) fill(); } else open.delete(e.id); } } },
       h('summary', {}, h('span', { class: 'path' }, h('span', { class: 'soft' }, e.path.slice(0, cut)), h('b', {}, e.path.slice(cut))),
         e.reverted ? h('span', { class: 'tag' }, 'откачена') : e.before === null ? h('span', { class: 'tag' }, 'новый файл') : null,
@@ -58,7 +58,7 @@ export const editsScreen: Factory = (el, context, view: { agentId?: string }) =>
     try {
       const next = await brain.revertEdit({ projectId: e.projectId, editId: e.id });
       edits = edits.map((x) => (x.id === e.id ? next : x));
-    } catch (error) { failed.set(e.id, errorText(error)); }
+    } catch (error) { failed.set(e.id, error); }
     render();
   }
   return { draw, switched: () => { only = undefined; open.clear(); void draw(); }, change: (c) => { if (c.type === 'edits' && c.projectId === context.project()?.id) void draw(); } };
