@@ -59,8 +59,8 @@ kbd { position: absolute; right: 12px; top: 11px; padding: 1px 6px; border: 1px 
 #results .none { cursor: default; color: var(--soft); }
 .kind { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--raise-2); flex: none; }
 .kind svg { width: 14px; height: 14px; stroke-width: 2.6; }
-.do { color: var(--good); } .dont { color: var(--bad); } .reference { color: #a9c6ff; } .checklist { color: var(--warn); }
-.markdown.do, .markdown.dont, .markdown.reference, .markdown.checklist { color: inherit; }
+.skill { color: #a9c6ff; } .section { color: var(--warn); }
+.markdown.skill, .markdown.section { color: inherit; }
 
 /* Сообщения над сценой */
 #dock { position: fixed; z-index: 2; left: calc(var(--left, 0px) + 12px); right: calc(var(--right, 0px) + 12px); bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
@@ -107,9 +107,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); } output { font-we
 #note .good { color: var(--good); } #note .bad { color: var(--bad); }
 #note-body .good + *, #note-body .bad + * { padding-left: 12px; border-left: 2px solid currentColor; }
 #note-body .good + * { border-color: var(--good); } #note-body .bad + * { border-color: var(--bad); }
-.markdown.checklist ul { list-style: none; padding: 0; }
-.markdown.checklist li { position: relative; padding: 7px 0 7px 30px; }
-.markdown.checklist li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 14px; height: 14px; border: 1.5px solid var(--edge); border-radius: 4px; }
+.markdown.section ul { list-style: none; padding: 0; }
+.markdown.section li { position: relative; padding: 7px 0 7px 30px; }
+.markdown.section li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 14px; height: 14px; border: 1.5px solid var(--edge); border-radius: 4px; }
 .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .sources { padding-left: 18px; overflow-wrap: anywhere; font-size: 14px; }
 .note-link { display: inline; min-height: 0; padding: 1px 8px 2px; border-color: var(--line); border-radius: 8px; font-size: .94em; text-align: left; -webkit-box-decoration-break: clone; box-decoration-break: clone; }

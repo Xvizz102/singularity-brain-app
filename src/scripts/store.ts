@@ -14,23 +14,14 @@ export type SavedScript = z.infer<typeof savedScriptSchema>;
 export const BUILTIN_SCRIPTS: SavedScript[] = [
   {
     name: 'brief',
-    description: 'Выжимка по задаче: что делать, чего не делать и чек-лист.',
-    params: { task: 'Описание задачи своими словами' },
+    description: 'Выжимка по задаче: чего не делать и как проверить, из подходящих скиллов.',
+    params: { task: 'Описание задачи по-английски' },
     code: `
-const hits = await tools.brain.search_knowledge({ query: String(params.task), limit: 12 });
-const notes = [];
-for (const hit of hits) notes.push(await tools.brain.get_note({ id: hit.id }));
-const checklists = await tools.brain.get_checklist({ task: String(params.task) });
-const short = (n) => '- ' + n.title + ' [' + n.id + ']: ' +
-  n.body.split('\\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).slice(0, 2).join(' ').slice(0, 220);
-const section = (title, list) => list.length ? '## ' + title + '\\n' + list.join('\\n') : '';
-const out = [
-  section('Do', notes.filter((n) => n.kind === 'do').map(short)),
-  section("Don't", notes.filter((n) => n.kind === 'dont').map(short)),
-  section('Reference', notes.filter((n) => n.kind === 'reference').map(short)),
-  section('Checklist', (Array.isArray(checklists) ? checklists : []).slice(0, 2).map((n) => '### ' + n.title + ' [' + n.id + ']\\n' + n.body.slice(0, 1500))),
-].filter(Boolean).join('\\n\\n');
-return out || 'No matching notes in the base.';
+const found = await tools.brain.route({ task: String(params.task) });
+if (!found.skills.length) return found.index + '\\n\\n' + found.next;
+const parts = [];
+for (const s of found.skills) parts.push(await tools.brain.read_skill({ id: s.id, sections: ['do-not', 'done-when'] }));
+return parts.join('\\n\\n');
 `.trim(),
   },
 ];

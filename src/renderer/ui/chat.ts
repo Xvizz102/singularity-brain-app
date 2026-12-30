@@ -14,10 +14,8 @@ const list = $('chat-list');
 const EXAMPLES = ['Проверь форму входа: что сделать и чего избежать?', 'Дай чек-лист перед релизом', 'Какие отступы взять в карточке товара?'];
 
 const VERBS: Record<string, [string, string]> = {
-  search_knowledge: ['Ищу в базе', 'Поиск в базе'],
-  get_note: ['Читаю заметку', 'Заметка'],
-  list_categories: ['Смотрю категории', 'Список категорий'],
-  get_checklist: ['Беру чек-лист', 'Чек-лист'],
+  route: ['Подбираю скилл', 'Подбор скилла'],
+  read_skill: ['Читаю скилл', 'Скилл'],
   run_script: ['Выполняю скрипт', 'Скрипт'],
   list_scripts: ['Смотрю скрипты', 'Список скриптов'],
   save_script: ['Сохраняю скрипт', 'Сохранён скрипт'],
@@ -25,17 +23,17 @@ const VERBS: Record<string, [string, string]> = {
 
 function stepText({ name, detail, state }: ToolStep): string {
   const verb = VERBS[name]?.[state === 'run' ? 0 : 1] ?? name;
-  const what = name === 'get_note' ? noteRef(detail)?.title ?? detail : detail;
+  const what = name === 'read_skill' ? noteRef(detail)?.title ?? detail : detail;
   return `${verb}${what ? `: ${what}` : ''}`;
 }
 
 function stepRow(step: ToolStep, fresh: boolean): HTMLElement {
   const notes = step.ids.flatMap((id) => noteRef(id) ?? []);
-  const result = step.state === 'fail' ? ', не сработало' : step.name === 'search_knowledge' && step.state === 'ok' ? `, нашлось ${notes.length}` : '';
+  const result = step.state === 'fail' ? ', не сработало' : step.name === 'route' && step.state === 'ok' ? `, нашлось ${notes.length}` : '';
   return h('li', { class: `${step.state}${fresh ? ' fresh' : ''}` },
     step.state === 'run' ? h('span', { class: 'spin' }) : icon(step.state === 'ok' ? 'check' : 'cross'),
     h('div', {}, stepText(step), result && h('span', {}, result),
-      step.name !== 'get_note' && notes.length > 0 && h('div', { class: 'links' }, ...notes.slice(0, 12).map((n) => noteLink(n)))));
+      step.name !== 'read_skill' && notes.length > 0 && h('div', { class: 'links' }, ...notes.slice(0, 12).map((n) => noteLink(n)))));
 }
 
 /** Ход работы: пока ответ идёт, видна последняя строка, остальное по клику. */

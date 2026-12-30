@@ -72,10 +72,8 @@ export function label(button: HTMLElement, name: IconName, text: string, key = '
 }
 
 export const KINDS: Record<NoteKind, { title: string; icon: IconName }> = {
-  do: { title: 'Делать', icon: 'check' },
-  dont: { title: 'Не делать', icon: 'cross' },
-  reference: { title: 'Справка', icon: 'book' },
-  checklist: { title: 'Чек-лист', icon: 'list' },
+  skill: { title: 'Скилл', icon: 'book' },
+  section: { title: 'Раздел', icon: 'list' },
 };
 export const kindMark = (kind: NoteKind): HTMLElement => h('span', { class: `kind ${kind}`, title: KINDS[kind].title }, icon(KINDS[kind].icon));
 

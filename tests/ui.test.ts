@@ -23,7 +23,7 @@ describe('общий вид галактики', () => {
   const graph: Graph = {
     center: { id: 'c', title: 'C' }, edges: [],
     categories: Array.from({ length: 22 }, (_, i) => ({ id: `k${i}`, title: `K${i}`, color: '#ffffff', count: 14 })),
-    nodes: Array.from({ length: 308 }, (_, i) => ({ id: `n${i}`, title: `N${i}`, category: `k${i % 22}`, kind: 'do' })),
+    nodes: Array.from({ length: 308 }, (_, i) => ({ id: `n${i}`, title: `N${i}`, category: `k${i % 22}`, kind: 'skill' })),
   };
 
   it.each([[1440, 836, 900], [636, 836, 900], [488, 536, 600]])('помещается в %i×%i при любом повороте', (w, h, screen) => {
