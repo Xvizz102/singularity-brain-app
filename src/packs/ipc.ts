@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Ecosystem, PackChannels } from '../shared/packs';
 import { defaultSources, compare, searchAll } from './search';
+import { withCode } from './errors';
 import { clean, EditedError } from './install';
 import { installWithConsent, type PacksDeps } from './tools';
 
@@ -15,7 +16,13 @@ export function registerIpc(register: Handle, d: PacksDeps): void {
   const { skills, packs, installer } = d;
   const handle = <C extends keyof PackChannels, S extends z.ZodType>(
     channel: C, schema: S, fn: (input: z.infer<S>) => PackChannels[C]['output'] | Promise<PackChannels[C]['output']>,
-  ) => register(channel, schema, fn);
+  ) => register(channel, schema, async (input: z.infer<S>) => {
+    try {
+      return await fn(input);
+    } catch (e) {
+      throw withCode(e);
+    }
+  });
   const changed = <T>(what: 'skills' | 'packs' | 'installs', value: T): T => { d.emit({ type: 'changed', what }); return value; };
   const searches = new Map<string, AbortController>();
   const planned = new Map<string, string>();
@@ -65,14 +72,14 @@ export function registerIpc(register: Handle, d: PacksDeps): void {
 
   handle('install:plan', z.object({ projectId: z.string(), target }), async (a) => {
     const dir = d.projectDir(a.projectId);
-    if (!dir) throw new Error('У проекта нет папки: ставить некуда');
+    if (!dir) throw new Error('The project has no folder to install into');
     const plan = await installer.plan(dir, a.target);
     planned.set(plan.id, a.projectId);
     return plan;
   });
   handle('install:run', id, async (planId) => {
     const plan = installer.get(planId);
-    if (!plan) throw new Error('План устарел, составьте заново');
+    if (!plan) throw new Error('Plan expired, make a new one');
     return (await installWithConsent(d, plan, planned.get(planId))).installed;
   });
   handle('install:cancel', id, (planId) => installer.cancel(planId));
@@ -82,7 +89,7 @@ export function registerIpc(register: Handle, d: PacksDeps): void {
   });
   handle('install:rollback', id, async (planId) => {
     const record = installer.history().find((r) => r.plan.id === planId);
-    if (!record) throw new Error('Нет такой установки');
+    if (!record) throw new Error('No such install');
     if (!(await d.confirm(`Откатить ${clean(record.plan.name, 80)}?`, clean(record.plan.changes.join(', '), 500), 'Откатить'))) return;
     try {
       await installer.rollback(planId);

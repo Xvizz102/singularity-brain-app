@@ -5,6 +5,7 @@ import type { ToolSpec } from '../shared/types';
 import type { Complete, SkillStore } from '../skills/store';
 import { toInputSchema } from '../tools/knowledge';
 import { safePath } from './archive';
+import { withCode } from './errors';
 import { clean, describePlan, type Installer } from './install';
 import type { PackLibrary } from './library';
 import { compare, searchAll, type Candidate, type SearchSource } from './search';
@@ -39,7 +40,7 @@ export async function installWithConsent(d: PacksDeps, plan: InstallPlan, projec
   try {
     report = await d.installer.apply(plan.id, true);
   } catch (e) {
-    stage('failed', (e as Error).message);
+    stage('failed', withCode(e).message);
     throw e;
   }
   d.emit({ type: 'changed', what: 'installs' });
