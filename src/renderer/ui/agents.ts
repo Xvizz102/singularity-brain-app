@@ -1,6 +1,6 @@
 import type { AgentInfo } from '../../shared/agents';
-import { $, act, agentsCount, brain, elapsed, h, iconButton, stateMark, STATES, tokens, when } from './dom';
-import { shortModel } from './models';
+import { $, act, agentsCount, brain, elapsed, errorText, h, iconButton, stateMark, STATES, tokens, when } from './dom';
+import { explain, shortModel } from './models';
 import { stepText } from './steps';
 import { swarmBlock } from './swarm';
 import { blank, type Factory, head } from './views';
@@ -17,14 +17,14 @@ export const agentsScreen: Factory = (el, context, view: { all?: boolean }) => {
 
   const doing = (a: AgentInfo): string => {
     if (a.state === 'needs_you') return world.request(a.id) ?? 'Задал вопрос и ждёт ответа';
-    if (a.state === 'failed') return world.failures.get(a.id)?.message ?? 'Остановился из-за ошибки';
+    if (a.state === 'failed') { const f = world.failures.get(a.id); return f ? explain(f.kind, a.model.provider, errorText(f.message)).title : 'Остановился из-за ошибки'; }
     if (world.pending(a)) return 'Ждёт итогов от своих агентов';
     if (a.state !== 'working') return `${STATES[a.state]}, ${when(a.updatedAt)}`;
     const step = world.step(a.id), text = world.live.get(a.id)?.text;
     return step?.state === 'run' ? stepText(step) : text ? 'Пишет ответ' : step ? stepText(step) : 'Думает';
   };
   const row = (a: AgentInfo, level: number): HTMLElement => {
-    const active = a.state === 'working' || a.state === 'needs_you' || world.pending(a), name = a.role === 'coordinator' ? world.project(a.projectId)?.name ?? a.title : a.title;
+    const active = a.state === 'working' || a.state === 'needs_you' || world.pending(a), name = world.name(a);
     const node = h('li', { class: `agent ${a.state}`, 'data-agent': a.id },
       stateMark(a, world.fresh(a)),
       h('button', { type: 'button', class: 'open', on: { click: () => context.open(a.id) } },
@@ -58,7 +58,7 @@ export const agentsScreen: Factory = (el, context, view: { all?: boolean }) => {
     const segment = (id: typeof filter, text: string) => h('button', { type: 'button', 'aria-pressed': String(filter === id), on: { click: () => { filter = id; draw(); } } }, text);
     drawSwarms();
     el.replaceChildren(
-      head(all ? 'Агенты во всех проектах' : 'Агенты', works + waits ? [works && `Работают: ${works}`, waits && `ждут вас: ${waits}`].filter(Boolean).join(', ') : 'Сейчас никто не работает',
+      head(all ? 'Агенты во всех проектах' : 'Агенты', works + waits ? [works && `Работают: ${works}`, waits && `${works ? 'ждут' : 'Ждут'} вас: ${waits}`].filter(Boolean).join(', ') : 'Сейчас никто не работает',
         works + waits > 0 && act('stop', 'Остановить всех', () => void brain.stopAll(all ? undefined : project.id), 'danger')),
       h('div', { class: 'filters' },
         h('div', { class: 'segments', role: 'group', 'aria-label': 'Какие агенты' }, segment('active', 'Активные'), segment('all', `Все: ${mine.length}`)),

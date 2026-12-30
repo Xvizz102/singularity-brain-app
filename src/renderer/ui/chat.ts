@@ -11,7 +11,7 @@ const box = $('messages');
 const input = $<HTMLTextAreaElement>('input');
 
 const EXAMPLES: Record<string, string[]> = {
-  coordinator: ['Разбей задачу на треды и запусти их', 'Проверь форму входа: что сделать и чего избежать?', 'Дай чек-лист перед релизом'],
+  coordinator: ['Разбей задачу на треды и запусти их', 'Сделай посадочную страницу с формой заявки', 'Придумай первые пять минут моей игры'],
   thread: ['Прочитай файлы проекта и предложи план', 'Подбери скилл из базы для этой задачи'],
 };
 
@@ -163,7 +163,7 @@ export class ChatPanel {
     $('chat-bar').replaceChildren(
       ...(back ? [iconButton('back', `Вернуться: ${back.role === 'coordinator' ? 'координатор' : back.title}`, () => this.on.open(back.id))] : []),
       h('div', { class: 'who' },
-        h('h2', {}, stateMark(agent), h('span', { title: agent.title }, agent.role === 'coordinator' ? project?.name ?? agent.title : agent.title)),
+        h('h2', {}, stateMark(agent), h('span', { title: agent.title }, this.world.name(agent))),
         h('p', {}, [this.world.pending(agent) ? 'Ждёт своих агентов' : STATES[agent.state], agent.role === 'coordinator' ? 'координатор' : `${agent.role === 'subagent' ? 'субагент' : 'тред'} в «${project?.name ?? ''}»`].join(', '))),
       ...(agent.role === 'coordinator' ? [] : [iconButton('trash', 'Удалить', () => this.on.remove(agent.id))]),
       h('button', { type: 'button', class: 'icon', id: 'hide-chat', 'data-hide-chat': '' }, icon('hide')));
@@ -174,7 +174,7 @@ export class ChatPanel {
   private crew(agent: AgentInfo): void {
     const kids = this.world.children(agent.id).filter((a) => a.state === 'working' || a.state === 'needs_you' || agent.role !== 'coordinator');
     const shown = kids.slice(0, 2);
-    $('crew').replaceChildren(...shown.map((a) => h('button', { type: 'button', title: `${a.title}: ${STATES[a.state].toLowerCase()}`, on: { click: () => this.on.open(a.id) } }, stateMark(a, this.world.fresh(a)), h('span', {}, a.title))),
+    $('crew').replaceChildren(...shown.map((a) => h('button', { type: 'button', title: `${this.world.name(a)}: ${STATES[a.state].toLowerCase()}`, on: { click: () => this.on.open(a.id) } }, stateMark(a, this.world.fresh(a)), h('span', {}, this.world.name(a)))),
       ...(kids.length > shown.length ? [h('button', { type: 'button', class: 'link', on: { click: this.on.crew } }, `ещё ${kids.length - shown.length}`)] : []));
   }
 
@@ -207,8 +207,8 @@ export class ChatPanel {
       const from = m.from ? this.world.agents.get(m.from) : undefined;
       if (!m.from) return h('article', { class: 'user', 'aria-label': 'Вы' }, m.content);
       // Итог субагента длинный, и человеку он нужен по клику, а не целиком в переписке.
-      return h('article', { class: 'peer', 'aria-label': `Сообщение от агента ${from?.title ?? ''}` }, h('details', {},
-        h('summary', {}, from ? stateMark(from) : icon('tree'), h('span', {}, from ? `${from.title} сообщает` : 'Сообщение другого агента')),
+      return h('article', { class: 'peer', 'aria-label': `Сообщение от агента ${from ? this.world.name(from) : ''}` }, h('details', {},
+        h('summary', {}, from ? stateMark(from) : icon('tree'), h('span', {}, from ? from.role === 'coordinator' ? 'Задача от координатора' : `${this.world.name(from)} сообщает` : 'Сообщение другого агента')),
         h('div', { class: 'markdown' }, renderMarkdown(m.content)),
         from && h('button', { type: 'button', on: { click: () => this.on.open(from.id) } }, 'Открыть агента')));
     }

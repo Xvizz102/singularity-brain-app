@@ -2,6 +2,7 @@
  * Заглушка главного процесса для разработки интерфейса в обычном браузере: node dev/preview.mjs.
  * В сборку приложения не попадает. Типы те же, что у preload, поэтому расхождение ловит tsc.
  */
+import type { ComputerAction, ComputerState, ComputerUndo } from '../src/shared/computer';
 import type { Api, Settings } from '../src/preload';
 import type { Agent, AgentEvent, AgentInfo, Approval, FileEdit, Project, Swarm } from '../src/shared/agents';
 import type { KnowledgeEvent, NoteDoc, NoteProposal, NoteVersion } from '../src/shared/knowledge-ipc';
@@ -71,6 +72,7 @@ let edits: FileEdit[] = [
   edit('e3', 'cafe-t1', 'src/pages/menu.astro', 9 * MIN, null, '---\nimport Card from \'../components/Card.astro\';\nimport { drinks } from \'../data/drinks\';\n---\n<main>\n  <h1>Меню</h1>\n  {drinks.map((d) => <Card {...d} />)}\n</main>\n'),
   { ...edit('e4', 'cafe-t1', 'src/data/drinks.ts', 12 * MIN, 'export interface Drink { name: string }\n', 'export interface Drink { name: string; price: number }\n'), reverted: true },
 ];
+if (mode === 'many') for (let i = 0; i < 400; i++) agents.push(agent(`m${i}`, 'cafe', 'thread', `Задача номер ${i}: длинное название, которое не влезает в строку`, i < 60 ? 'working' : 'done', i * MIN, { parentId: agents[0].id }));
 if (mode === 'empty') { projects = []; agents = []; approvals = []; edits = []; }
 
 // --- База ---
@@ -98,6 +100,10 @@ let proposals: NoteProposal[] = mode === 'empty' ? [] : [
 ];
 
 // --- Рой ---
+const computer: ComputerState = { enabled: mode !== 'empty', grants: mode === 'empty' ? [] : [{ root: 'D:\\Фото\\Кофейня', write: false }, { root: 'C:\\Users\\boss\\Documents\\Меню', write: true }] };
+const computerLog: ComputerAction[] = mode === 'empty' ? [] : ([['computer_list', 'D:\\Фото\\Кофейня', 'done'], ['computer_read', 'C:\\Users\\boss\\Documents\\Меню\\цены.csv', 'done'], ['computer_screenshot', '', 'denied'], ['computer_write', 'C:\\Users\\boss\\Documents\\Меню\\цены.csv', 'done'], ['computer_open', 'https://example.com', 'failed']] as const)
+  .map(([tool, target, result], i) => ({ id: `ca${i}`, at: Date.now() - (6 - i) * 60_000, projectId: 'p', agentId: 'x', tool, target, result }));
+const computerUndos: ComputerUndo[] = mode === 'empty' ? [] : [{ id: 'cu1', at: Date.now() - 180_000, kind: 'write', path: 'C:\\Users\\boss\\Documents\\Меню\\цены.csv' }];
 const swarms: Swarm[] = mode === 'empty' ? [] : [{
   id: 'sw1', projectId: 'cafe', leadId: 'cafe-t1', layout: 'hierarchy', size: 3, tokenLimit: 600_000, usage: { input: 214_000, output: 21_000 }, state: 'running',
   members: [
@@ -221,6 +227,12 @@ const api: Api = {
   stopAll: async () => { for (const a of agents) if (a.state === 'working' || a.state === 'needs_you') put(a.id, 'stopped'); },
   deleteAgent: async (id) => { agents = agents.filter((a) => a.id !== id && a.parentId !== id); },
   edits: async (id) => copy(edits.filter((e) => e.projectId === id)),
+  computer: async () => copy(computer),
+  setComputer: async ({ on }) => { computer.enabled = on; return copy(computer); },
+  revokeComputer: async ({ root }) => { computer.grants = computer.grants.filter((g) => g.root !== root); return copy(computer); },
+  computerLog: async () => copy(computerLog),
+  computerUndos: async () => copy(computerUndos),
+  undoComputer: async ({ id }) => { computerUndos.find((u) => u.id === id)!.reverted = true; return copy(computerUndos); },
   revertEdit: async ({ editId }) => { const e = edits.find((x) => x.id === editId)!; if (editId === 'e2') throw new Error("Error invoking remote method 'edit:revert': Error: Файл изменился после этой правки. Откатите сначала более свежую."); e.reverted = true; return copy(e); },
   onAgent: (f) => { listeners.agent.push(f); },
   noteDoc: async (id) => doc(id),

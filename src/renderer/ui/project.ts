@@ -1,6 +1,7 @@
 import type { AgentInfo, ModelRef, PermissionMode, Project } from '../../shared/agents';
 import type { ProjectPatch } from '../../shared/ipc';
 import { act, brain, errorNode, h, icon, stateMark, tokens } from './dom';
+import { computerSection } from './computer';
 import { modelText, setProjectModel } from './models';
 import { field } from './settings';
 import { modeSwitch, plainSwarm, swarmFields } from './swarm';
@@ -98,6 +99,7 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
           modeSwitch(swarm.on, (on) => void save(p, { swarm: { ...swarm, on } }).then(redraw)),
           swarm.on && h('div', { class: 'swarm-set' }, ...swarmFields('project-swarm', swarm, (next) => void save(p, { swarm: next }).then((saved) => { p = saved; })))),
         h('section', {}, h('h2', {}, 'Что можно без вопросов'), h('fieldset', {}, h('legend', { class: 'sr' }, 'Режим разрешений'), ...modes)),
+        computerSection(p, context.world),
         h('section', {}, h('h2', {}, 'MCP-серверы'), ...(tools.length ? tools : [h('p', { class: 'soft' }, 'Подключённых серверов нет. Их добавляют в общих настройках.')])),
         spending(p),
         h('section', {}, h('h2', {}, 'Убрать проект'), h('div', { class: 'row' },
@@ -115,7 +117,7 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
     return h('section', {}, h('h2', {}, 'Расход токенов'),
       h('p', {}, h('b', { class: 'big' }, tokens(total)), h('span', { class: 'soft' }, ` прочитано ${tokens(input)}, написано ${tokens(output)}`)),
       p.tokenLimit ? h('div', { class: 'meter', role: 'meter', 'aria-label': 'Израсходовано от предела', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.min(100, Math.round((total / p.tokenLimit) * 100))) }, bar(total / p.tokenLimit, total / p.tokenLimit > 0.85)) : '',
-      top.length > 0 && h('ul', { class: 'spend' }, ...top.map((a) => h('li', {}, h('button', { type: 'button', on: { click: () => context.open(a.id) } }, stateMark(a), h('span', {}, a.title), h('small', {}, tokens(cost(a)))), h('div', { class: 'meter' }, bar(cost(a) / cost(top[0])))))),
+      top.length > 0 && h('ul', { class: 'spend' }, ...top.map((a) => h('li', {}, h('button', { type: 'button', on: { click: () => context.open(a.id) } }, stateMark(a), h('span', {}, a.role === 'coordinator' ? 'Координатор' : context.world.name(a)), h('small', {}, tokens(cost(a)))), h('div', { class: 'meter' }, bar(cost(a) / cost(top[0])))))),
       field('Предел на проект', limit, 'Сколько токенов можно потратить всего. Когда они кончатся, агенты остановятся, пока вы не поднимете предел.'));
   }
   const cost = (a: AgentInfo) => a.usage.input + a.usage.output;

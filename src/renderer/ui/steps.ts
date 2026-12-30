@@ -4,7 +4,7 @@ import { h, icon, skillsCount, plural } from './dom';
 import { noteLink, noteRef } from './notes';
 
 /** Что агент делает и что сделал. Незнакомый инструмент показывается своим именем. */
-const VERBS: Record<string, [string, string]> = {
+export const VERBS: Record<string, [string, string]> = {
   search_knowledge: ['Ищет в базе', 'Поиск в базе'],
   route: ['Подбирает скиллы', 'Подобраны скиллы'],
   read_skill: ['Читает скилл', 'Прочитан скилл'],
@@ -35,6 +35,18 @@ const VERBS: Record<string, [string, string]> = {
   plugin_compare: ['Сравнивает плагины', 'Плагины сравнены'],
   plugin_install: ['Готовит установку плагина', 'Установка плагина'],
   plugin_rollback: ['Откатывает плагин', 'Откат плагина'],
+  computer_list: ['Смотрит папку на компьютере', 'Просмотрена папка'],
+  computer_search: ['Ищет файлы на компьютере', 'Поиск файлов на компьютере'],
+  computer_read: ['Читает файл на компьютере', 'Прочитан файл'],
+  computer_write: ['Пишет файл на компьютере', 'Записан файл'],
+  computer_edit: ['Правит файл на компьютере', 'Изменён файл'],
+  computer_move: ['Перемещает', 'Перемещено'],
+  computer_trash: ['Убирает в корзину', 'Убрано в корзину'],
+  computer_open: ['Открывает', 'Открыто'],
+  computer_windows: ['Смотрит список окон', 'Список окон'],
+  computer_screenshot: ['Делает снимок экрана', 'Снимок экрана'],
+  clipboard_read: ['Читает буфер обмена', 'Прочитан буфер обмена'],
+  clipboard_write: ['Пишет в буфер обмена', 'Записано в буфер обмена'],
   propose_skill: ['Предлагает скилл', 'Предложен скилл'],
   update_memory: ['Дополняет память проекта', 'Память проекта дополнена'],
 };

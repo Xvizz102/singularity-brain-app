@@ -60,7 +60,7 @@ describe('рой', () => {
     const { log, script } = swarm(TWO);
     const h = await run(script);
     expect(h.asked.map((a) => a.tool)).toEqual(['swarm_start']);
-    expect(h.asked[0].summary).toContain('2 исполнителей');
+    expect(h.asked[0].summary).toContain('исполнителей: 2');
     expect(h.asked[0].detail).toContain('2 000 000'.replace(/ /g, '\u00a0'));
     expect(readFileSync(join(h.folder, 'one.txt'), 'utf8')).toBe('one');
     expect(log.reviewers).toBe(1);

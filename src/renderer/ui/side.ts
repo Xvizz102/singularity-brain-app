@@ -53,7 +53,7 @@ export class Side {
       ...(list.length > 4 ? [h('button', { type: 'button', class: 'link', on: { click: () => this.on.go({ name: 'agents', all: true }) } }, `Показать всех: ${list.length}`)] : []));
   }
 
-  private name(a: AgentInfo): string { return a.role === 'coordinator' ? this.world.project(a.projectId)?.name ?? a.title : a.title; }
+  private name(a: AgentInfo): string { return this.world.name(a); }
 
   private tree(): void {
     const projects = this.world.projects.filter((p) => !p.archived);
@@ -96,9 +96,9 @@ export class Side {
     const busy = a.state === 'working' || a.state === 'needs_you';
     const visible = open ? kids : kids.filter((k) => k.state === 'working' || k.state === 'needs_you' || k.id === this.current);
     const row = this.row(`a-${a.id}`, level, `${fresh ? 'fresh' : ''}${busy ? ' busy' : ''}`, a.id === this.current, () => this.on.open(a.id),
-      stateMark(a, fresh), h('span', { class: 'name' }, a.title),
+      stateMark(a, fresh), h('span', { class: 'name' }, this.name(a)),
       busy || fresh ? null : h('small', {}, when(a.updatedAt)));
-    row.title = `${a.title}: ${STATES[a.state].toLowerCase()}`;
+    row.title = `${this.name(a)}: ${STATES[a.state].toLowerCase()}`;
     if (kids.length) {
       row.setAttribute('aria-expanded', String(open || visible.length > 0));
       row.prepend(this.chevron(open || visible.length === kids.length, () => { if (!this.opened.delete(a.id)) this.opened.add(a.id); this.draw(); }));

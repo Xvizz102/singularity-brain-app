@@ -162,6 +162,12 @@ export class World {
   request(agentId: Id): string | undefined { return (this.approvalOf(agentId)?.summary ?? this.questions.get(agentId))?.replace(/^Агент «.*?»: /, '').replace(/^./u, (c) => c.toUpperCase()); }
   approvalOf(agentId: Id): Approval | undefined { return [...this.approvals.values()].find((a) => a.agentId === agentId); }
 
+  /** Координатора человек знает по имени проекта, а проверяющего роя ядро зовёт по-английски. */
+  name(a: AgentInfo): string {
+    if (a.role === 'coordinator') return this.project(a.projectId)?.name ?? a.title;
+    return a.title === 'reviewer' ? 'Проверяющий' : a.title;
+  }
+
   usage(projectId: Id): Usage {
     return this.inProject(projectId).reduce((sum, a) => ({ input: sum.input + a.usage.input, output: sum.output + a.usage.output }), { input: 0, output: 0 });
   }

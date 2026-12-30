@@ -98,7 +98,7 @@ function ships(): void {
       if (!active && !late) continue;
       if (active) landed.set(a.id, now);
       fleet.push({
-        id: a.id, title: a.role === 'coordinator' ? world.project(a.projectId)?.name ?? a.title : a.title, color: agentColor(a.id),
+        id: a.id, title: world.name(a), color: agentColor(a.id),
         state: a.state === 'needs_you' ? 'needs_you' : active ? 'working' : 'done',
         ...(a.parentId && { parentId: a.parentId }),
       });
@@ -345,7 +345,7 @@ const settings = new SettingsDialog(picker, {
   setSpeed: (speed) => { camera.setSpeed(speed); galaxy?.setCameraSpeed(speed); },
   setQuality: (q) => { localStorage.setItem('quality', q); mount(); },
   look,
-  setLook: (next) => { localStorage.setItem('look', JSON.stringify({ ...look(), ...next })); galaxy?.setLook(next); },
+  setLook: (next) => { localStorage.setItem('look', JSON.stringify({ ...look(), ...next })); galaxy?.setLook(next); galaxy?.reset(); },
   ships: () => camera.ships,
   setShips: (on) => camera.setShips(on),
   // За окном настроек должна быть видна сама сцена, а не рабочий экран.

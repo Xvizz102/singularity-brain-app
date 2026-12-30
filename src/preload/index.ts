@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { AgentEvent, AgentInfo } from '../shared/agents';
+import type { ComputerChannels } from '../shared/computer';
 import { AGENT_EVENT, type AgentChannels } from '../shared/ipc';
 import { KNOWLEDGE_EVENT, type KnowledgeChannels, type KnowledgeEvent } from '../shared/knowledge-ipc';
 import { PACK_EVENT, type PackChannels, type PackEvent } from '../shared/packs';
@@ -17,7 +18,7 @@ const invoke = <T>(channel: string, input?: unknown): Promise<T> => ipcRenderer.
 const on = <T>(channel: string, listener: (value: T) => void) => { ipcRenderer.on(channel, (_e, value: T) => listener(value)); };
 
 /** Каналы с общими типами. Страница получает только перечисленные здесь функции, а не доступ к любому каналу. */
-type Channels = AgentChannels & KnowledgeChannels & PackChannels;
+type Channels = AgentChannels & ComputerChannels & KnowledgeChannels & PackChannels;
 const typed = <K extends keyof Channels>(channel: K) => (...input: Channels[K]['input'] extends undefined ? [] : [Channels[K]['input']]) =>
   invoke<Channels[K]['output']>(channel, input[0]);
 
@@ -43,6 +44,12 @@ const api = {
   edits: typed('edit:list'),
   revertEdit: typed('edit:revert'),
   onAgent: (listener: (event: AgentEvent) => void) => on(AGENT_EVENT, listener),
+  computer: typed('computer:get'),
+  setComputer: typed('computer:setEnabled'),
+  revokeComputer: typed('computer:revoke'),
+  computerLog: typed('computer:log'),
+  computerUndos: typed('computer:undos'),
+  undoComputer: typed('computer:undo'),
   noteDoc: typed('note:doc'),
   noteCategories: typed('note:categories'),
   saveNote: typed('note:save'),

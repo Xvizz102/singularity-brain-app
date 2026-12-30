@@ -53,7 +53,8 @@ export interface RuntimeDeps {
   limits?: Partial<Limits>;
 }
 
-interface Run { abort: AbortController; asked: boolean; answer: string; steps: ToolStep[] }
+/** gap: после вопроса человеку модель может дописать пару слов, им нужен новый абзац. */
+interface Run { abort: AbortController; asked: boolean; gap?: boolean; answer: string; steps: ToolStep[] }
 
 const LIMIT_MESSAGE = { 'project-limit': 'Исчерпан предел токенов проекта', 'swarm-limit': 'Исчерпан предел токенов роя' } as const;
 /** Код в начале сообщения: через IPC до страницы доходит только текст. */
@@ -420,8 +421,10 @@ export class Runtime {
         signal,
         onText: (delta) => {
           if (signal.aborted) return;
-          run.answer += delta;
-          this.d.emit({ type: 'text', agentId: a.id, delta });
+          const text = run.gap ? `\n\n${delta}` : delta;
+          run.gap = false;
+          run.answer += text;
+          this.d.emit({ type: 'text', agentId: a.id, delta: text });
         },
         onUsage: ({ input, output, cached = 0 }) => {
           a.usage = { input: a.usage.input + input, output: a.usage.output + output, cached: (a.usage.cached ?? 0) + cached };
@@ -612,7 +615,7 @@ export class Runtime {
     const tokenLimit = config.tokenLimit ?? this.limits.swarmTokens;
     const list = tasks.map((t) => `• ${oneLine(t.role)}: ${oneLine(t.goal).slice(0, 200)}\n  файлы: ${t.files.join(', ') || 'нет'}`).join('\n');
     const answer = await this.ask(
-      a, 'swarm_start', `запустить рой: ${tasks.length} исполнителей и 1 проверяющий`,
+      a, 'swarm_start', `запустить рой, исполнителей: ${tasks.length}, проверяющий: 1`,
       preview(`Предел на рой: ${tokenLimit.toLocaleString('ru')} токенов. Раскладка: ${config.layout}.\n\n${list}`), undefined, signal,
     );
     if (answer === 'deny') return fail('The human declined the swarm: do it yourself');
@@ -792,6 +795,7 @@ export class Runtime {
         return ok('Stopped');
       case 'ask_user':
         run.asked = true;
+        run.gap = true;
         run.answer += `${run.answer ? '\n\n' : ''}${args.question}`;
         this.d.emit({ type: 'text', agentId: a.id, delta: `\n\n${args.question}` });
         this.d.emit({ type: 'question', agentId: a.id, question: args.question });

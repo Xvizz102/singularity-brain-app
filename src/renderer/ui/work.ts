@@ -24,7 +24,7 @@ export const editsScreen: Factory = (el, context, view: { agentId?: string }) =>
     const list = only ? edits.filter((e) => e.agentId === only) : edits;
     const files = new Set(list.filter((e) => !e.reverted).map((e) => e.path)).size;
     const by = h('select', { 'aria-label': 'Чьи правки', on: { change: () => { only = by.value || undefined; render(); } } },
-      h('option', { value: '' }, 'Все агенты'), ...authors.map((a) => h('option', { value: a.id, selected: a.id === only }, a.title)));
+      h('option', { value: '' }, 'Все агенты'), ...authors.map((a) => h('option', { value: a.id, selected: a.id === only }, context.world.name(a))));
     const old = el.querySelector('.scroll')?.scrollTop ?? 0;
     el.replaceChildren(
       head('Правки файлов', edits.length ? `${plural(list.length, 'правка', 'правки', 'правок')}, изменено файлов: ${files}` : context.project()?.folder ?? 'Папка проекта не выбрана', authors.length > 1 && by),
@@ -49,7 +49,7 @@ export const editsScreen: Factory = (el, context, view: { agentId?: string }) =>
       h('summary', {}, h('span', { class: 'path' }, h('span', { class: 'soft' }, e.path.slice(0, cut)), h('b', {}, e.path.slice(cut))),
         e.reverted ? h('span', { class: 'tag' }, 'откачена') : e.before === null ? h('span', { class: 'tag' }, 'новый файл') : null,
         !diff.huge && h('span', { class: 'delta' }, h('span', { class: 'plus' }, `+${diff.added}`), ' ', h('span', { class: 'minus' }, `−${diff.removed}`)),
-        h('small', {}, agent ? stateMark(agent) : null, h('span', {}, agent?.title ?? 'Агент удалён'), ` ${when(e.createdAt)}`)), body);
+        h('small', {}, agent ? stateMark(agent) : null, h('span', {}, agent ? context.world.name(agent) : 'Агент удалён'), ` ${when(e.createdAt)}`)), body);
     if (details.open) fill();
     return h('li', { class: e.reverted ? 'off' : '' }, details);
   }
@@ -91,14 +91,16 @@ export const commandsScreen: Factory = (el, context) => {
         : blank('terminal', 'Команд ещё не было', 'Когда агент запустит сборку или тесты, здесь будет сама команда, её вывод и код выхода.'));
   }
   function item({ agent, step }: Command, key: string): HTMLElement {
+    // Первая строка «Exit 0» нужна модели: человеку итог уже виден значком.
+    const output = step.output?.replace(/^Exit -?\w+\n/, '');
     const failedRun = step.state === 'fail' || Boolean(step.exitCode);
     const details = h('details', { open: open.has(key) || step.state === 'run', on: { toggle: () => { if (details.open) open.add(key); else open.delete(key); } } },
       h('summary', {}, step.state === 'run' ? h('span', { class: 'spin' }) : h('span', { class: `ran ${failedRun ? 'bad' : 'good'}` }, icon(failedRun ? 'cross' : 'check')),
         h('code', { class: 'path' }, step.detail),
         step.exitCode !== undefined && step.exitCode !== 0 && h('span', { class: 'tag bad' }, `код ${step.exitCode}`),
-        h('small', {}, stateMark(agent), h('span', {}, agent.title))),
-      h('div', { class: 'body' }, step.output
-        ? h('div', { class: 'code' }, copyButton('Копировать вывод', () => step.output ?? ''), h('pre', { tabIndex: 0 }, h('code', {}, step.output)))
+        h('small', {}, stateMark(agent), h('span', {}, context.world.name(agent)))),
+      h('div', { class: 'body' }, output
+        ? h('div', { class: 'code' }, copyButton('Копировать вывод', () => output ?? ''), h('pre', { tabIndex: 0 }, h('code', {}, output)))
         : h('p', { class: 'soft' }, step.state === 'run' ? 'Выполняется, вывод появится в конце.' : 'Команда ничего не вывела.')));
     return h('li', {}, details);
   }
