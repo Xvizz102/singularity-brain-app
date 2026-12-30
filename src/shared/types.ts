@@ -56,7 +56,9 @@ export interface ToolSpec { name: string; description: string; inputSchema: Reco
 export interface ToolOutput { text: string; readIds: string[]; isError?: boolean; exitCode?: number }
 
 /** По виду ошибки интерфейс решает, какую кнопку предложить. */
-export type ErrorKind = 'no-key' | 'bad-key' | 'no-claude' | 'claude-login' | 'no-ollama' | 'limit' | 'network' | 'other';
+export type ErrorKind = 'no-key' | 'bad-key' | 'no-claude' | 'claude-login' | 'no-ollama' | 'limit' | 'network' | 'other'
+  /** Пределы приложения: проекта, роя и слишком долгая работа без человека. */
+  | 'project-limit' | 'swarm-limit' | 'paused';
 
 export type ChatEvent =
   | { chatId: string; type: 'text'; delta: string }

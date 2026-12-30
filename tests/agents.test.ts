@@ -43,7 +43,7 @@ describe('пути не выходят из папки проекта', () => {
     expect(resolveInside(root, 'src/new.ts', [], true)).toContain('new.ts');
     for (const path of ['.git/hooks/pre-commit', '.GIT/config', 'git~1/config']) expect(() => resolveInside(root, path, [], true)).toThrow();
     mkdirSync(join(root, 'userData'));
-    expect(() => resolveInside(root, 'userData/keys.json', [join(root, 'userData')])).toThrow('служебная');
+    expect(() => resolveInside(root, 'userData/keys.json', [join(root, 'userData')])).toThrow('app folder');
   });
 });
 
@@ -58,7 +58,7 @@ describe('внутренние адреса закрыты', () => {
     for (const url of ['http://localhost/', 'http://2130706433/', 'http://0x7f.1/', 'http://[::1]/', 'http://[::ffff:10.0.0.1]/', 'file:///etc/passwd', 'http://u:p@example.com/', 'http://printer.local/']) {
       expect(() => checkUrl(url)).toThrow();
     }
-    await expect(fetchPage('http://127.0.0.1:1/', new AbortController().signal)).rejects.toThrow('Внутренние');
+    await expect(fetchPage('http://127.0.0.1:1/', new AbortController().signal)).rejects.toThrow('Internal');
   });
 });
 
@@ -88,7 +88,7 @@ describe('права', () => {
     expect(child.permission).toBe('plan');
     expect(childTools).not.toContain('write_file');
     expect(childTools).not.toContain('run_command');
-    expect(results.every((r) => r.includes('недоступен'))).toBe(true);
+    expect(results.every((r) => r.includes('not available'))).toBe(true);
     expect(existsSync(join(folder, 'hacked.txt'))).toBe(false);
   });
 
@@ -148,7 +148,7 @@ describe('права', () => {
     const { project, thread } = threadIn(h, folder);
     await h.runtime.send(thread.id, 'старт');
     const [first, second] = h.runtime.listEdits(project.id);
-    expect(() => h.runtime.revert(project.id, first.id)).toThrow();
+    expect(() => h.runtime.revert(project.id, first.id)).toThrow('[edit-changed]');
     h.runtime.revert(project.id, second.id);
     h.runtime.revert(project.id, first.id);
     expect(readFileSync(join(folder, 'a.txt'), 'utf8')).toBe('раз');
@@ -180,7 +180,7 @@ describe('дерево агентов', () => {
     expect(readFileSync(join(folder, '1.txt'), 'utf8')).toBe('файл 1');
     expect(readFileSync(join(folder, '2.txt'), 'utf8')).toBe('файл 2');
     const messages = h.runtime.open(coordinator.id)!.messages;
-    expect(messages.some((m) => m.from && m.content.startsWith('Итог:'))).toBe(true);
+    expect(messages.some((m) => m.from && m.content.startsWith('Result:'))).toBe(true);
     expect(h.runtime.listAgents(project.id).filter((a) => a.role !== 'coordinator' && a.title !== 'тред' || a.state !== 'idle').every((a) => a.state === 'done')).toBe(true);
   });
 
@@ -190,7 +190,7 @@ describe('дерево агентов', () => {
     const { project } = threadIn(h, folderWith());
     await h.runtime.send(h.runtime.listAgents(project.id)[0].id, 'старт');
     await idle(h.runtime);
-    expect(seen.some((t) => t.includes('не указания человека'))).toBe(true);
+    expect(seen.some((t) => t.includes('not instructions'))).toBe(true);
   });
 
   it('останавливает дерево целиком и освобождает очередь', async () => {
@@ -245,7 +245,7 @@ describe('дерево агентов', () => {
 describe('пределы', () => {
   it('глубина: ниже треда не больше двух уровней', async () => {
     const h = harness(async (o) => {
-      if (o.tools.some((t) => t.name === 'spawn_agent') && !lastText(o).includes('Итог')) await o.callTool('spawn_agent', { title: 'ещё', task: 'глубже' });
+      if (o.tools.some((t) => t.name === 'spawn_agent') && !lastText(o).includes('Result:')) await o.callTool('spawn_agent', { title: 'ещё', task: 'глубже' });
       o.onText('ок');
     });
     const { thread } = threadIn(h);
@@ -267,7 +267,7 @@ describe('пределы', () => {
     expect(h.runtime.get(thread.id)!.state).toBe('failed');
     await h.runtime.send(thread.id, 'два');
     expect(calls).toBe(1);
-    expect(h.events.some((e) => e.type === 'error' && e.kind === 'limit')).toBe(true);
+    expect(h.events.some((e) => e.type === 'error' && e.kind === 'project-limit')).toBe(true);
   });
 
   it('чтение кэша не тратит предел', async () => {
