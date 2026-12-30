@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { diffLines } from '../src/renderer/diff';
 import { World } from '../src/renderer/world';
@@ -40,9 +43,8 @@ describe('состояние страницы', () => {
   });
 
   it('разрешение не обрывает живой ответ и уходит из списка', async () => {
-    const { mkdtempSync } = await import('node:fs');
     const h = setup(async (o) => { o.onText('пробую'); await o.callTool('run_command', { command: 'npm test' }); });
-    h.runtime.updateProject(h.project.id, { folder: mkdtempSync('/tmp/w-') });
+    h.runtime.updateProject(h.project.id, { folder: mkdtempSync(join(tmpdir(), 'w-')) });
     await h.runtime.send(h.thread.id, 'проверь');
     const waiting = h.views.filter((v) => v.state === 'needs_you');
     expect(waiting.length).toBeGreaterThan(0);
