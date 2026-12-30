@@ -26,7 +26,7 @@ export function anthropicProvider(apiKey: string, baseURL?: string): Provider {
         stream.on('text', (delta) => o.onText(delta));
         const reply = await stream.finalMessage();
         const u = reply.usage;
-        o.onUsage?.({ input: u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens });
+        o.onUsage?.({ input: u.input_tokens + (u.cache_creation_input_tokens ?? 0), output: u.output_tokens, cached: u.cache_read_input_tokens ?? 0 });
         if (reply.stop_reason === 'refusal') throw new Error('Модель отказалась отвечать на этот запрос');
         if (reply.stop_reason === 'max_tokens') o.onText('\n\n_Ответ обрезан по лимиту длины._');
         if (reply.stop_reason !== 'tool_use') return;

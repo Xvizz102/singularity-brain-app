@@ -1,3 +1,4 @@
+import type { Usage } from '../../shared/agents';
 import { GoogleGenAI, type Content, type Part, type ThinkingLevel } from '@google/genai';
 import { MAX_TOOL_ROUNDS, TOO_MANY_ROUNDS, type Provider, type RunOptions } from '../types';
 
@@ -25,10 +26,13 @@ export function geminiProvider(apiKey: string, baseUrl?: string): Provider {
         });
         // Части возвращаются как пришли: в них thoughtSignature.
         const parts: Part[] = [];
-        let usage: { input: number; output: number } | undefined;
+        let usage: Usage | undefined;
         for await (const chunk of stream) {
           const u = chunk.usageMetadata;
-          if (u) usage = { input: u.promptTokenCount ?? 0, output: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) };
+          if (u) {
+            const cached = u.cachedContentTokenCount ?? 0;
+            usage = { input: (u.promptTokenCount ?? 0) - cached, output: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0), cached };
+          }
           for (const part of chunk.candidates?.[0]?.content?.parts ?? []) {
             parts.push(part);
             if (part.text && !part.thought) o.onText(part.text);

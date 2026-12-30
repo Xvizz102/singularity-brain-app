@@ -26,7 +26,12 @@ export interface Project {
 
 export type AgentRole = 'coordinator' | 'thread' | 'subagent';
 export type AgentState = 'idle' | 'working' | 'needs_you' | 'done' | 'failed' | 'stopped';
-export interface Usage { input: number; output: number }
+export interface Usage {
+  input: number;
+  output: number;
+  /** Прочитано из кэша: в предел проекта не входит. */
+  cached?: number;
+}
 
 export interface Agent {
   id: Id;
@@ -63,7 +68,7 @@ export interface FileEdit {
 
 export type AgentEvent =
   | { type: 'agent'; agent: AgentInfo }
-  /** Начался новый ход: прежний ответ и сообщения из очереди уже в переписке. */
+  /** Начался новый ход: всё, что придёт дальше, относится к новому ответу. */
   | { type: 'turn'; agentId: Id }
   | { type: 'text'; agentId: Id; delta: string }
   | { type: 'tool'; agentId: Id; index: number; step: ToolStep }
