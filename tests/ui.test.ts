@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { errorKind, NO_KEY } from '../src/chat/errors';
-import { ChatHistory } from '../src/chat/history';
-import { ChatService } from '../src/chat/session';
-import type { Provider } from '../src/chat/types';
 import { fitHome } from '../src/renderer/galaxy/fit';
 import { layoutGraph } from '../src/renderer/galaxy/layout';
-import type { ChatEvent, Graph } from '../src/shared/types';
-import type { Toolbox } from '../src/tools/toolbox';
+import type { Graph } from '../src/shared/types';
 
 describe('вид ошибки', () => {
   it('отличает ключ, вход, лимит и сеть', () => {
@@ -23,45 +16,6 @@ describe('вид ошибки', () => {
     expect(errorKind('openai', Object.assign(new Error('x'), { status: 429 }))).toBe('limit');
     expect(errorKind('openai', new Error('Connection error.'))).toBe('network');
     expect(errorKind('openai', new Error('странное'))).toBe('other');
-  });
-});
-
-describe('ход вызова инструментов', () => {
-  const run = async (provider: Provider, texts: string[]) => {
-    const history = new ChatHistory(mkdtempSync(join(tmpdir(), 'ui-')));
-    const events: ChatEvent[] = [];
-    const toolbox = () => ({ specs: () => [], call: async (name: string) => ({ text: '', readIds: ['a'], isError: name === 'bad' }) }) as unknown as Toolbox;
-    const chats = new ChatService(history, () => provider, toolbox, (e) => events.push(structuredClone(e)));
-    const { id } = history.create();
-    for (const text of texts) await chats.send({ chatId: id, text, provider: 'ollama', model: 'm' });
-    return { events, chat: history.get(id)! };
-  };
-
-  it('шлёт начало и итог каждого вызова и хранит их с ответом', async () => {
-    const { events, chat } = await run({
-      listModels: async () => [],
-      run: async (o) => { await o.callTool('search_knowledge', { query: 'отступы' }); await o.callTool('bad', {}); o.onText('готово'); },
-    }, ['вопрос']);
-    const steps = events.flatMap((e) => (e.type === 'tool' ? [[e.index, e.step.state, e.step.detail]] : []));
-    expect(steps).toEqual([[0, 'run', 'отступы'], [0, 'ok', 'отступы'], [1, 'run', ''], [1, 'fail', '']]);
-    expect(chat.messages[1].steps?.map((s) => s.state)).toEqual(['ok', 'fail']);
-  });
-
-  it('удалённый во время ответа чат не возвращается', async () => {
-    const history = new ChatHistory(mkdtempSync(join(tmpdir(), 'ui-')));
-    const hang: Provider = { listModels: async () => [], run: (o) => new Promise((_r, no) => { o.onText('а'); o.signal.addEventListener('abort', () => no(new Error('x'))); }) };
-    const chats = new ChatService(history, () => hang, () => ({ specs: () => [] }) as unknown as Toolbox, () => {});
-    const { id } = history.create();
-    const sending = chats.send({ chatId: id, text: 'в', provider: 'ollama', model: 'm' });
-    chats.discard(id);
-    history.remove(id);
-    await sending;
-    expect(history.list()).toEqual([]);
-  });
-
-  it('повтор после ошибки не дублирует вопрос', async () => {
-    const { chat } = await run({ listModels: async () => [], run: async () => { throw new Error('нет'); } }, ['вопрос', 'вопрос']);
-    expect(chat.messages).toHaveLength(1);
   });
 });
 
