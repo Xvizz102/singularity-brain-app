@@ -33,6 +33,7 @@ export function registerKnowledgeIpc(handle: Handle, deps: KnowledgeIpcDeps): vo
   handle('note:create', z.object({ ...draft, id: slugSchema.optional(), category: z.string().max(80), kind }), (input) => touched(store().create(input)));
   handle('note:remove', slugSchema, (id) => { store().remove(id); notify([id]); });
   handle('note:reset', slugSchema, (id) => touched(store().reset(id)));
+  handle('note:changed', z.undefined(), () => store().changedNotes());
   handle('note:removed', z.undefined(), () => store().removed());
   handle('note:versions', slugSchema, (id) => store().versions(id));
   handle('note:version', z.object({ id: slugSchema, versionId: z.string().max(40) }), ({ id, versionId }) => store().version(id, versionId));

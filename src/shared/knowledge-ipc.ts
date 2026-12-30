@@ -22,6 +22,7 @@ export interface NoteDoc extends NoteMeta {
   baseChanged: boolean;
 }
 
+export interface ChangedNote { id: string; title: string; origin: 'edited' | 'own'; stale: boolean; baseChanged: boolean; at: number }
 export interface NoteVersionInfo { versionId: string; at: number; title: string; action: 'create' | 'save' | 'remove' | 'reset' | 'restore' }
 export interface NoteVersion extends NoteVersionInfo, NoteMeta { ru: LangText; en: LangText; stale: boolean }
 
@@ -53,6 +54,8 @@ export interface KnowledgeChannels {
   'note:remove': { input: string; output: void };
   /** Вернуть встроенный вариант. */
   'note:reset': { input: string; output: NoteDoc };
+  /** Правленые и свои заметки, свежие сверху. */
+  'note:changed': { input: undefined; output: ChangedNote[] };
   /** Скрытые встроенные заметки. */
   'note:removed': { input: undefined; output: { id: string; title: string }[] };
   'note:versions': { input: string; output: NoteVersionInfo[] };
