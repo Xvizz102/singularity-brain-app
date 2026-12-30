@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ChatBridge } from '../src/agents/chat-bridge';
 import { runCommand } from '../src/agents/command';
 import { resolveInside } from '../src/agents/files';
@@ -147,6 +147,15 @@ describe('права', () => {
     const { thread } = threadIn(h, folder, 'ask');
     await h.runtime.send(thread.id, 'старт');
     expect(readFileSync(join(folder, 'a.txt'), 'utf8')).toBe('было');
+  });
+
+  it('правки в одну миллисекунду остаются по порядку', async () => {
+    const h = harness(async (o) => { for (let i = 0; i < 12; i++) await o.callTool('write_file', { path: 'a.txt', content: `${i}` }); });
+    const { project, thread } = threadIn(h, folderWith());
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    await h.runtime.send(thread.id, 'старт');
+    now.mockRestore();
+    expect(h.runtime.listEdits(project.id).map((e) => e.after)).toEqual(Array.from({ length: 12 }, (_, i) => `${i}`));
   });
 
   it('правка откатывается, пока файл не меняли дальше', async () => {

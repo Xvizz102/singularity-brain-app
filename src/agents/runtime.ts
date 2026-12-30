@@ -98,6 +98,8 @@ export class Runtime {
   private queue: Id[] = [];
   private waiters = new Map<Id, (() => void)[]>();
   private autoTurns = new Map<Id, number>();
+  /** Время последней правки: у двух правок в одну миллисекунду не было бы порядка. */
+  private editedAt = 0;
   private pending = new Map<Id, Approval>();
   private swarms = new Map<Id, SwarmRecord>();
   private limits: Limits;
@@ -872,7 +874,7 @@ export class Runtime {
           if (inside(args.path, true) !== path || readText(path) !== before) return fail('File changed, read it again');
         }
         writeText(path, after);
-        const edit: FileEdit = { id: randomUUID(), projectId: p.id, agentId: a.id, path: String(args.path).replace(/\\/g, '/'), before, after, createdAt: Date.now() };
+        const edit: FileEdit = { id: randomUUID(), projectId: p.id, agentId: a.id, path: String(args.path).replace(/\\/g, '/'), before, after, createdAt: (this.editedAt = Math.max(Date.now(), this.editedAt + 1)) };
         this.d.store.saveEdit(edit);
         this.d.emit({ type: 'edit', edit });
         return ok(`Written: ${edit.path}`);
