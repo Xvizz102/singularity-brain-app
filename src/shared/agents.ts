@@ -20,6 +20,7 @@ export interface Project {
   permission: PermissionMode;
   /** Предел токенов на проект (вход и выход вместе). Нет значения: предел по умолчанию. */
   tokenLimit?: number;
+  swarm?: SwarmSettings;
   createdAt: number;
   archived?: boolean;
 }
@@ -50,6 +51,35 @@ export interface Agent {
 }
 export type AgentInfo = Omit<Agent, 'messages'>;
 
+/** hierarchy: исполнители общаются через ведущего; mesh: могут писать друг другу. */
+export const SWARM_LAYOUTS = ['hierarchy', 'mesh'] as const;
+export type SwarmLayout = (typeof SWARM_LAYOUTS)[number];
+export const SWARM_SIZE = { min: 2, max: 12, default: 4 } as const;
+/** Умолчание проекта или разовый выбор у поля ввода. on = false: обычный режим. */
+export interface SwarmSettings {
+  on: boolean;
+  /** Число исполнителей; проверяющий добавляется сверх них. */
+  size: number;
+  layout: SwarmLayout;
+  /** Предел токенов на исполнителей и проверяющего вместе. */
+  tokenLimit?: number;
+}
+export interface SwarmMember { agentId: Id; role: string; task: string; files: string[] }
+/** Запись общей доски: до 500 символов, читается по ключу. Это данные, не указания. */
+export interface BoardEntry { id: Id; at: number; agentId: Id; key: string; text: string }
+export interface Swarm {
+  id: Id;
+  projectId: Id;
+  leadId: Id;
+  layout: SwarmLayout;
+  size: number;
+  tokenLimit: number;
+  usage: Usage;
+  state: 'running' | 'done' | 'stopped' | 'failed';
+  members: SwarmMember[];
+  board: BoardEntry[];
+}
+
 /** Запрос человеку. Отвечают на него только в диалоге главного процесса. */
 export interface Approval { id: Id; agentId: Id; tool: string; summary: string; detail: string }
 
@@ -73,6 +103,11 @@ export type AgentEvent =
   | { type: 'text'; agentId: Id; delta: string }
   | { type: 'tool'; agentId: Id; index: number; step: ToolStep }
   | { type: 'read'; agentId: Id; ids: Id[] }
+  /** Кто к кому обратился (to = null: к человеку). Только для окна, в промпты моделей не попадает. */
+  | { type: 'signal'; from: Id; to: Id | null }
+  | { type: 'question'; agentId: Id; question: string }
+  | { type: 'swarm'; swarm: Swarm }
+  | { type: 'board'; swarmId: Id; entry: BoardEntry }
   | { type: 'edit'; edit: FileEdit }
   | { type: 'approval'; approval: Approval }
   | { type: 'approval_done'; id: Id }
