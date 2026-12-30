@@ -25,12 +25,12 @@ export function isPublicAddress(address: string): boolean {
 
 export function checkUrl(value: string): URL {
   let url: URL;
-  try { url = new URL(value); } catch { throw new Error('Неверный адрес'); }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Только http и https');
-  if (url.username || url.password) throw new Error('Адрес с паролем не открывается');
+  try { url = new URL(value); } catch { throw new Error('Bad URL'); }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Only http and https');
+  if (url.username || url.password) throw new Error('URLs with credentials are refused');
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host) ? !isPublicAddress(host) : /(^|\.)(localhost|local|internal|home\.arpa)\.?$/i.test(host)) {
-    throw new Error('Внутренние адреса закрыты');
+    throw new Error('Internal addresses are blocked');
   }
   return url;
 }
@@ -39,7 +39,7 @@ export function checkUrl(value: string): URL {
 const publicLookup: LookupFunction = (hostname, options, done) => {
   lookup(hostname, { ...options, all: true }, (error, addresses) => {
     if (error) return done(error, '', 4);
-    if (!addresses.length || addresses.some((a) => !isPublicAddress(a.address))) return done(new Error('Внутренние адреса закрыты'), '', 4);
+    if (!addresses.length || addresses.some((a) => !isPublicAddress(a.address))) return done(new Error('Internal addresses are blocked'), '', 4);
     if (options.all) (done as unknown as (e: null, a: typeof addresses) => void)(null, addresses);
     else done(null, addresses[0].address, addresses[0].family);
   });
@@ -67,16 +67,16 @@ export async function fetchPage(value: string, signal: AbortSignal, redirects = 
   const status = response.statusCode ?? 0;
   if (status >= 300 && status < 400 && response.headers.location) {
     response.destroy();
-    if (!redirects) throw new Error('Слишком много переадресаций');
+    if (!redirects) throw new Error('Too many redirects');
     const next = new URL(response.headers.location, url);
     // Разрешение давалось на этот сервер: на другой переход только новым запросом.
-    if (next.hostname !== url.hostname) return { url: url.href, status, text: `Переадресация на другой сервер: ${next.href}` };
+    if (next.hostname !== url.hostname) return { url: url.href, status, text: `Redirects to another host: ${next.href}` };
     return fetchPage(next.href, signal, redirects - 1);
   }
   const type = response.headers['content-type'] ?? '';
   if (!/^(text\/|application\/(json|xml|xhtml))/i.test(type)) {
     response.destroy();
-    throw new Error(`Не текст: ${type.slice(0, 100)}`);
+    throw new Error(`Not text: ${type.slice(0, 100)}`);
   }
   const chunks: Buffer[] = [];
   let size = 0;
