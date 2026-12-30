@@ -2,11 +2,13 @@
 
 [Русский](README.md)
 
-A rule base of dos and don'ts for AI agents, plus a desktop app for it: a knowledge galaxy, search, and chat with several models. Agents connect to the base over MCP. The app interface is in Russian.
+A desktop app where AI agents running different models work on your projects and share one base of skills. External agents connect to the base over MCP. The app interface is in Russian.
 
-The knowledge base is shown as a 3D galaxy: a cluster is a category, a star is a note, and notes the model looked at light up. Without WebGL the app shows a list instead.
+Projects and agents are on the left, chat is on the right, and the middle shows the galaxy, agents, file edits, commands or project settings. A project coordinator splits a task into threads, and threads into subagents. In swarm mode several agents work at once, each on its own files.
 
-Keys: Ctrl+K search, Ctrl+J chat, Ctrl+, settings, Esc closes a note. On macOS use Cmd instead of Ctrl.
+The knowledge base is shown as a 3D galaxy: a cluster is a branch, a star is a skill, and its satellites are the skill's sections. Agents fly as ships to what they read, and questions between them show as sparks. The galaxy's shape and centre can be changed in settings. Without WebGL the app shows a list instead.
+
+Keys: Ctrl+K quick jump, Ctrl+1…5 middle views, Ctrl+J chat, Ctrl+, settings, Esc closes a skill. On macOS use Cmd instead of Ctrl.
 
 Camera: orbit, free flight (W A S D, Q and E, Shift, mouse), following what the model reads, and a slow fly-around. Switch modes at the bottom of the scene; sensitivity is in settings.
 

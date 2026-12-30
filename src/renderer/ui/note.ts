@@ -17,7 +17,7 @@ export function renderNote(doc: NoteDoc, world: World, open: (agentId: string) =
   $('note-title').textContent = doc.title;
   $('note-body').className = 'sections';
   $('note-body').replaceChildren(h('p', { class: 'lead' }, doc.description), ...doc.sections.map((s, i) => h('details', { 'data-section': s.id, open: section ? s.id === section : i < FIRST },
-    h('summary', {}, h('span', {}, s.title), h('small', {}, `${tokens(s.tokens)} ток.`)), h('div', { class: 'markdown' }, renderMarkdown(s.body.replace(/^\s*#{1,3} .*\n+/, '')))));
+    h('summary', {}, h('span', {}, s.title), h('small', {}, `${tokens(s.tokens)} ток.`)), h('div', { class: 'markdown' }, renderMarkdown(s.body.replace(/^\s*#{1,3} .*\n+/, ''))))));
 
   const links = (title: string, ids: string[]) => { const known = ids.flatMap((id) => noteRef(id) ?? []); return known.length ? [h('h2', {}, title), h('div', { class: 'links' }, ...known.map((r) => noteLink(r)))] : []; };
   const readers = [...(world.readers.get(doc.id) ?? [])].flatMap(([id, r]) => { const agent = world.agents.get(id); return agent ? [{ agent, ...r }] : []; }).sort((a, b) => b.at - a.at);
