@@ -19,13 +19,16 @@ import { ollamaProvider } from '../chat/providers/ollama';
 import { openaiProvider } from '../chat/providers/openai';
 import { openrouterProvider } from '../chat/providers/openrouter';
 import { McpHub, serverConfigSchema, type McpSecrets } from '../mcp/hub';
+import { setupPacks } from '../packs';
+import { isTainted } from '../packs/taint';
+import { PACK_EVENT } from '../shared/packs';
 import { ScriptStore } from '../scripts/store';
 import { preview } from '../shared/preview';
 import { activityPath, scriptsDir, sharedConfigPath, sharedDir } from '../shared/paths';
 import type { AppConfig, KeyedProvider, ProviderId } from '../shared/types';
 import { Toolbox, type Approve } from '../tools/toolbox';
 import { AGENT_EVENT } from '../shared/ipc';
-import { SWARM_LAYOUTS, SWARM_SIZE, type AgentEvent, type Approval } from '../shared/agents';
+import { SWARM_LAYOUTS, SWARM_SIZE, type AgentEvent, type Approval, type ToolPack } from '../shared/agents';
 import { realpathSync } from 'node:fs';
 import { readJson, Secrets, writeJson } from './store';
 import { updateMode, Updater } from './updater';
@@ -146,7 +149,10 @@ function main(): void {
     bridge?.on(event);
     if (event.type === 'agent') updater?.refresh();
   };
+  // Скиллы и плагины подключаются ниже, после регистрации IPC: список читается на каждом ходу.
+  const packs: ToolPack[] = [];
   const runtime = new Runtime({
+    packs,
     store: new AgentStore(join(data, 'projects')),
     provider,
     toolbox: ({ approve: ask, servers, canSave }) => new Toolbox({
@@ -379,6 +385,26 @@ function main(): void {
     void (devUrl ? window.loadURL(devUrl) : window.loadFile(rendererFile));
   };
   openWindow();
+  packs.push(setupPacks({
+    dataDir: data,
+    handle,
+    projectDir: (id) => runtime.project(id).folder ?? undefined,
+    mayWrite: (_projectId, agentId) => {
+      const agent = runtime.get(agentId);
+      return Boolean(agent) && runtime.permissionOf(agent!) !== 'plan';
+    },
+    // Текущий ход лежит в draft: страница, прочитанная только что, тоже считается.
+    tainted: (agentId) => {
+      const agent = runtime.get(agentId);
+      return isTainted(agent && [...agent.messages, ...(agent.draft ? [agent.draft] : [])]);
+    },
+    emit: (event) => window?.webContents.send(PACK_EVENT, event),
+    confirm: (message, detail, yes, signal) => inTurn(async () => {
+      if (!window || signal?.aborted) return false;
+      const { response } = await dialog.showMessageBox(window, { type: 'warning', message, detail, buttons: ['Отмена', yes], defaultId: 0, cancelId: 0, noLink: true, signal });
+      return response === 1;
+    }),
+  }));
   app.on('activate', () => { if (!window) openWindow(); });
   app.on('will-quit', () => { runtime.stopAll(); void hub.close(); });
 
