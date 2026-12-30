@@ -26,7 +26,7 @@ export const scriptToolSpecs = (canSave: boolean): ToolSpec[] => [
   {
     name: 'run_script',
     description:
-      'Выполняет скрипт над инструментами в изолированной песочнице и возвращает только итог. Используй, когда нужно несколько вызовов подряд. Пример: {"name":"brief","params":{"task":"форма входа"}}. Сигнатуры обёрток даёт list_scripts.',
+      'Выполняет скрипт над инструментами в изолированной песочнице и возвращает только итог. Используй, когда нужно несколько вызовов подряд. Пример: {"name":"brief","params":{"task":"login form"}}. Сигнатуры обёрток даёт list_scripts.',
     inputSchema: toInputSchema(runSchema),
   },
   { name: 'list_scripts', description: 'Сохранённые скрипты и типизированные обёртки, доступные в run_script.', inputSchema: toInputSchema(listSchema) },

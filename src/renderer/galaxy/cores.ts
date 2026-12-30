@@ -207,21 +207,21 @@ void main() {
       float arms = pow(0.5 + 0.5 * cos((turn - lr * 0.36) * 6.2831853 * 3.0 + uTime * 0.5), 2.2);
       float fan = exp(-pow(p.y / (0.10 + 0.085 * R), 2.0)) * arms * smoothstep(1.4, 2.6, R);
       float fade = smoothstep(12.5, 5.5, r) / (0.6 + 0.30 * r);
-      vec3 col = mix(vec3(1.0, 0.98, 0.94), vec3(0.42, 0.86, 1.0), smoothstep(1.5, 5.5, r));
-      col = mix(col, vec3(0.92, 0.56, 1.0), smoothstep(5.0, 11.0, r) * 0.75);
+      vec3 col = mix(vec3(1.0, 0.98, 0.94), vec3(0.42, 0.86, 1.0), smoothstep(0.9, 3.4, r));
+      col = mix(col, vec3(0.92, 0.56, 1.0), smoothstep(3.6, 8.5, r) * 0.85);
       float d = (cup * 1.15 + fan * 1.5) * (0.05 + 1.6 * ray * ray) * fade;
-      light += trans * col * d * dt * 0.42;
+      light += trans * col * d * dt * 0.30;
       trans *= exp(-d * dt * 0.10);
     }
   }
   float beat = 0.94 + 0.06 * sin(uTime * 1.3);
   if (hit.y > 0.0) {
     vec3 n = normalize(o + rd * stop); float mu = max(dot(n, -rd), 0.0);
-    light += trans * mix(vec3(0.62, 0.88, 1.0), vec3(1.0, 0.99, 0.96), smoothstep(0.1, 0.7, mu)) * (1.5 + 0.9 * fbm3(n * 4.0 - uTime * 0.2)) * beat;
+    light += trans * mix(vec3(0.62, 0.88, 1.0), vec3(1.0, 0.99, 0.96), smoothstep(0.1, 0.7, mu)) * (1.0 + 0.7 * fbm3(n * 4.0 - uTime * 0.2)) * beat;
     trans = 0.0;
   }
-  light += ahead * (vec3(0.85, 0.95, 1.0) * exp(-max(miss - CORE, 0.0) * 2.6) * 0.6 + vec3(0.40, 0.70, 1.0) * exp(-miss * 0.46) * (0.12 + 0.3 * uFlare)) * (hit.y > 0.0 ? 0.0 : 1.0);
-  light += ahead * vec3(0.8, 0.95, 1.0) * exp(-pow((miss - 1.95) * 15.0, 2.0)) * 0.55 * trans;
+  light += ahead * (vec3(0.85, 0.95, 1.0) * exp(-max(miss - CORE, 0.0) * 2.6) * 0.38 + vec3(0.40, 0.70, 1.0) * exp(-miss * 0.46) * (0.12 + 0.3 * uFlare)) * (hit.y > 0.0 ? 0.0 : 1.0);
+  light += ahead * vec3(0.8, 0.95, 1.0) * exp(-pow((miss - 1.95) * 15.0, 2.0)) * 0.8 * trans;
   gl_FragColor = vec4(light * uDim + bg * trans, 1.0);
 }`;
 

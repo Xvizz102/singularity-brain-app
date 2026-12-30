@@ -8,7 +8,7 @@ const base: Graph = {
   categories: [{ id: 'a', title: 'A', color: '#ff0000', count: 3 }],
   nodes: [
     { id: 'n1', title: '1', category: 'a', kind: 'skill' }, { id: 'n2', title: '2', category: 'a', kind: 'skill' },
-    { id: 'n3', title: '3', category: 'a', kind: 'section' }, { id: 'n1', title: 'повтор', category: 'a', kind: 'skill' },
+    { id: 'n3', title: '3', category: 'a', kind: 'skill' }, { id: 'n1', title: 'повтор', category: 'a', kind: 'skill' },
     { id: 'n4', title: '4', category: 'нет такой', kind: 'section' },
   ],
   edges: [

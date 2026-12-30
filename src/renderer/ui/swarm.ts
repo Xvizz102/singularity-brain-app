@@ -31,7 +31,7 @@ export function swarmFields(id: string, value: SwarmSettings, change: (next: Swa
 export const spent = (s: Swarm): number => s.usage.input + s.usage.output;
 const active = (world: World, s: Swarm) => s.members.filter((m) => { const state = world.agents.get(m.agentId)?.state; return state === 'working' || state === 'needs_you'; }).length;
 export const swarmLine = (world: World, s: Swarm): string =>
-  s.state === 'running' ? `${active(world, s)} из ${plural(s.members.length, 'агента', 'агентов', 'агентов')} в деле, потрачено ${tokens(spent(s))} из ${tokens(s.tokenLimit)}` : `Потрачено ${tokens(spent(s))} из ${tokens(s.tokenLimit)}`;
+  s.state === 'running' ? `${active(world, s) ? `${active(world, s)} из ${plural(s.members.length, 'агента', 'агентов', 'агентов')} в деле` : 'Все сдали работу, идёт проверка'}, потрачено ${tokens(spent(s))} из ${tokens(s.tokenLimit)}` : `Потрачено ${tokens(spent(s))} из ${tokens(s.tokenLimit)}`;
 
 /** Рой целиком: кто что делает, чьи файлы, общая доска, одна кнопка на всех. */
 export function swarmBlock(world: World, s: Swarm, open: (id: string) => void, wide: boolean): HTMLElement {

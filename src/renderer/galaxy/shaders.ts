@@ -532,7 +532,7 @@ void main() {
   float edge = smoothstep(-0.075, -0.01, hull), cabin = exp(-pow(length(vec2(p.x * 2.2, p.y - 0.10)) * 9.0, 2.0));
   vec3 body = mix(vColor * 0.55 + 0.05, mix(vColor, white, 0.7) * 2.2, edge) + white * cabin * 1.5;
   float flame = exp(-x * 17.0) * smoothstep(-0.14, -0.26, p.y) * smoothstep(-0.86, -0.22, p.y) * (0.8 + 0.2 * sin(uTime * 9.0 + p.y * 14.0)) * (1.0 - done);
-  vec3 c = vColor * exp(-r * r * 5.0) * 0.8 * (1.0 - r) + mix(vColor, white, 0.6) * flame * 1.6;
+  vec3 c = vColor * exp(-r * r * 5.0) * 0.5 * (1.0 - r) + mix(vColor, white, 0.6) * flame * 1.6;
   // Ждёт человека: янтарное кольцо, которое медленно дышит.
   float ring = exp(-pow((r - 0.74 - 0.05 * sin(uTime * 3.0)) * 26.0, 2.0));
   c += vec3(1.0, 0.66, 0.16) * ring * ask * 1.7;
@@ -567,7 +567,7 @@ varying vec2 vP, vInfo; varying vec3 vColor; varying float vDepth;
 void main() {
   vec4 mv = modelViewMatrix * vec4(aAt, 1.0);
   vDepth = max(-mv.z, 0.1); vP = position.xy; vColor = aColor; vInfo = aInfo;
-  float px = (aInfo.x > 1.5 ? 30.0 : clamp(4.6 * uScale / (vDepth * uDpr), 15.0, 30.0) * (0.7 + 0.3 * aInfo.y)) * uDpr;
+  float px = (aInfo.x > 1.5 ? 30.0 : clamp(6.0 * uScale / (vDepth * uDpr), 25.0, 36.0) * (0.7 + 0.3 * aInfo.y)) * uDpr;
   mv.xy += position.xy * px * vDepth / uScale;
   gl_Position = -mv.z < 1.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv;
 }`;
@@ -626,6 +626,6 @@ void main() {
   if (wrongSide(vDepth)) discard;
   float r = length(vP), k = (r - vInfo.x) / vInfo.y, w = max(fwidth(k), 1e-4), i = clamp(floor(k + 0.5), 0.0, vInfo.z - 1.0);
   // Далёкие орбиты сливаются в ровную дымку, а не рябят.
-  float line = smoothstep(1.6, 0.4, abs(k - i) / w) * smoothstep(0.55, 0.22, w);
+  float line = smoothstep(1.6, 0.4, abs(k - i) / w) * smoothstep(0.30, 0.13, w);
   gl_FragColor = vec4(mix(vColor, vec3(1.0), 0.3) * line * 0.30 * vInfo.w, 1.0);
 }`;

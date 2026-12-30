@@ -51,7 +51,7 @@ export class Moons {
       if (!n.sections.length) return;
       this.p.copy(anchors[i]).applyMatrix4(camera.matrixWorldInverse);
       const px = (n.size * scale) / Math.max(-this.p.z, 0.1);
-      if (this.p.z < -2 && px > 44 && (focus < 0 || focus === i)) near.push({ i, px: i === focus ? 1e6 : px });
+      if (this.p.z < -2 && px > 58 && (focus < 0 || focus === i)) near.push({ i, px: i === focus ? 1e6 : px });
     });
     near.sort((a, b) => b.px - a.px).splice(STARS);
     const { body, rings } = this;
@@ -59,7 +59,7 @@ export class Moons {
     for (const { i, px } of near) {
       const n = l.nodes[i], plane = this.plane(n.id), sun = anchors[i], c = colorOf(i), count = Math.min(n.sections.length, MOONS);
       // У выбранного скилла чужие орбиты только путали бы, поэтому их нет.
-      const show = Math.min(Math.max((px - 44) / 46, 0), 1);
+      const show = Math.min(Math.max((px - 58) / 50, 0), 1);
       const base = orbitOf(n.size, 0), step = orbitOf(n.size, 1) - base, edge = orbitOf(n.size, count - 1) + step * 0.5;
       rings.fields.aAt.setXYZ(r, sun.x, sun.y, sun.z);
       rings.fields.aU.setXYZ(r, plane.u.x * edge, plane.u.y * edge, plane.u.z * edge); rings.fields.aV.setXYZ(r, plane.v.x * edge, plane.v.y * edge, plane.v.z * edge);

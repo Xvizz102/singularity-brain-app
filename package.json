@@ -1,7 +1,7 @@
 {
   "name": "singularity-brain",
-  "version": "0.1.0",
-  "description": "Галактика знаний для ИИ-агентов и чат с несколькими моделями",
+  "version": "0.2.0",
+  "description": "Проекты ИИ-агентов, общая база скиллов и чат с несколькими моделями",
   "main": "out/main/index.js",
   "type": "module",
   "private": true,

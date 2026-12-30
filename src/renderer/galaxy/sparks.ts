@@ -1,4 +1,4 @@
-import { AdditiveBlending, Color, Mesh, ShaderMaterial, Vector3 } from 'three';
+import { AdditiveBlending, Color, DoubleSide, Mesh, ShaderMaterial, Vector3 } from 'three';
 import { quad } from './agents';
 import type { Shared } from './build';
 import { sparkFrag, sparkVert, trailFrag, trailVert } from './shaders';
@@ -39,7 +39,7 @@ export class Sparks {
   constructor(shared: Shared, private world: SparkWorld) {
     const common = { uniforms: shared, transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending };
     this.meshes = [
-      new Mesh(this.trail.geometry, new ShaderMaterial({ ...common, vertexShader: trailVert, fragmentShader: trailFrag })),
+      new Mesh(this.trail.geometry, new ShaderMaterial({ ...common, vertexShader: trailVert, fragmentShader: trailFrag, side: DoubleSide })),
       new Mesh(this.heads.geometry, new ShaderMaterial({ ...common, vertexShader: sparkVert, fragmentShader: sparkFrag })),
     ];
     for (const m of this.meshes) m.frustumCulled = false;
@@ -146,9 +146,9 @@ export class Sparks {
       const at = (t: number, out: Vector3) => this.arc(f, t * t * (3 - 2 * t), out);
       head(at(f.t, this.p), f.color, f.leg === 'back' ? 1 : 0, big);
       for (let i = 0; i < SEG; i++) {
-        const t0 = f.t - (i / SEG) * 0.34, t1 = f.t - ((i + 1) / SEG) * 0.34;
+        const t0 = f.t - (i / SEG) * 0.45, t1 = f.t - ((i + 1) / SEG) * 0.45;
         if (t1 < 0) break;
-        line(at(t0, this.p).clone(), at(t1, this.q), f.color, 0.95 * (1 - i / SEG), 0.95 * (1 - (i + 1) / SEG));
+        line(at(t0, this.p).clone(), at(t1, this.q), f.color, 1.5 * (1 - i / SEG), 1.5 * (1 - (i + 1) / SEG));
       }
     }
     for (const p of this.pleas.values()) {

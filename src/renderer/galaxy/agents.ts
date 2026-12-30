@@ -1,4 +1,4 @@
-import { AdditiveBlending, BufferGeometry, Color, BufferAttribute, CustomBlending, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector3 } from 'three';
+import { AdditiveBlending, BufferGeometry, Color, BufferAttribute, CustomBlending, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector3 } from 'three';
 import type { Shared } from './build';
 import { seeded } from './layout';
 import { shipFrag, shipVert, trailFrag, trailVert } from './shaders';
@@ -48,7 +48,7 @@ export class Fleet {
   constructor(shared: Shared, private world: FleetWorld) {
     const common = { uniforms: shared, transparent: true, depthTest: false, depthWrite: false };
     this.meshes = [
-      new Mesh(this.trail.geometry, new ShaderMaterial({ ...common, vertexShader: trailVert, fragmentShader: trailFrag, blending: AdditiveBlending })),
+      new Mesh(this.trail.geometry, new ShaderMaterial({ ...common, vertexShader: trailVert, fragmentShader: trailFrag, side: DoubleSide, blending: AdditiveBlending })),
       new Mesh(this.hull.geometry, new ShaderMaterial({ ...common, vertexShader: shipVert, fragmentShader: shipFrag, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor })),
     ];
     for (const m of this.meshes) m.frustumCulled = false;

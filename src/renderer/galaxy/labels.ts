@@ -141,6 +141,8 @@ export class Labels {
     for (const item of this.items.values()) {
       if (!item.on) continue;
       const at = this.place(item, camera, w, h);
+      // Точка ушла за край кадра: замершая подпись потом прыгнула бы к ней.
+      item.el.style.visibility = at ? '' : 'hidden';
       if (at) item.el.style.transform = `translate(${at[0].toFixed(1)}px,${at[1].toFixed(1)}px)`;
     }
   }

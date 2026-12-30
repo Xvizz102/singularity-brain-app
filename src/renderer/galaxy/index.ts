@@ -157,6 +157,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
       if (rig.mode === 'follow' && selected < 0 && guarded === null && !rig.flying) goTo(i);
     },
   });
+  let busy = 0; // пока работает рой, свет диска тише: корабли и огоньки читаются поверх него
   const skillTint = new Color(), ray = new Vector3();
   const sparks = new Sparks(shared, {
     ship: (id) => { const s = fleet.ships.get(id); return s && !s.gone ? s : null; },
@@ -587,7 +588,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
       layout.nodes.forEach((n, i) => {
         if (selected >= layout.nodes.length && n.cat !== selected - layout.nodes.length) return;
         const d = camera.position.distanceTo(anchors[i]);
-        if (d < 62) close.push([d, i]);
+        if (d < Math.max(62, selected >= layout.nodes.length ? reach * 1.6 : 0)) close.push([d, i]);
       });
       close.sort((a, b) => a[0] - b[0]).slice(0, 40).forEach(([d, i]) => once(i, 400 - d));
     }
@@ -872,6 +873,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     g.uShow.value = shared.uIntro.value;
     // Вблизи свет диска слабее: заметки важнее тумана.
     g.uNear.value = 0.42 + 0.58 * Math.min(Math.max((camera.position.length() / fit.distance - 0.25) / 0.6, 0), 1);
+    g.uNear.value *= 1 - 0.38 * busy;
     if (misty) for (const i of [0, 1]) { g.uFront.value = i; draw(galaxy, layers[i]); }
     const spread = (i: number, to: WebGLRenderTarget) => { if (misty) { lay.uniforms.tLayer.value = layers[i].texture; draw(lay, to); } };
     renderer.setRenderTarget(first);
@@ -926,6 +928,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     camera.updateMatrixWorld();
     moons.step(layout, anchors, camera, isNote(selected) ? selected : -1, shared.uTime.value, shared.uScale.value / shared.uDpr.value, colorOf, litSections);
     if (sparks.step(Math.min(real, 0.05))) wake();
+    busy += (Math.min(fleet.ships.size / 6, 1) - busy) * (still ? 1 : 1 - Math.exp(-real * 1.6));
     if (flare > 0) { flare = still ? 0 : Math.max(flare - real * 0.55, 0); coreUniforms.uFlare.value = flare * flare; wake(); }
     fx.move(hovered >= 0 ? anchors[hovered] : null, isNote(selected) ? anchors[selected] : null);
     if (shared.uBlend.value < 1) { shared.uBlend.value = Math.min(shared.uBlend.value + real * (shared.uWave.value ? 1.15 : 4), 1); wake(); }
