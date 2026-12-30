@@ -14,7 +14,7 @@ export async function request(url: string, init: RequestInit = {}, fetcher: Fetc
   let target = new URL(url);
   for (let hop = 0; hop < 5; hop++) {
     if (target.protocol !== 'https:' || target.username || target.port || !HOSTS.includes(target.hostname)) {
-      throw new Error(`Адрес не разрешён: ${target.origin}`);
+      throw new Error(`Address not allowed: ${target.origin}`);
     }
     const timeout = AbortSignal.timeout(120_000);
     const res = await fetcher(target.href, {
@@ -27,17 +27,17 @@ export async function request(url: string, init: RequestInit = {}, fetcher: Fetc
     if (!location) return res;
     target = new URL(location, target);
   }
-  throw new Error('Слишком много переадресаций');
+  throw new Error('Too many redirects');
 }
 
 export async function getBytes(url: string, maxBytes: number, init: RequestInit = {}, fetcher?: Fetch): Promise<Buffer> {
   const res = await request(url, init, fetcher);
-  if (!res.ok) throw new Error(`${new URL(url).hostname} ответил ${res.status}`);
+  if (!res.ok) throw new Error(`${new URL(url).hostname} returned ${res.status}`);
   const chunks: Uint8Array[] = [];
   let size = 0;
   for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
     size += chunk.length;
-    if (size > maxBytes) throw new Error(`Ответ больше предела ${Math.round(maxBytes / 1e6)} МБ`);
+    if (size > maxBytes) throw new Error(`Response exceeds ${Math.round(maxBytes / 1e6)} MB`);
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);

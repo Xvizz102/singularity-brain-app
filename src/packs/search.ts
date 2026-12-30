@@ -16,16 +16,16 @@ export const PYPI_NAME = /^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 export const VERSION = /^[0-9][0-9A-Za-z.+!-]*$/;
 
 export async function npmDetails(name: string, version: string | undefined, fetcher?: Fetch) {
-  if (!NPM_NAME.test(name)) throw new Error('Неверное имя пакета npm');
+  if (!NPM_NAME.test(name)) throw new Error('Invalid npm package name');
   const doc = await getJson(`https://registry.npmjs.org/${name.replace('/', '%2F')}`, {}, fetcher);
   const picked = version ?? doc['dist-tags']?.latest;
   const v = doc.versions?.[picked];
-  if (!v || !VERSION.test(picked)) throw new Error(`Нет версии ${picked} у ${name}`);
+  if (!v || !VERSION.test(picked)) throw new Error(`${name} has no version ${picked}`);
   return { doc, v, version: picked as string };
 }
 
 export async function pypiDetails(name: string, version: string | undefined, fetcher?: Fetch) {
-  if (!PYPI_NAME.test(name) || (version && !VERSION.test(version))) throw new Error('Неверное имя или версия пакета PyPI');
+  if (!PYPI_NAME.test(name) || (version && !VERSION.test(version))) throw new Error('Invalid PyPI name or version');
   return getJson(`https://pypi.org/pypi/${name}${version ? `/${version}` : ''}/json`, {}, fetcher);
 }
 
@@ -70,7 +70,7 @@ export function defaultSources(fetcher?: Fetch): SearchSource[] {
             license: i.license_expression || i.license?.split('\n')[0].slice(0, 60) ||
               i.classifiers?.find((c: string) => c.startsWith('License ::'))?.split(' :: ').at(-1),
             updated: day(uploads.at(-1)), requires: i.requires_python ? `python ${i.requires_python}` : undefined,
-            deprecated: i.yanked ? i.yanked_reason || 'версия отозвана' : undefined,
+            deprecated: i.yanked ? i.yanked_reason || 'yanked release' : undefined,
             installScripts: !(d.urls ?? []).some((u: any) => u.packagetype === 'bdist_wheel'),
             vulnerabilities: (d.vulnerabilities ?? []).filter((v: any) => !v.withdrawn).map((v: any) => v.id),
           };
@@ -193,25 +193,41 @@ async function npmAdvisories(c: Candidate, fetcher?: Fetch): Promise<string[] | 
   }
 }
 
+const WARNINGS = {
+  ru: {
+    unchecked: 'уязвимости не проверены', vulns: (n: number) => `известные уязвимости: ${n}`, noLicense: 'лицензия не указана',
+    copyleft: (l: string) => `копилефт: ${l}`, archived: 'репозиторий в архиве', deprecated: (d: string) => `помечен устаревшим: ${d}`,
+    stale: (d: string) => `не обновлялся с ${d}`, scripts: 'нужны скрипты установки', noRepo: 'нет ссылки на репозиторий',
+    twin: (n: string) => `имя почти как у гораздо более известного «${n}»: возможна подделка`,
+  },
+  en: {
+    unchecked: 'vulnerabilities not checked', vulns: (n: number) => `known vulnerabilities: ${n}`, noLicense: 'no license',
+    copyleft: (l: string) => `copyleft: ${l}`, archived: 'archived repo', deprecated: (d: string) => `deprecated: ${d}`,
+    stale: (d: string) => `no updates since ${d}`, scripts: 'needs install scripts', noRepo: 'no repo link',
+    twin: (n: string) => `name close to the far more popular "${n}": possible typosquat`,
+  },
+};
+
 /** Сравнение 2-4 кандидатов. Приложение даёт факты и предупреждения, рекомендацию с причиной пишет агент. */
-export async function compare(candidates: Candidate[], known: Candidate[], fetcher?: Fetch, now = Date.now()): Promise<Assessment[]> {
+export async function compare(candidates: Candidate[], known: Candidate[], fetcher?: Fetch, now = Date.now(), lang: keyof typeof WARNINGS = 'ru'): Promise<Assessment[]> {
+  const w = WARNINGS[lang];
   return Promise.all(candidates.slice(0, 4).map(async (c): Promise<Assessment> => {
     const vulnerabilities = c.vulnerabilities ?? (c.source === 'npm' && c.version ? await npmAdvisories(c, fetcher) : await osv(c, fetcher));
     const warnings: string[] = [];
-    if (vulnerabilities === undefined) warnings.push('уязвимости не проверены');
-    else if (vulnerabilities.length) warnings.push(`известные уязвимости: ${vulnerabilities.length}`);
-    if (!c.license || c.license === 'NOASSERTION') warnings.push('лицензия не указана');
-    else if (/GPL/i.test(c.license)) warnings.push(`копилефт: ${c.license}`);
-    if (c.archived) warnings.push('репозиторий в архиве');
-    if (c.deprecated) warnings.push(`помечен устаревшим: ${c.deprecated.slice(0, 200)}`);
-    if (c.updated && now - Date.parse(c.updated) > 2 * 365 * 864e5) warnings.push(`не обновлялся с ${c.updated}`);
-    if (c.installScripts) warnings.push('нужны скрипты установки');
-    if (!c.repo) warnings.push('нет ссылки на репозиторий');
+    if (vulnerabilities === undefined) warnings.push(w.unchecked);
+    else if (vulnerabilities.length) warnings.push(w.vulns(vulnerabilities.length));
+    if (!c.license || c.license === 'NOASSERTION') warnings.push(w.noLicense);
+    else if (/GPL/i.test(c.license)) warnings.push(w.copyleft(c.license));
+    if (c.archived) warnings.push(w.archived);
+    if (c.deprecated) warnings.push(w.deprecated(c.deprecated.slice(0, 200)));
+    if (c.updated && now - Date.parse(c.updated) > 2 * 365 * 864e5) warnings.push(w.stale(c.updated));
+    if (c.installScripts) warnings.push(w.scripts);
+    if (!c.repo) warnings.push(w.noRepo);
     const popularity = (x: Candidate) => x.downloads ?? x.stars ?? 0;
     const plain = (s: string) => s.toLowerCase().replace(/[-_.]/g, '');
     const twin = known.find((o) => o.source === c.source && o.name !== c.name && distance(plain(o.name), plain(c.name)) <= 1 &&
       popularity(o) > 20 * Math.max(popularity(c), 1));
-    if (twin) warnings.push(`имя почти как у гораздо более известного «${twin.name}»: возможна подделка`);
+    if (twin) warnings.push(w.twin(twin.name));
     return { ...c, vulnerabilities, warnings };
   }));
 }
