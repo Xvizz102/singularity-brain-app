@@ -25,13 +25,56 @@ export function findClaude(env = process.env, platform = process.platform): stri
   return undefined;
 }
 
+/**
+ * Claude Code сам читает файлы, упомянутые в запросе как @путь, мимо наших прав и подтверждений.
+ * А в запрос попадает текст модели и других агентов. Защиты две: переменная в claudeEnv и разрыв упоминания здесь.
+ */
+const defuse = (text: string): string => text.replace(/@(?=["'~.\/\\]|[A-Za-z]:)/g, '@\u2060');
+
+const restore = (value: unknown): unknown => {
+  if (typeof value === 'string') return value.replaceAll('@\u2060', '@');
+  if (Array.isArray(value)) return value.map(restore);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, restore(v)]));
+  return value;
+};
+
+/**
+ * Обратный путь: модель копирует разорванное «@/…» из задачи в файлы и ответы, а это, например,
+ * псевдоним импорта в TypeScript. Невидимый знак убирается из аргументов инструментов и из текста.
+ */
+export function undefuse(o: RunOptions): Pick<RunOptions, 'callTool' | 'onText'> {
+  // Знак может приехать в следующем куске потока, отдельно от «@».
+  let at = false;
+  return {
+    callTool: (name, args) => o.callTool(name, restore(args)),
+    onText: (delta) => {
+      let text = restore(delta) as string;
+      if (at && text.startsWith('\u2060')) text = text.slice(1);
+      if (!text) return;
+      at = text.endsWith('@');
+      o.onText(text);
+    },
+  };
+}
+
+export const claudeEnv = (): NodeJS.ProcessEnv => ({
+  ...process.env,
+  CLAUDE_CODE_DISABLE_ATTACHMENTS: '1',
+  // Инструмент может ждать, пока человек ответит в диалоге.
+  MCP_TOOL_TIMEOUT: '3600000',
+});
+
 /** Превращает историю в один запрос: сессии Claude Code на диске не сохраняются. */
 export function toPrompt(messages: RunOptions['messages']): string {
+  return defuse(history(messages));
+}
+
+function history(messages: RunOptions['messages']): string {
   const last = messages.at(-1)!.content;
   const earlier = messages.slice(0, -1);
   if (!earlier.length) return last;
-  const history = earlier.map((m) => `${m.role === 'user' ? 'Человек' : 'Ассистент'}: ${m.content}`).join('\n\n');
-  return `Предыдущая переписка:\n${history.slice(-60_000)}\n\nНовое сообщение человека:\n${last}`;
+  const history = earlier.map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n\n');
+  return `Conversation so far:\n${history.slice(-60_000)}\n\nNew message:\n${last}`;
 }
 
 export function claudeCodeProvider(): Provider {
@@ -40,7 +83,8 @@ export function claudeCodeProvider(): Provider {
       if (!findClaude()) throw new Error('Claude Code не найден. Установите его и войдите командой claude.');
       return ['default', 'fable', 'opus', 'sonnet', 'haiku'];
     },
-    async run(o: RunOptions) {
+    async run(options: RunOptions) {
+      const o: RunOptions = { ...options, ...undefuse(options) };
       const bin = findClaude();
       if (!bin) throw new Error('Claude Code не найден. Установите его и войдите командой claude.');
       let toolError: Error | undefined;
@@ -76,8 +120,7 @@ export function claudeCodeProvider(): Provider {
         ];
         await new Promise<void>((resolve, reject) => {
           const child = spawn(bin, args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], signal: o.signal, windowsHide: true,
-            // Инструмент может ждать, пока человек ответит в диалоге.
-            env: { ...process.env, MCP_TOOL_TIMEOUT: '3600000' },
+            env: claudeEnv(),
           });
           let stderr = '';
           let failure: string | undefined;

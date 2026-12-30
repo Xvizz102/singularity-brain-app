@@ -3,6 +3,11 @@ import { h } from './dom';
 
 export interface NoteRef { id: string; title: string; kind: NoteKind; category: string; branch: string; color: string }
 
+/** Ветки базы названы по-английски, человеку они видны по-русски. Незнакомая ветка остаётся как есть. */
+const BRANCHES: Record<string, string> = { coordinator: 'Координатору', official: 'Официальное', commercial: 'Коммерческое', entertainment: 'Развлечения', shared: 'Общее для всех' };
+export const branchTitle = (id: string, title = id): string => BRANCHES[id] ?? title;
+export const localize = (graph: Graph): Graph => ({ ...graph, categories: graph.categories.map((c) => ({ ...c, title: branchTitle(c.id, c.title) })) });
+
 let refs = new Map<string, NoteRef>();
 
 /** Справочник скиллов для ссылок в ответах, поиске и связях. */

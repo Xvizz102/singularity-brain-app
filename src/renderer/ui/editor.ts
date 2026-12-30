@@ -2,7 +2,7 @@ import type { NoteDoc, NoteIssue, NoteProposal, NoteVersion } from '../../shared
 import { renderMarkdown } from '../markdown';
 import { diffView } from './diff';
 import { act, brain, errorNode, h, icon, iconButton, plural, skillsCount, stateMark, tokens, when, whenFull } from './dom';
-import { allRefs, noteRef } from './notes';
+import { allRefs, branchTitle, noteRef } from './notes';
 import { field } from './settings';
 import { blank, type Context, type Factory, head, type Screen } from './views';
 
@@ -78,7 +78,7 @@ function editor(el: HTMLElement, context: Context, id: string | undefined): Scre
   }
 
   function render(branches: { id: string; title: string }[]): void {
-    const branch = h('select', { id: 'branch' }, ...branches.map((b) => h('option', { value: b.id }, b.title)));
+    const branch = h('select', { id: 'branch' }, ...branches.map((b) => h('option', { value: b.id }, branchTitle(b.id, b.title))));
     const save = h('button', { type: 'button', class: 'primary', disabled: true, on: { click: () => void store() } }, doc ? 'Сохранить' : 'Создать скилл');
     const text = textField(doc?.text ?? template(branches[0]?.id ?? 'shared'), () => { dirty = true; save.disabled = false; });
     branch.addEventListener('change', () => { text.input.value = text.input.value.replace(/^branch:.*$/m, `branch: ${branch.value}`); });
@@ -135,7 +135,7 @@ function editor(el: HTMLElement, context: Context, id: string | undefined): Scre
       h('div', { class: 'writer' }, h('div', { class: 'pane-text' }, h('div', { class: 'lang-head' }, h('h2', {}, 'Текст'), h('span', { class: 'soft' }, 'Markdown, поля вверху между ---')), text.input), pane),
       h('footer', { class: 'foot' }, status, doc && issuesList(doc.issues), h('div', { class: 'row' }, save)));
     side();
-    if (!doc) text.input.focus();
+    if (!doc) { const at = text.input.value.indexOf('my-skill'); text.input.focus(); text.input.setSelectionRange(at, at + 8); text.input.scrollTop = 0; }
     if (saveKey) el.removeEventListener('keydown', saveKey);
     saveKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); if (dirty) void store(); } };
     el.addEventListener('keydown', saveKey);
@@ -191,7 +191,7 @@ function overview(el: HTMLElement, context: Context): Screen {
       const own = skills.filter((r) => r.branch === b.id), dot = h('i', { class: 'dot' });
       dot.style.setProperty('--c', own[0]?.color ?? 'var(--edge)');
       return h('details', { open: opened.has(b.id), on: { toggle: (e: Event) => { (e.target as HTMLDetailsElement).open ? opened.add(b.id) : opened.delete(b.id); } } },
-        h('summary', {}, dot, h('b', {}, b.title), h('small', {}, `${skillsCount(b.count)}, ${tokens(b.tokens)} токенов`)),
+        h('summary', {}, dot, h('b', {}, branchTitle(b.id, b.title)), h('small', {}, `${skillsCount(b.count)}, ${tokens(b.tokens)} токенов`)),
         h('ul', { class: 'lines' }, ...own.map((r) => { const readers = context.world.readers.get(r.id)?.size ?? 0; return row(icon('book'), r.title, '', () => { context.go({ name: 'galaxy' }); context.note(r.id); }, readers > 0 && h('span', { class: 'tag' }, `читали: ${readers}`), iconButton('edit', `Править: ${r.title}`, () => context.go({ name: 'notes', edit: r.id }))); })));
     };
     el.replaceChildren(

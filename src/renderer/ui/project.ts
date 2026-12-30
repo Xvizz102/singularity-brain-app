@@ -71,6 +71,7 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
       void save(p, { mcpServers: on ? [...p.mcpServers, name] : p.mcpServers.filter((s) => s !== name) }).then((next) => { p = next; });
     } } }), name));
 
+    const at = el.querySelector('.scroll')?.scrollTop ?? 0;
     el.replaceChildren(
       head(p.name, status),
       h('div', { class: 'scroll sheet' },
@@ -96,6 +97,7 @@ export const projectScreen: Factory = (el, context, view: { focus?: 'limit' }) =
           h('button', { type: 'button', on: { click: () => void save(p, { archived: true }).then(() => { context.go({ name: 'galaxy' }); context.gone(); }) } }, 'В архив'),
           h('button', { type: 'button', class: 'danger', on: { click: () => void remove(p) } }, 'Удалить проект')),
         h('p', { class: 'soft' }, 'Архив прячет проект из списка, вернуть его можно через быстрый переход. Файлы в папке не трогает ни то, ни другое.'))));
+    el.querySelector('.scroll')!.scrollTop = at;
   }
 
   function spending(p: Project): HTMLElement {

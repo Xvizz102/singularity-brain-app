@@ -9,7 +9,7 @@ import { ChatPanel } from './ui/chat';
 import { $, act, agentColor, brain, h, icon, skillsCount, shortcut } from './ui/dom';
 import { ModelPicker } from './ui/models';
 import { renderNote } from './ui/note';
-import { indexNotes } from './ui/notes';
+import { indexNotes, localize } from './ui/notes';
 import { baseChanged, notesScreen } from './ui/editor';
 import { type Command, Palette } from './ui/palette';
 import { Panels } from './ui/panels';
@@ -29,7 +29,7 @@ import './style.css';
 const stored = <T>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') as T; } catch { return fallback; } };
 
 const initial = await brain.graph();
-let graph: Graph = initial.graph;
+let graph: Graph = localize(initial.graph);
 let errors = initial.errors;
 let insets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
 let galaxy: GalaxyHandle | undefined;
@@ -161,7 +161,8 @@ function notices(): void {
 
 // --- База ---
 function setBase(state: { graph: Graph; errors: string[] }): void {
-  ({ graph, errors } = state);
+  graph = localize(state.graph);
+  errors = state.errors;
   indexNotes(graph);
   for (const id of read) if (!graph.nodes.some((n) => n.id === id)) read.delete(id);
   galaxy?.setGraph(graph);

@@ -3,7 +3,8 @@ import {
   closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import type { Agent, FileEdit, Id, Project } from '../shared/agents';
+import type { Agent, FileEdit, Id, Project, SwarmSettings } from '../shared/agents';
+import type { SwarmRecord } from './swarm';
 import type { ChatMessage } from '../shared/types';
 
 export interface ProjectRecord extends Project {
@@ -21,6 +22,13 @@ export interface AgentRecord extends Agent {
   inbox: ChatMessage[];
   /** Создан другим агентом: итог уходит родителю. */
   reports?: boolean;
+  /** Участник роя: чей рой и кем в нём работает. */
+  swarmId?: Id;
+  swarmRole?: 'worker' | 'reviewer';
+  /** Разовый выбор режима у поля ввода. */
+  swarm?: SwarmSettings;
+  /** Выданы скиллы: по базе сам не ищет. */
+  skilled?: boolean;
   /** Недописанный ответ: переживает падение приложения. */
   draft?: ChatMessage;
 }
@@ -91,6 +99,17 @@ export class AgentStore {
   removeAgent(projectId: Id, id: Id): void {
     const path = join(this.project(projectId), 'agents', `${safe(id)}.json`);
     for (const p of [path, `${path}.bak`, `${path}.tmp`]) rmSync(p, { force: true });
+  }
+
+  saveSwarm(s: SwarmRecord): void {
+    const dir = join(this.project(s.projectId), 'swarms');
+    mkdirSync(dir, { recursive: true });
+    writeAtomic(join(dir, `${safe(s.id)}.json`), JSON.stringify(s));
+  }
+
+  loadSwarms(projectId: Id): SwarmRecord[] {
+    const dir = join(this.project(projectId), 'swarms');
+    return records(dir).flatMap((id) => readRecovering<SwarmRecord>(join(dir, `${id}.json`)) ?? []);
   }
 
   saveEdit(edit: FileEdit): void {

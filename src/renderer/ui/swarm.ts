@@ -47,7 +47,7 @@ export function swarmBlock(world: World, s: Swarm, open: (id: string) => void, w
   };
   const board = [...s.board].reverse();
   return h('section', { class: `swarm ${s.state}`, 'data-swarm': s.id, 'aria-label': 'Рой агентов' },
-    h('header', {}, h('div', {}, h('h2', {}, ENDED[s.state], lead && h('span', { class: 'soft' }, ` ведёт «${lead.role === 'coordinator' ? world.project(s.projectId)?.name ?? lead.title : lead.title}»`)), h('p', { class: 'soft' }, `${swarmLine(world, s)}. Общаются ${LAYOUTS[s.layout]}.`)),
+    h('header', {}, h('div', {}, h('h2', {}, ENDED[s.state], lead && h('span', { class: 'soft' }, ` ведёт «${lead.role === 'coordinator' ? world.project(s.projectId)?.name ?? lead.title : lead.title}»`)), h('p', { class: 'soft' }, `${swarmLine(world, s)}, общаются ${LAYOUTS[s.layout]}`)),
       s.state === 'running' && act('stop', 'Остановить рой', () => void brain.stopSwarm(s.id), 'danger')),
     h('div', { class: 'meter', role: 'meter', 'aria-label': 'Израсходовано от предела роя', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.min(100, Math.round(part * 100))) }, meter),
     h('div', { class: 'hive' },

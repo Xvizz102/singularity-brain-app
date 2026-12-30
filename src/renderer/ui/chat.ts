@@ -151,7 +151,7 @@ export class ChatPanel {
     this.buttons();
     this.swarm(agent);
     $('model-button').replaceChildren(h('span', {}, ...modelText(agent.model)), icon('down'));
-    $('model-button').title = 'Сменить модель этого агента';
+    $('model-button').title = `${$('model-button').textContent}. Сменить модель этого агента`;
     input.placeholder = agent.state === 'needs_you' && !this.world.approvalOf(agent.id) ? 'Ваш ответ агенту'
       : agent.role === 'coordinator' ? 'Опишите задачу для проекта' : 'Напишите агенту';
     if (agent.state === 'working' && !this.liveNode) this.render();
