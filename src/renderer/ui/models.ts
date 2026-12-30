@@ -55,7 +55,7 @@ export const EFFORTS: { id: Effort | ''; title: string }[] = [
 /** Подпись модели: провайдер, название и усилие, если его меняли. */
 export function modelText(ref: ModelRef): Node[] {
   const effort = EFFORTS.find((e) => e.id && e.id === ref.effort)?.title.toLowerCase();
-  return [h('b', {}, providerName(ref.provider)), document.createTextNode(` ${ref.model ? modelName(ref.provider, ref.model) : 'выберите модель'}${effort ? `, усилие ${effort}` : ''}`)];
+  return [h('b', {}, providerName(ref.provider)), document.createTextNode(`${ref.provider === 'claude-code' && ref.model === 'default' ? '' : ` ${ref.model ? modelName(ref.provider, ref.model) : 'выберите модель'}`}${effort ? `, усилие ${effort}` : ''}`)];
 }
 export const shortModel = (ref: ModelRef): string => (ref.provider === 'claude-code' && ref.model === 'default' ? 'Claude Code' : modelName(ref.provider, ref.model) || 'модель не выбрана');
 

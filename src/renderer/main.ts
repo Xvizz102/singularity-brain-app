@@ -350,6 +350,8 @@ const settings = new SettingsDialog(picker, {
   setShips: (on) => camera.setShips(on),
   // За окном настроек должна быть видна сама сцена, а не рабочий экран.
   preview: (section: Section | null) => {
+    // Галактика видна рядом с окном настроек целиком: панель скилла закрываем, иначе она сдвигает сцену под окно.
+    if (section === 'view' && openNote) void showNote(null);
     document.body.classList.toggle('preview', section === 'view');
     if (section === 'view' && views.view.name !== 'galaxy') views.go({ name: 'galaxy' });
   },
