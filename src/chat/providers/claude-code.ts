@@ -31,6 +31,32 @@ export function findClaude(env = process.env, platform = process.platform): stri
  */
 const defuse = (text: string): string => text.replace(/@(?=["'~.\/\\]|[A-Za-z]:)/g, '@\u2060');
 
+const restore = (value: unknown): unknown => {
+  if (typeof value === 'string') return value.replaceAll('@\u2060', '@');
+  if (Array.isArray(value)) return value.map(restore);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, restore(v)]));
+  return value;
+};
+
+/**
+ * Обратный путь: модель копирует разорванное «@/…» из задачи в файлы и ответы, а это, например,
+ * псевдоним импорта в TypeScript. Невидимый знак убирается из аргументов инструментов и из текста.
+ */
+export function undefuse(o: RunOptions): Pick<RunOptions, 'callTool' | 'onText'> {
+  // Знак может приехать в следующем куске потока, отдельно от «@».
+  let at = false;
+  return {
+    callTool: (name, args) => o.callTool(name, restore(args)),
+    onText: (delta) => {
+      let text = restore(delta) as string;
+      if (at && text.startsWith('\u2060')) text = text.slice(1);
+      if (!text) return;
+      at = text.endsWith('@');
+      o.onText(text);
+    },
+  };
+}
+
 export const claudeEnv = (): NodeJS.ProcessEnv => ({
   ...process.env,
   CLAUDE_CODE_DISABLE_ATTACHMENTS: '1',
@@ -57,7 +83,8 @@ export function claudeCodeProvider(): Provider {
       if (!findClaude()) throw new Error('Claude Code не найден. Установите его и войдите командой claude.');
       return ['default', 'fable', 'opus', 'sonnet', 'haiku'];
     },
-    async run(o: RunOptions) {
+    async run(options: RunOptions) {
+      const o: RunOptions = { ...options, ...undefuse(options) };
       const bin = findClaude();
       if (!bin) throw new Error('Claude Code не найден. Установите его и войдите командой claude.');
       let toolError: Error | undefined;
