@@ -10,9 +10,14 @@ export function runCommand(command: string, cwd: string, timeoutMs: number, sign
   return new Promise((resolve, reject) => {
     const windows = process.platform === 'win32';
     // На Unix своя группа процессов: остановка убивает всё дерево.
-    // cmd по умолчанию пишет в кодировке OEM, и всё не латинское превращалось бы в мусор.
-    const line = windows ? `chcp 65001 >nul & ${command}` : command;
-    const child = spawn(line, { cwd, env, shell: true, detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    // На Unix своя группа процессов: остановка убивает всё дерево.
+    const options = { cwd, detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] as ['ignore', 'pipe', 'pipe'] };
+    // cmd пишет в кодировке OEM и запоминает её на всю строку, поэтому после chcp нужен новый cmd.
+    // Команда идёт через переменную с отложенной подстановкой: внешний cmd её кавычки и & не разбирает.
+    const child = windows
+      ? spawn(process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/v:on', '/c', '"chcp 65001 >nul & cmd /d /s /c "!SB_COMMAND!""'],
+        { ...options, env: { ...env, SB_COMMAND: command }, windowsVerbatimArguments: true })
+      : spawn(command, { ...options, env, shell: true });
     let output = '';
     let note = '';
     // setEncoding не разрывает букву на границе порций.

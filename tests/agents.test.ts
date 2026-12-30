@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { runCommand } from '../src/agents/command';
 import { resolveInside } from '../src/agents/files';
 import { ensurePersonal } from '../src/agents/migrate';
 import { checkUrl, fetchPage, isPublicAddress } from '../src/agents/web';
@@ -127,6 +128,15 @@ describe('права', () => {
     h.runtime.updateProject(project.id, { permission: 'ask' });
     await h.runtime.send(thread.id, 'пять');
     expect(offered).toHaveLength(4);
+  });
+
+  it('команда доходит до оболочки как есть: кавычки, &, не латиница и код выхода', async () => {
+    const run = (command: string) => runCommand(command, folderWith(), 20_000, new AbortController().signal);
+    const quoted = await run('echo "а & б" && echo в!г');
+    expect(quoted.code).toBe(0);
+    expect(quoted.output).toContain('а & б');
+    expect(quoted.output).toContain('в!г');
+    expect((await run('exit 3')).code).toBe(3);
   });
 
   it('отказ не меняет файл', async () => {
