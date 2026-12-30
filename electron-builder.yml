@@ -1,0 +1,40 @@
+appId: io.github.xvizz102.singularitybrain
+productName: Singularity Brain
+artifactName: singularity-brain-${version}-${os}-${arch}.${ext}
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+  - "!node_modules"
+extraResources:
+  - from: knowledge
+    to: knowledge
+  - from: dist-mcp/server.mjs
+    to: mcp/server.mjs
+  - from: dist-mcp/sandbox-worker.mjs
+    to: mcp/sandbox-worker.mjs
+publish:
+  provider: github
+  owner: Xvizz102
+  repo: singularity-brain-app
+  releaseType: draft
+win:
+  target: nsis
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Singularity Brain
+  uninstallDisplayName: Singularity Brain
+  # Чаты, ключи и настройки лежат в профиле пользователя и переживают удаление и обновление.
+  deleteAppDataOnUninstall: false
+mac:
+  target: dmg
+  category: public.app-category.developer-tools
+  identity: null
+linux:
+  target: AppImage
+  category: Development
+  maintainer: Xvizz102
