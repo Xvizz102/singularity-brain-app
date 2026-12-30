@@ -66,6 +66,7 @@ function mount(): void {
     select: (id: string | null) => void showNote(id, false),
     camera: (mode: CameraMode) => camera.sync(mode),
     agent: (id: string) => void openAgent(id),
+    section: (_skill: string, id: string) => void showNote(id, false),
   };
   try {
     galaxy = mountGalaxy($('galaxy'), graph, on, { quality: quality() as Quality | 'auto', insets, cameraMode: camera.mode, cameraSpeed: camera.speed, intro: !old, ...look() });

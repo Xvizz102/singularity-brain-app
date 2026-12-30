@@ -1,5 +1,13 @@
-export type { Graph } from '../../shared/types';
-import type { Graph } from '../../shared/types';
+import type { Graph as BaseGraph } from '../../shared/types';
+
+/** Раздел скилла: спутник его звезды. */
+export type Section = { id: string; title: string };
+type Node = Omit<BaseGraph['nodes'][number], 'kind'> & { kind?: string; sections?: Section[] };
+/**
+ * Ветка, скилл, раздел. Раздел приходит узлом с id 'скилл#раздел' или списком sections у скилла: сцена сама делает его спутником.
+ * Граф без разделов тоже подходит.
+ */
+export type Graph = Omit<BaseGraph, 'nodes'> & { nodes: Node[] };
 
 /** Отступы в пикселях, занятые панелями поверх сцены. */
 export type Insets = { left: number; right: number; top: number; bottom: number };
@@ -25,6 +33,8 @@ export type GalaxyEvents = {
   camera?(mode: CameraMode): void;
   /** Клик по кораблю агента. */
   agent?(id: string): void;
+  /** Клик по спутнику: раздел скилла. Перед ним приходит select, если скилл ещё не выбран. */
+  section?(skillId: string, sectionId: string): void;
 };
 
 export type Quality = 'high' | 'medium' | 'lite';
@@ -66,14 +76,20 @@ export type GalaxyHandle = {
   /** Меняет форму и центр на ходу, можно передать одно поле. Выбор и подсветка сохраняются, неизвестное значение пропускается. */
   setLook(look: Partial<Look>): void;
   getLook(): Look;
-  /** Полный список агентов: новый отделяется от родителя или вылетает из центра, пропавший гаснет. Пустой список убирает корабли. */
+  /**
+   * Полный список агентов: новый отделяется от родителя или вылетает из центра, пропавший гаснет. Пустой список убирает корабли.
+   * needs_you поднимает огонёк к камере, и он ждёт, пока состояние не сменится. Клик по нему это on.agent.
+   */
   setAgents(agents: SceneAgent[]): void;
-  /** Корабль по очереди облетает заметки, на каждой вспышка. Длинную очередь сцена сжимает. */
+  /**
+   * Агент что-то спросил. to: id другого агента, id скилла или 'скилл#раздел', null значит человека.
+   * Огонёк летит к адресату и возвращается с ответом. Повторы и избыток сцена склеивает сама.
+   */
+  signal(from: string, to: string | null): void;
+  /** Корабль по очереди облетает скиллы, на каждом вспышка. Длинную очередь сцена сжимает. Можно 'скилл#раздел'. */
   agentRead(id: string, noteIds: string[]): void;
   /** Камера держит корабль, null отпускает. */
   focusAgent(id: string | null): void;
-  /** Огонёк от корабля к кораблю. null: к человеку, то есть к центру. */
-  signal(from: string, to: string | null): void;
   setGraph(g: Graph): void;
   /** Видимая часть окна: в неё вписывается общий вид и в её середину летит камера. */
   setInsets(insets: Insets): void;

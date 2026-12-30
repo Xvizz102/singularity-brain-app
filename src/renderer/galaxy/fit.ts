@@ -14,14 +14,14 @@ const TURNS = 24;
 
 /**
  * Ближайшая точка, с которой все скопления видны целиком. Подписи у края сами прижимаются внутрь кадра.
+ * margin отодвигает камеру ради рукавов за последним скоплением, tilt задаёт наименьший наклон, при котором форма читается.
  * Проверяем полный оборот: в покое галактика вращается, и ни одно скопление не должно выйти за край.
  */
-export function fitHome(clusters: Cluster[], view: { w: number; h: number; focal: number }): Fit {
+export function fitHome(clusters: Cluster[], view: { w: number; h: number; focal: number }, margin = 1, tilt = 0): Fit {
   // Чем уже окно, тем выше камера: вид сверху занимает больше высоты.
-  const elevation = Math.asin(Math.min(Math.max((view.h / view.w) * 0.62, 0.36), 0.9));
+  const elevation = Math.max(Math.asin(Math.min(Math.max((view.h / view.w) * 0.62, 0.36), 0.9)), tilt);
   const sin = Math.sin(elevation), cos = Math.cos(elevation);
   if (!clusters.length) return { distance: 130, elevation, shift: 0 };
-  const small = view.w < COMPACT;
   const bounds = (d: number) => {
     let side = 0, top = 0, bottom = 0;
     for (const { center: [x, y, z], radius } of clusters) {
@@ -43,6 +43,6 @@ export function fitHome(clusters: Cluster[], view: { w: number; h: number; focal
   }
   // Крайнее положение полного оборота редкое: ради крупного вида позволяем ему чуть выйти за край.
 
-  return { distance: far, elevation, shift: shiftOf(bounds(far)) };
+  return { distance: far * margin, elevation, shift: shiftOf(bounds(far)) };
 }
 const shiftOf = (b: { top: number; bottom: number }) => (b.top - b.bottom) / 2;

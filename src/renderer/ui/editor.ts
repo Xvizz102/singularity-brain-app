@@ -61,6 +61,9 @@ function textField(start: string, changed: () => void) {
 }
 const issuesList = (issues: NoteIssue[]) => (issues.length ? h('details', { class: 'issues', open: issues.some((i) => i.level === 'error') }, h('summary', {}, icon('alert'), `Замечания проверки: ${issues.length}`), h('ul', { class: 'plain' }, ...issues.map((i) => h('li', { class: i.level }, i.text)))) : null);
 
+/** В узком окне видна одна половина: текст или вид. */
+const flip = (text: string, on: boolean) => h('button', { type: 'button', class: 'flipper', on: { click: (e: Event) => { (e.target as HTMLElement).closest('.writer')!.classList.toggle('flip', on); } } }, text);
+
 function editor(el: HTMLElement, context: Context, id: string | undefined): Screen {
   let doc: NoteDoc | null = null, dirty = false, history = false, saveKey: ((e: KeyboardEvent) => void) | undefined;
   const status = h('div', { class: 'state', role: 'status' });
@@ -115,12 +118,12 @@ function editor(el: HTMLElement, context: Context, id: string | undefined): Scre
         const v: NoteVersion = await brain.noteVersion({ id: current.id, versionId: pick.value });
         show(v.text, () => brain.restoreNote({ id: current.id, versionId: v.versionId }), 'Вернуть эту версию');
       }));
-      pane.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Прошлые версии'), h('button', { type: 'button', on: { click: () => { history = false; side(); } } }, 'Закрыть')),
+      pane.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Прошлые версии'), h('button', { type: 'button', on: { click: () => { history = false; el.querySelector('.writer')!.classList.remove('flip'); side(); } } }, 'Закрыть')),
         versions.length || current.original ? pick : h('p', { class: 'soft' }, 'Прошлых версий пока нет: скилл ещё не меняли.'), out);
       if (current.original) { pick.value = 'original'; pick.dispatchEvent(new Event('change')); }
       pick.focus();
     }
-    const side = () => { if (history) return void past(); pane.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Как выглядит')), text.shown); };
+    const side = () => { if (history) { el.querySelector('.writer')!.classList.add('flip'); return void past(); } pane.replaceChildren(h('div', { class: 'lang-head' }, h('h2', {}, 'Как выглядит'), flip('К тексту', false)), text.shown); };
     async function remove(): Promise<void> {
       const current = doc!;
       if (!confirm(current.origin === 'own' ? `Удалить «${current.title}»? Агенты перестанут его видеть.` : `Скрыть «${current.title}»? Агенты перестанут его видеть. Вернуть можно на экране «База».`)) return;
@@ -132,7 +135,7 @@ function editor(el: HTMLElement, context: Context, id: string | undefined): Scre
         doc && act('clock', 'Версии', () => { history = !history; side(); }), doc && iconButton('trash', doc.origin === 'own' ? 'Удалить скилл' : 'Скрыть скилл', () => void remove())),
       ...(doc?.baseChanged ? [h('div', { class: 'ask calm' }, h('div', {}, h('b', {}, 'Встроенный текст обновился после вашей правки'), h('p', {}, 'Сравните его со своим и решите, что оставить.')), h('button', { type: 'button', on: { click: () => { history = true; side(); } } }, 'Сравнить'))] : []),
       ...(doc ? [] : [h('div', { class: 'filters' }, field('Ветка', branch, 'По ветке агент решает, где искать.'))]),
-      h('div', { class: 'writer' }, h('div', { class: 'pane-text' }, h('div', { class: 'lang-head' }, h('h2', {}, 'Текст'), h('span', { class: 'soft' }, 'Markdown, поля вверху между ---')), text.input), pane),
+      h('div', { class: `writer${history ? ' flip' : ''}` }, h('div', { class: 'pane-text' }, h('div', { class: 'lang-head' }, h('h2', {}, 'Текст'), h('span', { class: 'soft aside-hint' }, 'Markdown, поля вверху между ---'), flip('Как выглядит', true)), text.input), pane),
       h('footer', { class: 'foot' }, status, doc && issuesList(doc.issues), h('div', { class: 'row' }, save)));
     side();
     if (!doc) { const at = text.input.value.indexOf('my-skill'); text.input.focus(); text.input.setSelectionRange(at, at + 8); text.input.scrollTop = 0; }
@@ -164,7 +167,7 @@ function review(el: HTMLElement, context: Context, id: string): Screen {
       head(p.type === 'new' ? `Новый скилл: ${titleOf(p)}` : `Правка: ${old?.title ?? titleOf(p)}`,
         h('span', { class: 'by' }, agent ? stateMark(agent) : icon('plug'), `${agent ? agent.title : p.agentId === 'mcp' ? 'Внешний агент' : 'Агент удалён'}, ${when(p.createdAt)}`), act('back', 'К базе', () => context.go({ name: 'notes' }))),
       h('div', { class: 'ask calm' }, h('div', {}, h('b', {}, 'Зачем'), h('p', {}, p.reason))),
-      editing ? h('div', { class: 'writer' }, h('div', { class: 'pane-text' }, text.input), h('div', { class: 'pane-side' }, text.shown))
+      editing ? h('div', { class: 'writer' }, h('div', { class: 'pane-text' }, h('div', { class: 'lang-head' }, h('h2', {}, 'Текст'), flip('Как выглядит', true)), text.input), h('div', { class: 'pane-side' }, h('div', { class: 'lang-head' }, h('h2', {}, 'Как выглядит'), flip('К тексту', false)), text.shown))
         : h('div', { class: 'scroll sheet wide' }, h('section', {}, old ? diffView(old.text, p.text, true) : h('div', { class: 'markdown' }, renderMarkdown(bodyOf(p.text))))),
       h('footer', { class: 'foot' }, status, h('div', { class: 'row' },
         h('button', { type: 'button', class: 'danger', on: { click: () => void decide(() => brain.rejectProposal(p.id)) } }, 'Отклонить'),
@@ -184,7 +187,7 @@ function overview(el: HTMLElement, context: Context): Screen {
     if (mine !== run) return;
     context.badges({ proposals: proposals.length });
     const create = () => context.go({ name: 'notes', create: true });
-    const row = (mark: Node, title: string, text: string, go: () => void, ...extra: (Node | false)[]) => h('li', {}, h('button', { type: 'button', class: 'line', on: { click: go } }, mark, h('span', {}, h('b', {}, title), text && h('small', {}, text))), ...extra);
+    const row = (mark: Node, title: string, text: string, go: () => void, ...extra: (Node | false)[]) => h('li', {}, h('button', { type: 'button', class: 'entry', on: { click: go } }, mark, h('span', {}, h('b', {}, title), text && h('small', {}, text))), ...extra);
     const section = (title: string, rows: HTMLElement[]) => (rows.length ? [h('section', {}, h('h2', {}, title), h('ul', { class: 'lines' }, ...rows))] : []);
     const skills = allRefs().filter((r) => r.kind === 'skill');
     const branch = (b: (typeof branches)[number]) => {
@@ -204,7 +207,7 @@ function overview(el: HTMLElement, context: Context): Screen {
           })),
           h('section', { class: 'branches' }, h('h2', {}, `Ветки. Всего ${plural(skills.length, 'скилл', 'скилла', 'скиллов')}`), ...branches.map(branch)),
           ...section('Ваши и изменённые', changed.map((n) => row(icon('edit'), n.title, `${n.origin === 'own' ? 'Ваш скилл' : 'Встроенный, изменён вами'}, ${when(n.at)}`, () => context.go({ name: 'notes', edit: n.id }), n.baseChanged && h('span', { class: 'tag warn' }, 'встроенный обновился')))),
-          ...section('Скрытые', removed.map((n) => h('li', {}, h('div', { class: 'line' }, icon('eye'), h('span', {}, h('b', {}, n.title), h('small', {}, 'Агенты его не видят'))), h('button', { type: 'button', on: { click: () => void brain.resetNote(n.id).then(draw) } }, 'Вернуть')))))
+          ...section('Скрытые', removed.map((n) => h('li', {}, h('div', { class: 'entry' }, icon('eye'), h('span', {}, h('b', {}, n.title), h('small', {}, 'Агенты его не видят'))), h('button', { type: 'button', on: { click: () => void brain.resetNote(n.id).then(draw) } }, 'Вернуть')))))
         : blank('book', 'База пуста', 'Создайте первый скилл или выберите папку с готовыми в настройках.', act('plus', 'Новый скилл', create)));
   }
   onBase = () => { if (el.isConnected && !el.hidden) void draw(); };

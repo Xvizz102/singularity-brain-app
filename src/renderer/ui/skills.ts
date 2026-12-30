@@ -17,7 +17,7 @@ function overview(el: HTMLElement, context: Context): Screen {
     const mine = ++run, { skills, settings } = await brain.skills();
     if (mine !== run) return;
     const row = (s: SkillInfo) => h('li', {},
-      h('button', { type: 'button', class: 'line', on: { click: () => context.go({ name: 'skills', id: s.id }) } }, icon('spark'), h('span', {}, h('b', {}, s.name), h('small', {}, s.description), h('small', {}, `${ORIGIN[s.origin]}. ${record(s.stats)}`))),
+      h('button', { type: 'button', class: 'entry', on: { click: () => context.go({ name: 'skills', id: s.id }) } }, icon('spark'), h('span', {}, h('b', {}, s.name), h('small', {}, s.description), h('small', {}, `${ORIGIN[s.origin]}. ${record(s.stats)}`))),
       s.pending ? h('span', { class: 'tag warn' }, `новая версия ${s.pending.version}`) : s.state === 'draft' ? h('span', { class: 'tag warn' }, 'черновик') : s.state === 'off' ? h('span', { class: 'tag' }, 'выключен') : null);
     const section = (title: string, list: SkillInfo[]) => (list.length ? [h('section', {}, h('h2', {}, title), h('ul', { class: 'lines' }, ...list.map(row)))] : []);
     const waits = (s: SkillInfo) => Boolean(s.pending) || s.state === 'draft';

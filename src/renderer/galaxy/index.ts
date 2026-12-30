@@ -1,40 +1,46 @@
 import {
-  BackSide, Color, HalfFloatType, type InstancedBufferGeometry, LinearFilter, Matrix3, Matrix4, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera,
-  PlaneGeometry, Quaternion, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+  BackSide, Color, CustomBlending, HalfFloatType, type InstancedBufferGeometry, LinearFilter, Matrix3, Matrix4, Mesh, NoBlending, OneFactor, OrthographicCamera, PerspectiveCamera,
+  PlaneGeometry, Quaternion, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, SrcAlphaFactor, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { buildCoreDust, buildGraph, buildNebula, buildStars, disposeTree, type GraphObjects, type Shared } from './build';
+import { Fleet } from './agents';
+import { buildCoreDust, buildGraph, buildNebula, buildStars, CORE_DUST, disposeTree, DUST, type GraphObjects, type Shared } from './build';
 import { CameraRig } from './camera';
+import { CORE_SPECS } from './cores';
 import { Effects } from './effects';
 import { attachStyles, Labels, MAX_STAR_PX, type LabelSpec } from './labels';
 import { type Layout, layoutGraph } from './layout';
-import { holeFrag, nebulaFrag, noiseFrag, outputFrag, quadVert, skyFrag, skyVert } from './shaders';
+import { nebulaFrag, noiseFrag, outputFrag, quadVert, skyFrag, skyVert } from './shaders';
 import { COMPACT, fitHome, type Fit } from './fit';
-import type { CameraMode, GalaxyEvents, GalaxyHandle, GalaxyOptions, Graph, Insets, Quality } from './types';
+import { Moons, MOONS, orbitOf } from './moons';
+import { HOLD_S, Sparks } from './sparks';
+import { isCenter, isShape } from './variants';
+import { buildFarGalaxies, freezeFrag, galaxyFrag, layFrag, LOOKS, mapFrag, mapSize, mapUniforms } from './volume';
+import type { CameraMode, Center, GalaxyEvents, GalaxyHandle, GalaxyOptions, Graph, Insets, Look, Quality, Shape } from './types';
 
 export type * from './types';
-export * from './variants';
+export { CENTERS, isCenter, isShape, SHAPES } from './variants';
 
 /** Радиус горизонта в единицах сцены. */
 const RS = 3.2;
-/** Видимый край диска в радиусах дыры. */
-const DISK_EDGE = 8.6;
 const FOV = 45;
 /** Длительность пролёта при запуске. */
 const INTRO_S = 2.8;
+/** Превращение формы, гибель прежнего центра и рождение нового, секунды. */
+const MORPH_S = 3, FADE_S = 0.85, BIRTH_S = 1.5;
 const LABEL_MS = 130;
 const IDLE_MS = 9000;
 
-const TIERS: Record<Quality, { dpr: number; steps: number; stepK: number; bloom: boolean; dust: number; msaa: number; clouds: number }> = {
-  high: { dpr: 1.75, steps: 150, stepK: 0.09, bloom: true, dust: 1, msaa: 4, clouds: 30 },
-  medium: { dpr: 1.25, steps: 96, stepK: 0.13, bloom: true, dust: 0.65, msaa: 0, clouds: 18 },
-  lite: { dpr: 1, steps: 60, stepK: 0.19, bloom: false, dust: 0.35, msaa: 0, clouds: 8 },
+const TIERS: Record<Quality, { dpr: number; steps: number; stepK: number; bloom: boolean; dust: number; msaa: number; clouds: number; march: number; layer: number }> = {
+  high: { dpr: 1.75, steps: 150, stepK: 0.09, bloom: true, dust: 1, msaa: 4, clouds: 30, march: 34, layer: 0.5 },
+  medium: { dpr: 1.25, steps: 96, stepK: 0.13, bloom: true, dust: 0.65, msaa: 0, clouds: 18, march: 24, layer: 0.5 },
+  lite: { dpr: 1, steps: 60, stepK: 0.19, bloom: false, dust: 0.35, msaa: 0, clouds: 8, march: 14, layer: 0.34 },
 };
 const LOWER: Record<Quality, Quality> = { high: 'medium', medium: 'lite', lite: 'lite' };
 
 const plural = new Intl.PluralRules('ru');
 const countRu = (n: number) =>
-  `${n} ${({ one: 'заметка', few: 'заметки' } as Record<string, string>)[plural.select(n)] ?? 'заметок'}`;
+  `${n} ${({ one: 'скилл', few: 'скилла' } as Record<string, string>)[plural.select(n)] ?? 'скиллов'}`;
 
 export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, options: GalaxyOptions = {}): GalaxyHandle {
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,7 +76,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     uTime: { value: 40 }, uScale: { value: 1 }, uSide: { value: 0 }, uHoleDepth: { value: 0 },
     uBlend: { value: 1 }, uMinPx: { value: 1.6 },
     uMaxPx: { value: MAX_STAR_PX }, uDim: { value: 1 }, uDpr: { value: 1 }, uFog: { value: 200 }, uIntro: { value: 1 }, uWave: { value: 0 },
-    uOpenA: { value: 0 }, uOpenB: { value: 0 }, uCatA: { value: -1 }, uCatB: { value: -1 }, tNoise: { value: noiseTarget.texture },
+    uOpenA: { value: 0 }, uOpenB: { value: 0 }, uCatA: { value: -1 }, uCatB: { value: -1 }, uMorph: { value: 1 }, uVeil: { value: 1 }, uWeb: { value: 1 }, tNoise: { value: noiseTarget.texture },
   };
 
   const camera = new PerspectiveCamera(FOV, 1, 0.5, 2000);
@@ -92,27 +98,115 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
 
   const skyTarget = new WebGLRenderTarget(1024, 512, { depthBuffer: false, type: HalfFloatType, minFilter: LinearFilter, wrapS: RepeatWrapping });
   const nebula = pass(nebulaFrag, {}), noise = pass(noiseFrag, {});
+  // Карты диска: прежняя форма, новая и запасная для прерванного превращения.
+  let [mapA, mapB, mapC] = [0, 1, 2].map(() => new WebGLRenderTarget(768, 768, { depthBuffer: false, type: HalfFloatType, minFilter: LinearFilter }));
+  const mapPass = pass(mapFrag, Object.fromEntries(['uForm', 'uSize', 'uR0', 'uR1', 'uArms', 'uTan', 'uPhase', 'uBlobs', 'uCount'].map((k) => [k, { value: null }])));
+  const drawMap = (target: WebGLRenderTarget) => {
+    for (const [k, v] of Object.entries(mapUniforms(layout))) mapPass.uniforms[k].value = v;
+    draw(mapPass, target);
+  };
   const bake = () => { draw(noise, noiseTarget); draw(nebula, skyTarget); };
   const sky = new Mesh(new SphereGeometry(1, 48, 24), new ShaderMaterial({
-    vertexShader: skyVert, fragmentShader: skyFrag, uniforms: { tSky: { value: skyTarget.texture } }, side: BackSide, depthTest: false, depthWrite: false,
+    vertexShader: skyVert, fragmentShader: skyFrag, uniforms: { tSky: { value: skyTarget.texture }, uVeil: shared.uVeil }, side: BackSide, depthTest: false, depthWrite: false,
   }));
   sky.frustumCulled = false;
   const skyScene = new Scene();
   const stars = buildStars({ ...shared, uDim: { value: 1 } });
-  skyScene.add(sky, stars);
+  const farGalaxies = buildFarGalaxies(shared);
+  skyScene.add(sky, farGalaxies, stars);
 
   const scene = new Scene();
-  const coreDust = buildCoreDust(shared), clouds = buildNebula(shared);
+  const falling = { uFall: { value: 0 }, uInner: { value: 9.5 }, uTall: { value: 1 }, uGain: { value: 1 }, uTint: { value: new Vector3(1, 1, 1) } };
+  const coreDust = buildCoreDust({ ...shared, ...falling }), clouds = buildNebula(shared);
   const fx = new Effects(shared, new Vector3());
+  let sparkAt = -1;
+  /** Место скилла или раздела: 'скилл#раздел' ведёт к спутнику, а если его не видно, к звезде. */
+  const nodeOf = (id: string) => layout.index.get(id) ?? layout.index.get(id.split('#')[0]);
+  const spotOf = (id: string): Vector3 | null => {
+    const i = nodeOf(id);
+    if (i === undefined) return null;
+    return (layout.index.has(id) ? null : moons.find(i, id.slice(id.indexOf('#') + 1), layout)) ?? anchors[i];
+  };
+  /** Разделы, которые сейчас читают. */
+  const litSections = new Map<string, number>();
+  function glow<K>(map: Map<K, number>, key: K, ms: number): void {
+    map.set(key, (map.get(key) ?? 0) + 1);
+    later(() => { const n = (map.get(key) ?? 1) - 1; if (n > 0) map.set(key, n); else map.delete(key); refresh(); }, ms);
+  }
+  /** Вспышка не чаще трёх раз в секунду, свечение скилла есть всегда. */
+  function touch(id: string, color: Color, size: number): number {
+    const i = nodeOf(id)!, at = spotOf(id)!;
+    glow(reading, i, 3200);
+    if (!layout.index.has(id)) glow(litSections, id, 3200);
+    refresh();
+    pop(at, color, size);
+    return i;
+  }
+  function pop(at: Vector3, color: Color, size: number): void {
+    if (still || shared.uTime.value - sparkAt <= 0.36) return;
+    sparkAt = shared.uTime.value;
+    fx.shock(at, tint.copy(color), size);
+  }
+  const moons = new Moons(shared);
+  const fleet = new Fleet(shared, {
+    note: spotOf,
+    still: () => still,
+    arrive: (id, color) => {
+      const i = touch(id, color, 13);
+      followed = i;
+      if (rig.mode === 'follow' && selected < 0 && guarded === null && !rig.flying) goTo(i);
+    },
+  });
+  const skillTint = new Color(), ray = new Vector3();
+  const sparks = new Sparks(shared, {
+    ship: (id) => { const s = fleet.ships.get(id); return s && !s.gone ? s : null; },
+    target: (id) => { const s = fleet.ships.get(id); if (s) return s.gone ? null : s; const i = nodeOf(id), at = spotOf(id); return i === undefined || !at ? null : { at, color: skillTint.set(layout.clusters[layout.nodes[i].cat].color) }; },
+    arrive: (to, color, home) => {
+      const s = fleet.ships.get(to);
+      if (s) pop(s.at, color, home ? 6 : 9); else touch(to, color, 11);
+    },
+    desk: (k, n, out) => {
+      const v = view(), gap = Math.min(150, (v.w - 40) / n), x = v.cx + (k - (n - 1) / 2) * gap, y = v.top + 30;
+      ray.set((x / width) * 2 - 1, 1 - (y / height) * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+      return out.copy(camera.position).addScaledVector(ray, 30);
+    },
+    still: () => still,
+  });
+  let guarded: string | null = null; // корабль, за которым летит камера
   scene.add(clouds, coreDust);
 
   const behind = new WebGLRenderTarget(1, 1, { depthBuffer: false, type: HalfFloatType });
   let frame = new WebGLRenderTarget(1, 1, { depthBuffer: false, type: HalfFloatType });
-  const hole = pass(holeFrag, {
+  // --- Центр: у каждого вида свой шейдер, а входные данные общие ---
+  let core: Center = isCenter(options.center) ? options.center : 'hole', wantedCore = core;
+  let stage: 'whole' | 'dying' | 'rising' = 'whole', stageT = 1, coreReady = true;
+  const coreUniforms = {
     tScene: { value: behind.texture }, uInvProj: { value: camera.projectionMatrixInverse }, uCamWorld: { value: camera.matrixWorld },
     uViewProj: { value: new Matrix4() }, uToDisk: { value: new Matrix3() }, uCamPos: { value: camera.position },
-    uRs: { value: RS }, uTime: shared.uTime, uDim: { value: 1 }, uFlare: { value: 0 }, tNoise: shared.tNoise,
-  }, { STEPS: 1, STEP_K: '0.1' });
+    uRs: { value: RS }, uTime: shared.uTime, uDim: { value: 1 }, uFlare: { value: 0 }, uGrow: { value: 1 }, tNoise: shared.tNoise,
+  };
+  const coreMaterials = new Map<Center, ShaderMaterial>();
+  function coreMaterial(id: Center): ShaderMaterial {
+    let m = coreMaterials.get(id);
+    if (!m) {
+      const spec = CORE_SPECS[id], t = TIERS[quality];
+      m = pass(spec.frag, coreUniforms, { STEPS: Math.round(t.steps * spec.steps), STEP_K: t.stepK.toFixed(3), ...spec.defines });
+      coreMaterials.set(id, m);
+    }
+    return m;
+  }
+
+  // --- Вещество галактики ---
+  const layers = [0, 1].map(() => new WebGLRenderTarget(1, 1, { depthBuffer: false, type: HalfFloatType, minFilter: LinearFilter }));
+  const galaxy = pass(galaxyFrag, {
+    tMapA: { value: null }, tMapB: { value: null }, tNoise: shared.tNoise, uInvProj: coreUniforms.uInvProj, uCamWorld: coreUniforms.uCamWorld, uCamPos: coreUniforms.uCamPos,
+    uTone: { value: new Color() }, uGlow: { value: new Vector3() }, uBulge: { value: new Vector3() }, uFront: { value: 0 }, uCenterDepth: shared.uHoleDepth,
+    uSizeA: { value: 1 }, uSizeB: { value: 1 }, uMix: { value: 1 }, uThick: { value: 5 }, uDisk: { value: 0 }, uDim: shared.uDim, uTime: shared.uTime, uShow: { value: 1 }, uNear: { value: 1 },
+  }, { STEPS: 1 });
+  const freeze = pass(freezeFrag, { tMapA: galaxy.uniforms.tMapA, tMapB: galaxy.uniforms.tMapB, uSizeA: galaxy.uniforms.uSizeA, uSizeB: galaxy.uniforms.uSizeB, uMix: galaxy.uniforms.uMix });
+  const lay = pass(layFrag, { tLayer: { value: null }, uTexel: { value: new Vector2() } });
+  // Слой несёт свет и прозрачность: он и светит, и заслоняет пылью то, что за ним.
+  Object.assign(lay, { blending: CustomBlending, blendSrc: OneFactor, blendDst: SrcAlphaFactor, transparent: true });
   const output = pass(outputFrag, { tScene: { value: frame.texture } });
   const bloom = new UnrealBloomPass(new Vector2(64, 64), 0.2, 0.1, 0.85);
   // Белое свечение превращает космос в серый туман, поэтому широкие слои окрашены.
@@ -121,7 +215,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
   // --- Состояние ---
   let layout: Layout;
   let objects: GraphObjects | null = null;
-  let anchors: Vector3[] = [];
+  let anchors: Vector3[] = [], rest: Vector3[] = [];
   let selected = -1; // индекс точки: заметка или ядро категории
   let hovered = -1;
   let marked = new Set<number>();
@@ -141,10 +235,12 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
 
   function applyTier(): void {
     const t = TIERS[quality];
-    hole.defines = { STEPS: t.steps, STEP_K: t.stepK.toFixed(3) };
-    hole.needsUpdate = true;
-    if (objects) objects.dust.geometry.setDrawRange(0, Math.floor(15000 * t.dust));
-    coreDust.geometry.setDrawRange(0, Math.floor(9000 * t.dust));
+    coreMaterials.forEach((m) => m.dispose());
+    coreMaterials.clear();
+    galaxy.defines = { STEPS: t.march };
+    galaxy.needsUpdate = true;
+    if (objects) objects.dust.geometry.setDrawRange(0, Math.floor(DUST * t.dust));
+    coreDust.geometry.setDrawRange(0, Math.floor(CORE_DUST * t.dust));
     (clouds.geometry as InstancedBufferGeometry).instanceCount = t.clouds;
     resize();
   }
@@ -159,6 +255,9 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     renderer.setSize(width, height, false);
     const w = Math.max(Math.floor(width * dpr), 1), h = Math.max(Math.floor(height * dpr), 1);
     behind.setSize(w, h);
+    const lw = Math.max(Math.ceil(w * t.layer), 1), lh = Math.max(Math.ceil(h * t.layer), 1);
+    for (const l of layers) l.setSize(lw, lh);
+    lay.uniforms.uTexel.value.set(1 / lw, 1 / lh);
     const msaa = dpr < 1.6 ? t.msaa : 0;
     if (frame.samples !== msaa) {
       frame.dispose();
@@ -185,7 +284,9 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     const v = view();
     const compact = v.w < COMPACT;
     if (root.classList.toggle('gx-compact', compact) !== wasCompact) { wasCompact = compact; labels.remeasure(); }
-    fit = fitHome(layout.clusters, { w: v.w, h: v.h, focal: height / 2 / Math.tan((FOV * Math.PI) / 360) });
+    // Веток мало, а рукава длинные: в кадр входит вся форма, не только скопления.
+    const rim = layout.clusters.length < 11 ? [0, 1, 2, 3].map((k) => ({ ...layout.clusters[0], radius: 1, center: [Math.cos(k * 1.571) * layout.form.r1, 0, Math.sin(k * 1.571) * layout.form.r1] as [number, number, number] })) : [];
+    fit = fitHome([...layout.clusters, ...(layout.clusters.length ? rim : [])], { w: v.w, h: v.h, focal: height / 2 / Math.tan((FOV * Math.PI) / 360) }, LOOKS[shape].margin, LOOKS[shape].tilt);
     shared.uFog.value = fit.distance;
     rig.limits = { maxRadius: fit.distance * 1.35, extent: layout.extent, height, tan: Math.tan((FOV * Math.PI) / 360) };
     aim();
@@ -235,19 +336,24 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     fly(homePosition(), new Vector3(), instant);
   }
 
+  /** Где точки окажутся: во время превращения камера летит сразу туда. */
+  const settled = () => (shared.uMorph.value < 1 ? rest : anchors);
   /** Отходим настолько, чтобы большинство соседей попало в кадр. */
   function noteDistance(i: number): number {
-    const d = layout.neighbors[i].map((n) => anchors[n].distanceTo(anchors[i])).sort((a, b) => a - b);
+    const at = settled(), n = layout.nodes[i];
+    // У скилла с разделами кадр держится на его орбитах: подписи спутников должны читаться.
+    if (n.sections.length) return orbitOf(n.size, Math.min(n.sections.length, MOONS)) * 2.7;
+    const d = layout.neighbors[i].map((n) => at[n].distanceTo(at[i])).sort((a, b) => a - b);
     return Math.min(Math.max((d[Math.floor(d.length * 0.7)] ?? 0) * 1.7, 27), 48);
   }
 
   function goTo(i: number): void {
-    const target = anchors[i];
+    const target = settled()[i];
     const dist = isNote(i) ? noteDistance(i) : layout.clusters[i - layout.nodes.length].radius * 3.1;
     const v = view(), portrait = Math.max(1, Math.min(1.8, height / Math.min(v.w, v.h)));
     // Встаём снаружи: на фоне заметки видно чёрную дыру. Верхние скопления смотрим сверху, нижние снизу.
     const out = target.clone().normalize(), side = new Vector3(-out.z, 0, out.x);
-    const dir = out.multiplyScalar(0.9).addScaledVector(side, isNote(i) ? 0.42 : 0.85).add(new Vector3(0, target.y < -8 ? -0.24 : 0.3, 0)).normalize();
+    const dir = out.multiplyScalar(0.9).addScaledVector(side, isNote(i) ? 0.42 : 0.85).add(new Vector3(0, isNote(i) && layout.nodes[i].sections.length ? 1.0 : target.y < -8 ? -0.24 : 0.3, 0)).normalize();
     fly(target.clone().addScaledVector(dir, dist * portrait), target.clone(), false);
   }
 
@@ -293,13 +399,14 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     labelsAt = 0;
     wake();
   }
-  const reading = new Set<number>();
+  /** Заметка и сколько чтений её сейчас подсвечивают. */
+  const reading = new Map<number, number>();
 
   // --- Эффекты ---
   const colorOf = (i: number) => tint.set(layout.clusters[isNote(i) ? layout.nodes[i].cat : i - layout.nodes.length].color);
   const tint = new Color(), rim = new Vector3(), LILAC = new Color('#cfa6ff');
   /** Луч выходит от края диска, а не из черноты. */
-  const fromHole = (to: Vector3) => rim.copy(to).normalize().multiplyScalar(RS * 3);
+  const fromHole = (to: Vector3) => rim.copy(to).normalize().multiplyScalar(RS * Math.max(CORE_SPECS[core].solid * 1.03, 3));
   const sizeOf = (i: number) => (isNote(i) ? layout.nodes[i].size : 10);
 
   /** Раскрыть скопление; прежнее в это же время закрывается. */
@@ -316,8 +423,8 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     if (cat < 0) return;
     layout.nodes.forEach((n, i) => {
       if (n.cat !== cat || n.ring) return;
-      const d = objects!.shift(i);
-      anchors[i].set(n.pos[0] + d[0] * amount, n.pos[1] + d[1] * amount, n.pos[2] + d[2] * amount);
+      const d = objects!.shift(i), p = objects!.place(i, anchors[i]);
+      p.set(p.x + d[0] * amount, p.y + d[1] * amount, p.z + d[2] * amount);
     });
   }
   function animateOpen(s: number): void {
@@ -358,7 +465,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
   }
 
   function read(ids: string[]): void {
-    const list = [...new Set(ids.flatMap((id) => layout.index.get(id) ?? []))];
+    const list = [...new Set(ids.flatMap((id) => nodeOf(id) ?? []))];
     if (!list.length) return;
     recentRead = new Set([...recentRead, ...list]);
     list.forEach((i, k) => {
@@ -367,8 +474,8 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
         fx.beam(fromHole(anchors[i]), anchors[i], colorOf(i).lerp(LILAC, 0.35), { delay, travel: 0.95, life: 5.5, width: 1.1 });
         fx.shock(anchors[i], colorOf(i), 15, delay + 0.85);
       }
-      later(() => { if (i < anchors.length) { reading.add(i); refresh(); } }, still ? 0 : 850 + k * 140);
-      later(() => { reading.delete(i); recentRead.delete(i); refresh(); }, 6200 + k * 140);
+      later(() => { if (i < anchors.length) { reading.set(i, (reading.get(i) ?? 0) + 1); refresh(); } }, still ? 0 : 850 + k * 140);
+      later(() => { const n = (reading.get(i) ?? 1) - 1; if (n > 0) reading.set(i, n); else reading.delete(i); recentRead.delete(i); refresh(); }, 6200 + k * 140);
     });
     flare = 1;
     followed = list[list.length - 1];
@@ -407,6 +514,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
 
   function choose(i: number, notify: boolean): void {
     const was = selected;
+    guarded = null;
     selected = i;
     aim();
     if (still) follow(1);
@@ -431,7 +539,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     const len = probe.length();
     probe.divideScalar(len);
     const along = probe2.copy(camera.position).negate().dot(probe);
-    return along > 0 && along < len && probe2.addScaledVector(probe, -along).length() < RS * 3.2;
+    return along > 0 && along < len && probe2.addScaledVector(probe, -along).length() < RS * CORE_SPECS[core].solid;
   }
 
   function arrange(): void {
@@ -445,15 +553,22 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     const overview = selected < 0 && wide;
     const note = (i: number, priority: number, active = false) => {
       const n = layout.nodes[i];
-      specs.push({ key: 'n:' + n.id, kind: n.ring ? 'ring' : 'note', text: n.title, anchor: anchors[i], lift: n.size, priority, active });
+      specs.push({ key: 'n:' + n.id, kind: n.ring ? 'ring' : 'note', text: n.title, anchor: anchors[i], lift: n.size, priority, active, reach: active && i === selected && n.sections.length ? orbitOf(n.size, Math.min(n.sections.length, MOONS)) : 0 });
     };
     const used = new Set<number>();
     const once = (i: number, priority: number, active = false) => { if (!used.has(i)) { used.add(i); note(i, priority, active); } };
     if (isNote(selected)) once(selected, 1000, true);
     if (isNote(hovered)) once(hovered, 990, true);
     // Подпись дыры нужна только на общем виде: рядом с заметкой она мешает.
-    if (selected < 0 && rig.mode !== 'free') specs.push({ key: 'center', kind: 'center', text: centerTitle, anchor: centerAnchor, lift: RS * DISK_EDGE, priority: 900 });
+    if (selected < 0 && rig.mode !== 'free') specs.push({ key: 'center', kind: 'center', text: centerTitle, anchor: centerAnchor, lift: RS * CORE_SPECS[core].edge, round: CORE_SPECS[core].round, priority: 900 });
     if (isNote(selected)) layout.neighbors[selected].slice(0, 24).forEach((n, k) => once(n, 700 - k));
+    const chosen = isNote(selected) ? selected : hovered;
+    for (const m of moons.shown) if (m.node === chosen && m.show > 0.4) {
+      const n = layout.nodes[m.node], part = n.sections[m.section];
+      specs.push({ key: `s:${n.id}#${part.id}`, kind: 'note', text: part.title, anchor: m.at, lift: 0.4, loose: true, priority: 860 - m.section });
+    }
+    for (const p of sparks.pleas.values()) if (p.leg === 'wait') specs.push({ key: 'q:' + p.id, kind: 'agent', text: fleet.ships.get(p.id)?.agent.title ?? '', sub: 'ждёт ответа', color: '#ffb02e', anchor: p.at, lift: 0.1, priority: 980 });
+    for (const s of fleet.ships.values()) if (!s.gone && !sparks.pleas.has(s.agent.id)) specs.push({ key: 'a:' + s.agent.id, kind: 'agent', text: s.agent.title, color: '#' + s.color.getHexString(), anchor: s.at, lift: 7.5, priority: 960 });
     let k = 0;
     for (const i of marked) { if (k++ >= 24) break; once(i, 720 - k); }
     layout.clusters.forEach((c, j) => {
@@ -520,8 +635,44 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
 
   function resolveKey(key: string): number {
     if (key.startsWith('n:')) return layout.index.get(key.slice(2)) ?? -1;
+    if (key.startsWith('s:')) return layout.index.get(key.slice(2, key.indexOf('#'))) ?? -1;
     if (key.startsWith('c:')) { const j = layout.clusters.findIndex((c) => c.id === key.slice(2)); return j < 0 ? -1 : layout.nodes.length + j; }
     return -1;
+  }
+  /** Корабль под указателем: он меньше скоплений и движется, поэтому проверяется первым. */
+  function pickShip(x: number, y: number, slack: number): string | null {
+    let best: string | null = null, near = slack;
+    for (const s of fleet.ships.values()) {
+      if (s.gone) continue;
+      px.copy(s.at).applyMatrix4(camera.matrixWorldInverse);
+      if (px.z > -1.5 || behindHole(s.at)) continue;
+      px.applyMatrix4(camera.projectionMatrix);
+      const d = Math.hypot((px.x * 0.5 + 0.5) * width - x, (0.5 - px.y * 0.5) * height - y);
+      if (d < near) { near = d; best = s.agent.id; }
+    }
+    for (const p of sparks.pleas.values()) {
+      px.copy(p.at).project(camera);
+      const d = Math.hypot((px.x * 0.5 + 0.5) * width - x, (0.5 - px.y * 0.5) * height - y);
+      if (d < near + 4) { near = d; best = p.id; }
+    }
+    return best;
+  }
+  /** Спутник под указателем. */
+  function pickMoon(x: number, y: number, slack: number): string | null {
+    let best: string | null = null, near = slack;
+    for (const m of moons.shown) {
+      if (m.show < 0.4 || behindHole(m.at)) continue;
+      px.copy(m.at).project(camera);
+      const d = Math.hypot((px.x * 0.5 + 0.5) * width - x, (0.5 - px.y * 0.5) * height - y);
+      if (d < near) { near = d; const n = layout.nodes[m.node]; best = n.id + '#' + n.sections[m.section].id; }
+    }
+    return best;
+  }
+  function openSection(key: string): void {
+    const cut = key.indexOf('#'), i = layout.index.get(key.slice(0, cut)) ?? -1;
+    if (i < 0) return;
+    if (i !== selected) choose(i, true);
+    on.section?.(key.slice(0, cut), key.slice(cut + 1));
   }
   const labelKey = (e: Event) => (e.target as HTMLElement).closest?.<HTMLElement>('[data-gx]')?.dataset.gx;
 
@@ -627,6 +778,11 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     const p = press;
     press = null;
     if (!p || performance.now() - p.t > 600) return;
+    const finger = e.pointerType === 'touch';
+    const ship = p.key ? (/^[aq]:/.test(p.key) ? p.key.slice(2) : null) : pickShip(p.x, p.y, finger ? 26 : 17);
+    if (ship !== null) return on.agent?.(ship);
+    const moon = p.key ? (p.key.startsWith('s:') ? p.key.slice(2) : null) : pickMoon(p.x, p.y, finger ? 18 : 10);
+    if (moon !== null) return openSection(moon);
     if (p.key === 'center') return choose(-1, true);
     const i = p.key ? resolveKey(p.key) : pickAny(p.x, p.y, e.pointerType === 'touch' ? 24 : 11);
     if (i < 0 && selected < 0) return;
@@ -647,6 +803,8 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
   // Мышь обработана выше; сюда доходит нажатие подписи с клавиатуры (detail === 0).
   root.addEventListener('click', (e) => {
     const key = labelKey(e);
+    if (e.detail === 0 && key && /^[aq]:/.test(key)) return on.agent?.(key.slice(2));
+    if (e.detail === 0 && key?.startsWith('s:')) return openSection(key.slice(2));
     if (e.detail === 0 && key) choose(key === 'center' ? -1 : resolveKey(key), true);
   }, listen);
   // Только корень сцены: клавиши из чата и поиска сюда не доходят. code не зависит от раскладки.
@@ -675,13 +833,13 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
   addEventListener('blur', letGo, listen);
   motionQuery.addEventListener('change', (e) => { if (options.reducedMotion === undefined) { still = rig.still = e.matches; if (still && rig.mode === 'cinema') setMode('orbit', true); if (still) fx.clear(); refresh(); } }, listen);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }, listen);
-  canvas.addEventListener('webglcontextrestored', () => { lost = false; bake(); wake(); }, listen);
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; bake(); drawMap(mapB); shared.uMorph.value = galaxy.uniforms.uMix.value = 1; setMood(1); follow3d(); wake(); }, listen);
 
   // --- Кадр ---
   // Диск закреплён в мире: сверху он кольцо, с ребра тонкая полоса, снизу видна обратная сторона.
   const toDisk = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(0.12, 1, -0.07).normalize());
   coreDust.quaternion.copy(toDisk);
-  (hole.uniforms.uToDisk.value as Matrix3).setFromMatrix4(new Matrix4().makeRotationFromQuaternion(toDisk)).transpose();
+  coreUniforms.uToDisk.value.setFromMatrix4(new Matrix4().makeRotationFromQuaternion(toDisk)).transpose();
 
   const frames: number[] = [];
   let slowSince = 0;
@@ -704,23 +862,32 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
 
   function render(): void {
     camera.updateMatrixWorld();
-    (hole.uniforms.uViewProj.value as Matrix4).multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    coreUniforms.uViewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     holeView.set(0, 0, 0).applyMatrix4(camera.matrixWorldInverse);
     shared.uHoleDepth.value = -holeView.z;
-    hole.uniforms.uDim.value = 0.45 + 0.55 * shared.uDim.value;
-    const visible = -holeView.z > -RS * 12;
+    const visible = -holeView.z > -RS * (core === 'quasar' || core === 'pulsar' ? 34 : 12);
     const first = visible ? behind : frame;
+    // Обе половины вещества считаются до сборки кадра, чтобы не дёргать цели отрисовки.
+    const g = galaxy.uniforms, misty = g.uDisk.value > 0.002 || g.uBulge.value.x > 0.002;
+    g.uShow.value = shared.uIntro.value;
+    // Вблизи свет диска слабее: заметки важнее тумана.
+    g.uNear.value = 0.42 + 0.58 * Math.min(Math.max((camera.position.length() / fit.distance - 0.25) / 0.6, 0), 1);
+    if (misty) for (const i of [0, 1]) { g.uFront.value = i; draw(galaxy, layers[i]); }
+    const spread = (i: number, to: WebGLRenderTarget) => { if (misty) { lay.uniforms.tLayer.value = layers[i].texture; draw(lay, to); } };
     renderer.setRenderTarget(first);
     renderer.clear();
     shared.uSide.value = 0;
     // Звёзды почти не отстают от камеры: лёгкий параллакс, но долететь до них нельзя.
     stars.position.copy(camera.position).multiplyScalar(0.72);
+    farGalaxies.position.copy(camera.position);
     renderer.render(skyScene, camera);
+    spread(0, first);
     // uSide в шейдере: -1 оставляет дальнюю половину, 1 ближнюю.
     shared.uSide.value = visible ? -1 : 0;
     renderer.render(scene, camera);
     if (visible) {
-      draw(hole, frame);
+      draw(coreMaterial(core), frame);
+      spread(1, frame);
       shared.uSide.value = 1;
       renderer.render(scene, camera);
     }
@@ -749,13 +916,22 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     const idle = !still && hovered < 0 && !pointers.size && now - activeAt > IDLE_MS;
     const drift = idle && rig.mode === 'orbit' && selected < 0 ? 0.024 : idle && rig.mode === 'follow' ? 0.05 : 0;
     if (rig.step(real, drift)) wake();
+    transform(real);
+    if (fleet.step(Math.min(real, 0.05), shared.uTime.value)) wake();
+    if (guarded !== null) {
+      const ship = fleet.ships.get(guarded);
+      if (!ship || ship.gone) guarded = null; else rig.track(ship.at);
+    }
     animateOpen(real);
-    if (flare > 0) { flare = still ? 0 : Math.max(flare - real * 0.55, 0); hole.uniforms.uFlare.value = flare * flare; wake(); }
+    camera.updateMatrixWorld();
+    moons.step(layout, anchors, camera, isNote(selected) ? selected : -1, shared.uTime.value, shared.uScale.value / shared.uDpr.value, colorOf, litSections);
+    if (sparks.step(Math.min(real, 0.05))) wake();
+    if (flare > 0) { flare = still ? 0 : Math.max(flare - real * 0.55, 0); coreUniforms.uFlare.value = flare * flare; wake(); }
     fx.move(hovered >= 0 ? anchors[hovered] : null, isNote(selected) ? anchors[selected] : null);
     if (shared.uBlend.value < 1) { shared.uBlend.value = Math.min(shared.uBlend.value + real * (shared.uWave.value ? 1.15 : 4), 1); wake(); }
     if (Math.abs(shared.uDim.value - dimTarget) > 0.004) { shared.uDim.value += (dimTarget - shared.uDim.value) * (1 - Math.exp(-real * 5)); wake(); }
     if (hover && !pointers.size && !rig.flying) {
-      const i = hover.key ? resolveKey(hover.key) : pickAny(hover.x, hover.y, 11);
+      const moon = hover.key ? null : pickMoon(hover.x, hover.y, 10), i = hover.key ? resolveKey(hover.key) : moon ? layout.index.get(moon.slice(0, moon.indexOf('#')))! : pickAny(hover.x, hover.y, 11);
       hover = null;
       external = false;
       setHover(i);
@@ -769,18 +945,152 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     if (!still) govern(now, dt);
   }
 
+  // --- Превращения ---
+  let shape: Shape = isShape(options.shape) ? options.shape : 'spiral';
+  /** Плавные параметры света: при смене формы и центра едут к новым значениям. */
+  type Mood = { disk: number; bulge: Vector3; tone: Color; veil: number; web: number; thick: number };
+  const moodOf = (): Mood => { const k = LOOKS[shape]; return { disk: k.disk, bulge: new Vector3(...k.bulge), tone: new Color(k.tone), veil: k.veil, web: k.web, thick: layout.form.thick }; };
+  let moodFrom: Mood, moodTo: Mood;
+  function setMood(k: number): void {
+    const g = galaxy.uniforms, mix = (a: number, b: number) => a + (b - a) * k;
+    g.uDisk.value = mix(moodFrom.disk, moodTo.disk);
+    g.uThick.value = mix(moodFrom.thick, moodTo.thick);
+    g.uBulge.value.lerpVectors(moodFrom.bulge, moodTo.bulge, k);
+    g.uTone.value.lerpColors(moodFrom.tone, moodTo.tone, k);
+    shared.uVeil.value = mix(moodFrom.veil, moodTo.veil);
+    shared.uWeb.value = mix(moodFrom.web, moodTo.web);
+  }
+  const moodNow = (): Mood => { const g = galaxy.uniforms; return { disk: g.uDisk.value, bulge: g.uBulge.value.clone(), tone: g.uTone.value.clone(), veil: shared.uVeil.value, web: shared.uWeb.value, thick: g.uThick.value }; };
+  function showMaps(): void {
+    const g = galaxy.uniforms;
+    g.tMapA.value = mapA.texture; g.tMapB.value = mapB.texture;
+  }
+
+  function changeShape(next: Shape): void {
+    if (next === shape) return;
+    shape = next;
+    const g = galaxy.uniforms;
+    if (g.uMix.value >= 1) { [mapA, mapB] = [mapB, mapA]; g.uSizeA.value = g.uSizeB.value; }
+    else { draw(freeze, mapC); [mapA, mapC] = [mapC, mapA]; g.uSizeA.value = Math.max(g.uSizeA.value, g.uSizeB.value); }
+    layout = layoutGraph(graphNow, shape);
+    objects!.morph(layout);
+    rest = restOf();
+    drawMap(mapB);
+    g.uSizeB.value = mapSize(layout);
+    g.uMix.value = 0;
+    showMaps();
+    moodFrom = moodNow();
+    moodTo = moodOf();
+    if (still) { shared.uMorph.value = g.uMix.value = 1; setMood(1); follow3d(); }
+    else { flare = Math.max(flare, 0.7); fx.clear(); if (isNote(selected)) fx.choose(anchors[selected], colorOf(selected), sizeOf(selected) * 1.9); }
+    reframe();
+    if (selected >= 0 && rig.mode !== 'free') goTo(selected);
+    labelsAt = 0;
+    wake();
+  }
+  const restOf = () => [...layout.nodes.map((n) => n.pos), ...layout.clusters.map((k) => k.center)].map((p) => new Vector3(...p));
+  /** Подписи и клики идут за точками, пока те перетекают. */
+  function follow3d(): void {
+    for (let i = 0; i < anchors.length; i++) objects!.place(i, anchors[i]);
+    spread(shared.uCatB.value, shared.uOpenB.value);
+    spread(shared.uCatA.value, shared.uOpenA.value);
+  }
+
+  const spark = new Color(), origin = new Vector3(), tintTo = new Vector3(), glowTo = new Vector3();
+  function changeCore(next: Center): void {
+    if (next === wantedCore) return;
+    wantedCore = next;
+    if (still) { core = next; stage = 'whole'; stageT = 1; dressCore(1); wake(); return; }
+    // Прерванное рождение сжимается обратно с того размера, до которого успело дорасти.
+    if (stage === 'whole') { stage = 'dying'; stageT = 0; } else if (stage === 'rising' && next !== core) { stage = 'dying'; stageT = 1 - stageT; }
+    // Шейдер собирается заранее, пока прежний центр гаснет: кадр не замирает.
+    coreReady = false;
+    const m = coreMaterial(next), probeScene = new Scene(), probeMesh = new Mesh(quad.geometry, m);
+    probeScene.add(probeMesh);
+    renderer.setRenderTarget(frame);
+    const ready = () => { if (wantedCore === next) coreReady = true; };
+    renderer.compileAsync(probeScene, flat).then(ready, ready);
+    renderer.setRenderTarget(null);
+    wake();
+  }
+  /** Пыль и отсвет вокруг центра подстраиваются под его вид. */
+  function dressCore(k: number): void {
+    const d = CORE_SPECS[stage === 'dying' ? wantedCore : core].dust, lerp = (u: { value: number }, to: number) => { u.value += (to - u.value) * k; };
+    lerp(falling.uInner, d.inner); lerp(falling.uTall, d.tall); lerp(falling.uGain, d.gain);
+    falling.uTint.value.lerp(tintTo.set(...d.tint), k);
+    galaxy.uniforms.uGlow.value.lerp(glowTo.set(...CORE_SPECS[core].glow).multiplyScalar(stage === 'whole' ? 1 + flare : Math.max(stageT, 0.2)), k);
+  }
+
+  let fallRate = CORE_SPECS[core].dust.fall;
+  function transform(dt: number): void {
+    if (shared.uMorph.value < 1) {
+      const m = Math.min(shared.uMorph.value + dt / MORPH_S, 1);
+      shared.uMorph.value = galaxy.uniforms.uMix.value = m;
+      setMood(m * m * (3 - 2 * m));
+      follow3d();
+      labelsAt = Math.min(labelsAt, last - LABEL_MS * 0.6);
+      wake();
+    }
+    let size = 1, grow = 1, heat = 0;
+    if (stage === 'dying') {
+      stageT = Math.min(stageT + dt / FADE_S, 1);
+      const k = stageT;
+      if (CORE_SPECS[core].swell) size = k < 0.6 ? 1 + 0.2 * (k / 0.6) ** 2 : 1.2 * (1 - ((k - 0.6) / 0.4) ** 2);
+      else size = 1 - k * k * k;
+      grow = 1 - Math.min(k * 1.7, 1);
+      heat = k * k * 0.7;
+      if (k === 1 && coreReady) {
+        core = wantedCore;
+        stage = 'rising'; stageT = 0;
+        spark.set(CORE_SPECS[core].spark);
+        fx.shock(origin, spark, 64);
+        flare = 1;
+        labelsAt = 0;
+      }
+      wake();
+    }
+    if (stage === 'rising') {
+      stageT = Math.min(stageT + dt / BIRTH_S, 1);
+      const k = Math.min(stageT * 1.35, 1) - 1, g = Math.min(Math.max((stageT - 0.25) / 0.75, 0), 1);
+      size = 1 + 2.2 * k * k * k + 1.2 * k * k;
+      grow = g * g * (3 - 2 * g);
+      heat = (1 - stageT) * 0.7;
+      if (stageT === 1) stage = 'whole';
+      wake();
+    }
+    coreUniforms.uRs.value = RS * Math.max(size, 0.03);
+    coreUniforms.uGrow.value = grow;
+    coreUniforms.uDim.value = (0.45 + 0.55 * shared.uDim.value) * (1 + heat);
+    dressCore(still ? 1 : 1 - Math.exp(-dt * 2.6));
+    if (!still) {
+      fallRate += (CORE_SPECS[wantedCore].dust.fall - fallRate) * (1 - Math.exp(-dt * 1.8));
+      falling.uFall.value += dt * 0.022 * fallRate;
+    }
+  }
+
+  let graphNow: Graph = graph;
   let centerTitle = '';
   function setGraph(g: Graph): void {
     const keep = selected >= 0 ? (isNote(selected) ? 'n:' + layout.nodes[selected].id : 'c:' + layout.clusters[selected - layout.nodes.length].id) : '';
     const keepMarked = [...marked].map((i) => layout.nodes[i].id);
-    layout = layoutGraph(g);
+    graphNow = g;
+    layout = layoutGraph(g, shape);
     centerTitle = g.center.title;
     centerId = g.center.id;
-    anchors = [...layout.nodes.map((n) => n.pos), ...layout.clusters.map((k) => k.center)].map((p) => new Vector3(...p));
+    rest = restOf();
+    anchors = rest.map((p) => p.clone());
+    shared.uMorph.value = galaxy.uniforms.uMix.value = 1;
+    drawMap(mapB);
+    galaxy.uniforms.uSizeA.value = galaxy.uniforms.uSizeB.value = mapSize(layout);
+    showMaps();
+    moodFrom = moodTo = moodOf();
+    setMood(1);
     if (objects) { scene.remove(objects.group); disposeTree(objects.group); }
     objects = buildGraph(layout, shared);
-    scene.add(objects.group, ...fx.meshes);
+    scene.add(objects.group, ...moons.meshes, ...fx.meshes, ...fleet.meshes, ...sparks.meshes);
     fx.clear();
+    moons.clear();
+    sparks.live.length = sparks.queue.length = 0;
     reading.clear();
     recentRead.clear();
     followed = -1;
@@ -802,6 +1112,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
   let centerId = '';
 
   bake();
+  dressCore(1);
   camera.position.set(30, 60, 120);
   setGraph(graph);
   if (!still && options.intro !== false) {
@@ -822,11 +1133,11 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
   return {
     focus(id) {
       if (id === centerId) return choose(-1, false);
-      const n = layout.index.get(id), i = n ?? resolveKey('c:' + id);
+      const n = nodeOf(id), i = n ?? resolveKey('c:' + id);
       if (i >= 0) choose(i, false);
     },
     highlight(ids) {
-      const next = new Set(ids.flatMap((id) => layout.index.get(id) ?? [])), fresh = [...next].filter((i) => !marked.has(i));
+      const next = new Set(ids.flatMap((id) => nodeOf(id) ?? [])), fresh = [...next].filter((i) => !marked.has(i));
       marked = next;
       refresh();
       announce(fresh);
@@ -834,13 +1145,30 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     hover(id) {
       external = id !== null;
       hover = null;
-      setHover(id === null ? -1 : layout.index.get(id) ?? resolveKey('c:' + id));
+      setHover(id === null ? -1 : nodeOf(id) ?? resolveKey('c:' + id));
     },
     read,
     setCameraMode(mode) { setMode(mode, false); },
     getCameraMode: () => rig.mode,
-    setLook: () => {}, getLook: () => ({ shape: 'spiral', center: 'hole' }), setAgents: () => {}, agentRead: () => {}, focusAgent: () => {}, signal: () => {},
     setCameraSpeed(k) { rig.sensitivity = Math.min(Math.max(k || 1, 0.1), 5); },
+    setLook(look) {
+      if (isShape(look.shape)) changeShape(look.shape);
+      if (isCenter(look.center)) changeCore(look.center);
+    },
+    getLook: (): Look => ({ shape, center: wantedCore }),
+    setAgents(agents) { fleet.set(agents); sparks.waiting(agents.filter((a) => a.state === 'needs_you').map((a) => a.id)); labelsAt = 0; wake(); },
+    signal(from, to) { if (to === null) sparks.raise(from, HOLD_S); else sparks.ask(from, to); wake(); },
+    agentRead(id, noteIds) { fleet.read(id, noteIds); wake(); },
+    focusAgent(id) {
+      const ship = id === null ? undefined : fleet.ships.get(id);
+      if (!ship) { guarded = null; return; }
+      if (rig.mode === 'free' || rig.mode === 'cinema') setMode('orbit', true);
+      if (selected >= 0) choose(-1, false);
+      autoZoom = autoTilt = false;
+      guarded = ship.agent.id;
+      const out = ship.at.clone().setY(0).normalize().multiplyScalar(44).add(new Vector3(0, 20, 0));
+      fly(ship.at.clone().add(out), ship.at.clone(), false);
+    },
     setGraph,
     setInsets(next) { insets = next; reframe(); },
     reset() {
@@ -860,7 +1188,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
       timers.forEach((t) => clearTimeout(t));
       disposeTree(scene);
       disposeTree(skyScene);
-      for (const d of [skyTarget, noiseTarget, behind, frame, nebula, noise, hole, output, bloom, quad.geometry]) d.dispose();
+      for (const d of [skyTarget, noiseTarget, behind, frame, ...layers, mapA, mapB, mapC, mapPass, galaxy, freeze, lay, ...coreMaterials.values(), nebula, noise, output, bloom, quad.geometry]) d.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       root.remove();
