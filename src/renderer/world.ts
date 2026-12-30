@@ -21,7 +21,7 @@ export class World {
   since = new Map<Id, number>();
   private listeners = new Set<(change: Change) => void>();
 
-  /** seen: до какого времени человек видел каждый тред. */
+  /** seen: до какого времени человек видел каждый тред. Ключ «*»: всё, что было до первого запуска. */
   constructor(private seen: Record<Id, number> = {}, private onSeen: (seen: Record<Id, number>) => void = () => {}) {}
 
   on(listener: (change: Change) => void): void { this.listeners.add(listener); }
@@ -120,10 +120,10 @@ export class World {
   }
 
   /** Закончил, а человек ещё не смотрел. */
-  fresh(a: AgentInfo): boolean { return (a.state === 'done' || a.state === 'failed') && a.role !== 'subagent' && a.updatedAt > (this.seen[a.id] ?? 0); }
+  fresh(a: AgentInfo): boolean { return (a.state === 'done' || a.state === 'failed') && a.role !== 'subagent' && a.updatedAt > (this.seen[a.id] ?? this.seen['*'] ?? 0); }
   see(id: Id): void {
     const a = this.agents.get(id);
-    if (!a || (this.seen[id] ?? 0) >= a.updatedAt) return;
+    if (!a || (this.seen[id] ?? this.seen['*'] ?? 0) >= a.updatedAt) return;
     this.seen[id] = a.updatedAt;
     this.onSeen(this.seen);
     this.emit({ type: 'list' });

@@ -5,5 +5,5 @@
     "strict": true, "noEmit": true, "skipLibCheck": true,
     "allowImportingTsExtensions": false, "isolatedModules": true, "resolveJsonModule": true
   },
-  "include": ["src", "tests", "electron.vite.config.ts", "vitest.config.ts"]
+  "include": ["dev", "src", "tests", "electron.vite.config.ts", "vitest.config.ts"]
 }

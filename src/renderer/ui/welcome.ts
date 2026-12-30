@@ -58,7 +58,7 @@ export async function welcome(picker: ModelPicker, base: BaseInfo): Promise<bool
       go.textContent = 'Начать';
       if (failed) { const t = explain(kind, id, failed); error.textContent = `${t.title}. ${t.text}`; return; }
       // У OpenAI и OpenRouter список длинный и первая модель случайна: выбирает человек.
-      picker.choose(id, id === 'claude-code' ? 'default' : id === 'ollama' || id === 'anthropic' ? models[0] ?? '' : '');
+      picker.remember({ provider: id, model: id === 'claude-code' ? 'default' : id === 'ollama' || id === 'anthropic' ? models[0] ?? '' : '' });
       ready = true;
       dialog.close();
     } } },

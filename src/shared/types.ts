@@ -23,7 +23,11 @@ export interface ToolStep {
   /** Вывод run_command, обрезанный главным процессом, и код выхода. */
   output?: string; exitCode?: number;
 }
-export interface ChatMessage { role: 'user' | 'assistant'; content: string; model?: string; steps?: ToolStep[] }
+export interface ChatMessage {
+  role: 'user' | 'assistant'; content: string; model?: string; steps?: ToolStep[];
+  /** id агента, который это написал. Нет поля: писал человек. */
+  from?: string;
+}
 export interface Chat { id: string; title: string; updatedAt: number; messages: ChatMessage[] }
 
 export interface McpServerConfig {

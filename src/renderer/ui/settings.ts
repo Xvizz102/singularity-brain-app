@@ -1,5 +1,7 @@
 import type { Settings } from '../../preload';
 import type { KeyedProvider, McpServerConfig, ProviderId } from '../../shared/types';
+import type { Look } from '../galaxy/types';
+import { CENTERS, SHAPES } from '../galaxy/variants';
 import { $, brain, h, icon, type IconName, label, notesCount } from './dom';
 import { updateSection } from './updates';
 import { explain, isKeyed, type ModelPicker, PROVIDERS, providerName } from './models';
@@ -10,7 +12,7 @@ const SECTIONS: { id: Section; title: string; icon: IconName }[] = [
   { id: 'mcp', title: 'MCP-серверы', icon: 'plug' },
   { id: 'scripts', title: 'Скрипты', icon: 'code' },
   { id: 'base', title: 'База', icon: 'folder' },
-  { id: 'view', title: 'Вид', icon: 'eye' },
+  { id: 'view', title: 'Галактика', icon: 'orbit' },
   { id: 'updates', title: 'Обновления', icon: 'refresh' },
 ];
 export const KEY_PAGES: Record<KeyedProvider, string> = {
@@ -29,6 +31,12 @@ interface Hooks {
   setQuality(q: string): void;
   speed(): number;
   setSpeed(speed: number): void;
+  look(): Look;
+  setLook(look: Partial<Look>): void;
+  ships(): boolean;
+  setShips(on: boolean): void;
+  /** Какой раздел открыт. null: окно закрыто. */
+  preview(section: Section | null): void;
 }
 
 let uid = 0;
@@ -59,6 +67,7 @@ export class SettingsDialog {
     });
     const close = h('button', { type: 'button', class: 'icon', on: { click: () => this.dialog.close() } });
     label(close, 'close', 'Закрыть настройки', 'Esc');
+    this.dialog.addEventListener('close', () => hooks.preview(null));
     this.dialog.append(h('div', { class: 'bar' }, h('h1', { id: 'settings-title' }, 'Настройки'), close), h('div', { class: 'split' }, nav, this.pane));
   }
 
@@ -70,6 +79,7 @@ export class SettingsDialog {
 
   private async show(section: Section): Promise<void> {
     this.section = section;
+    this.hooks.preview(section);
     SECTIONS.forEach((s, i) => { this.tabs[i].setAttribute('aria-selected', String(s.id === section)); this.tabs[i].tabIndex = s.id === section ? 0 : -1; });
     this.pane.setAttribute('aria-labelledby', `tab-${section}`);
     this.draw(await brain.settings());
@@ -226,8 +236,39 @@ export class SettingsDialog {
     const speedField = field('Чувствительность камеры', speed, 'Скорость поворота, приближения и полёта.');
     shown.htmlFor.add(speed.id);
     speedField.querySelector('label')!.append(' ', shown);
-    return [h('section', {}, h('h2', {}, 'Камера'), speedField), h('section', {}, h('h2', {}, 'Галактика'),
-      field('Качество', select, 'Если компьютер шумит или картинка дёргается, поставьте экономное.'),
-      h('p', { class: 'soft' }, 'Чтобы убрать анимацию, включите «Уменьшить движение» в настройках системы.'))];
+    const look = this.hooks.look();
+    const choice = <K extends keyof Look>(key: K, title: string, list: readonly { id: Look[K]; title: string }[]) => h('fieldset', { class: 'looks' }, h('legend', {}, title),
+      ...list.map((x) => h('label', {}, h('input', { type: 'radio', name: key, value: x.id, checked: look[key] === x.id, on: { change: () => this.hooks.setLook({ [key]: x.id } as Partial<Look>) } }), glyph(x.id), h('span', {}, x.title))));
+    const ships = h('input', { type: 'checkbox', checked: this.hooks.ships(), on: { change: () => this.hooks.setShips(ships.checked) } });
+    return [
+      h('p', { class: 'lead' }, 'Галактика за окном меняется сразу.'),
+      h('section', {}, choice('shape', 'Форма', SHAPES), choice('center', 'Центр', CENTERS)),
+      h('section', {}, h('h2', {}, 'Агенты'), h('label', { class: 'check' }, ships, 'Показывать работающих агентов кораблями'),
+        h('p', { class: 'soft' }, 'Корабль летит к заметкам, которые читает агент. Субагент отделяется от того, кто его создал.')),
+      h('section', {}, h('h2', {}, 'Движение и качество'), speedField, field('Качество', select, 'Если компьютер шумит или картинка дёргается, поставьте экономное.'),
+        h('p', { class: 'soft' }, 'Чтобы убрать анимацию, включите «Уменьшить движение» в настройках системы.')),
+    ];
   }
+}
+
+/** Схематичный значок формы или центра: по названию «магнетар» выбирать трудно. */
+const GLYPHS: Record<string, string> = {
+  spiral: 'M16 16c3-3 7 0 5 4s-9 3-10-2 4-10 10-9 9 7 7 12M16 16c-3 3-7 0-5-4s9-3 10 2-4 10-10 9-9-7-7-12',
+  barred: 'M10 20 22 12M22 12c4 2 5 8 0 12M10 20c-4-2-5-8 0-12',
+  elliptical: 'M4 16a12 7 0 1 0 24 0 12 7 0 1 0-24 0M10 16a6 3 0 1 0 12 0 6 3 0 1 0-12 0',
+  ring: 'M4 16a12 9 0 1 0 24 0 12 9 0 1 0-24 0M14 16a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  irregular: 'M7 11h.1M12 8h.1M11 14h.1M17 12h.1M15 18h.1M21 17h.1M22 10h.1M9 20h.1M19 23h.1M25 20h.1',
+  clusters: 'M8 9h.1M10 12h.1M7 13h.1M22 8h.1M24 11h.1M21 12h.1M14 22h.1M17 24h.1M18 20h.1M16 16h.1',
+  hole: 'M3 16c5-5 21-5 26 0-5 5-21 5-26 0M11 16a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
+  quasar: 'M16 3v26M5 18c5-4 17-4 22 0-5 4-17 4-22 0',
+  pulsar: 'M13 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0M18 13l7-9M14 19l-7 9',
+  magnetar: 'M13 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 13c-1-9-12-8-12 3s11 12 12 3M16 13c1-9 12-8 12 3s-11 12-12 3',
+  white: 'M12 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M16 4v5M16 23v5M4 16h5M23 16h5M7.5 7.5l3.5 3.5M21 21l3.5 3.5M24.5 7.5 21 11M11 21l-3.5 3.5',
+  giant: 'M5 16a11 11 0 1 0 22 0 11 11 0 1 0-22 0M10 13c3-3 9 3 12 0M10 19c3-3 9 3 12 0',
+};
+function glyph(id: string): SVGSVGElement {
+  const svg = icon('orbit');
+  svg.setAttribute('viewBox', '0 0 32 32');
+  svg.querySelector('path')!.setAttribute('d', GLYPHS[id] ?? '');
+  return svg;
 }

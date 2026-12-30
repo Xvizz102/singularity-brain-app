@@ -33,7 +33,7 @@ const ICONS = {
   chat: 'M5 5h14v11h-8l-4 3.5V16H5z',
   down: 'M6 9l6 6 6-6',
   send: 'M12 19V5M6 11l6-6 6 6',
-  stop: 'M8 8h8v8H8z',
+  stop: 'M7 7h10v10H7z',
   copy: 'M9 9h10v10H9zM5 15V5h10',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   trash: 'M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7',
@@ -133,8 +133,8 @@ export const agentsCount = (n: number): string => plural(n, 'агент', 'аг�
 export const STATES: Record<AgentState, string> = {
   idle: 'Свободен', working: 'Работает', needs_you: 'Ждёт вас', done: 'Готово', failed: 'Ошибка', stopped: 'Остановлен',
 };
-/** Цвет агента один и тот же в списке, в чате и у корабля в галактике. */
-const HUES = ['#7cc7ff', '#ffb86b', '#8ff0b0', '#ff94c8', '#c5a3ff', '#ffe27a', '#74e6dc', '#ff9d8a', '#a6b8ff', '#c9ec7a'];
+/** Цвет агента один и тот же в списке, в чате и у корабля. Зелёного, красного и янтарного тут нет: они заняты состояниями. */
+const HUES = ['#7cc7ff', '#ff94c8', '#c5a3ff', '#74e6dc', '#a6b8ff', '#f0a3ff', '#ffc2a1'];
 export function agentColor(id: string): string {
   let n = 0;
   for (const c of id) n = (n * 31 + c.charCodeAt(0)) >>> 0;

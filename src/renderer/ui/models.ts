@@ -1,3 +1,4 @@
+import type { Effort, ModelRef } from '../../shared/agents';
 import type { ErrorKind, KeyedProvider, ProviderId } from '../../shared/types';
 import { $, brain, h, icon } from './dom';
 
@@ -38,25 +39,27 @@ export function explain(kind: ErrorKind | undefined, provider: ProviderId, messa
 
 type Loaded = Awaited<ReturnType<typeof brain.models>>;
 
-/** Выбор провайдера и модели: кнопка под полем ввода и окно над ней. */
+export const EFFORTS: { id: Effort | ''; title: string }[] = [
+  { id: '', title: 'Обычное' }, { id: 'low', title: 'Низкое' }, { id: 'medium', title: 'Среднее' }, { id: 'high', title: 'Высокое' },
+];
+/** Подпись модели: провайдер, название и усилие, если его меняли. */
+export function modelText(ref: ModelRef): Node[] {
+  const effort = EFFORTS.find((e) => e.id && e.id === ref.effort)?.title.toLowerCase();
+  return [h('b', {}, providerName(ref.provider)), document.createTextNode(` ${ref.model ? modelName(ref.provider, ref.model) : 'выберите модель'}${effort ? `, усилие ${effort}` : ''}`)];
+}
+export const shortModel = (ref: ModelRef): string => (ref.provider === 'claude-code' && ref.model === 'default' ? 'Claude Code' : modelName(ref.provider, ref.model) || 'модель не выбрана');
+
+/** Окно выбора провайдера, модели и усилия. Одно на всё приложение: открывается у той кнопки, которая его позвала. */
 export class ModelPicker {
-  provider: ProviderId;
-  private shown: ProviderId;
+  private shown: ProviderId = 'claude-code';
   private cache = new Map<ProviderId, Loaded>();
   private box = $('model-picker');
-  private button = $('model-button');
+  private current: ModelRef;
+  private pick: (ref: ModelRef) => void = () => {};
+  private back: HTMLElement | null = null;
 
   constructor(private openSettings: () => void) {
-    const stored = localStorage.getItem('provider') as ProviderId | null;
-    this.provider = PROVIDERS.some((p) => p.id === stored) ? stored! : 'claude-code';
-    this.shown = this.provider;
-    this.box.addEventListener('beforetoggle', (e) => {
-      if ((e as ToggleEvent).newState !== 'open') return;
-      const at = this.button.getBoundingClientRect();
-      this.box.style.right = `${Math.max(innerWidth - at.left - 520, 16)}px`;
-      this.box.style.bottom = `${innerHeight - at.top + 8}px`;
-      this.show(this.provider);
-    });
+    this.current = this.preferred;
     this.box.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       const column = (e.target as HTMLElement).closest('.providers, .models');
@@ -66,21 +69,31 @@ export class ModelPicker {
       e.preventDefault();
       next?.focus();
     });
-    this.label();
   }
 
-  get model(): string {
-    return localStorage.getItem(`model:${this.provider}`) ?? (this.provider === 'claude-code' ? 'default' : '');
+  /** Модель для новых проектов: последняя, которую человек выбрал сам. */
+  get preferred(): ModelRef {
+    const provider = (PROVIDERS.find((p) => p.id === localStorage.getItem('provider')) ?? PROVIDERS[0]).id;
+    return { provider, model: localStorage.getItem(`model:${provider}`) ?? (provider === 'claude-code' ? 'default' : '') };
+  }
+  remember(ref: ModelRef): void {
+    localStorage.setItem('provider', ref.provider);
+    if (ref.model) localStorage.setItem(`model:${ref.provider}`, ref.model);
   }
 
-  choose(provider: ProviderId, model: string): void {
-    this.provider = provider;
-    localStorage.setItem('provider', provider);
-    if (model) localStorage.setItem(`model:${provider}`, model);
-    this.label();
+  /** В модальном окне поповер должен лежать внутри него, иначе он недоступен. */
+  open(anchor: HTMLElement, current: ModelRef, pick: (ref: ModelRef) => void, back: HTMLElement = anchor): void {
+    this.current = { ...current };
+    this.pick = pick;
+    this.back = back;
+    (anchor.closest('dialog') ?? document.body).append(this.box);
+    const at = anchor.getBoundingClientRect(), width = Math.min(520, innerWidth - 32), height = Math.min(440, innerHeight * 0.66);
+    this.box.style.left = `${Math.min(Math.max(at.left, 16), innerWidth - width - 16)}px`;
+    this.box.style.top = `${at.top > height + 16 ? at.top - height - 8 : Math.max(16, Math.min(at.bottom + 8, innerHeight - height - 16))}px`;
+    this.show(current.provider);
+    this.box.showPopover();
+    this.box.querySelector<HTMLElement>('[aria-pressed=true]')?.focus();
   }
-
-  open(): void { this.box.showPopover(); }
 
   async load(provider: ProviderId, fresh = false): Promise<Loaded> {
     if (fresh) this.cache.delete(provider);
@@ -93,10 +106,12 @@ export class ModelPicker {
   /** Ключ сменился: старый список мог быть от другого аккаунта. */
   forget(provider: ProviderId): void { this.cache.delete(provider); }
 
-  private label(): void {
-    const model = this.model;
-    this.button.replaceChildren(h('span', {}, h('b', {}, providerName(this.provider)), ' ', model ? modelName(this.provider, model) : 'выберите модель'), icon('down'));
-    this.button.title = 'Сменить модель';
+  private choose(ref: ModelRef, close: boolean): void {
+    this.current = ref;
+    this.pick(ref);
+    if (!close) return;
+    this.box.hidePopover();
+    this.back?.focus();
   }
 
   private show(provider: ProviderId, fresh = false): void {
@@ -124,11 +139,20 @@ export class ModelPicker {
   }
 
   private list(pane: HTMLElement, provider: ProviderId, models: string[]): void {
-    const current = localStorage.getItem(`model:${provider}`) ?? (provider === 'claude-code' ? 'default' : '');
     const rows = h('div', { class: 'rows' });
-    const pick = (model: string) => { this.choose(provider, model); this.box.hidePopover(); $('input').focus(); };
-    const row = (model: string, text: string) => h('button', { type: 'button', 'aria-pressed': String(provider === this.provider && model === current), on: { click: () => pick(model) } }, h('span', {}, text), icon('check'));
+    const pick = (model: string) => this.choose({ provider, model, ...(this.current.effort && { effort: this.current.effort }) }, true);
+    const row = (model: string, text: string) => h('button', { type: 'button', 'aria-pressed': String(provider === this.current.provider && model === this.current.model), on: { click: () => pick(model) } }, h('span', {}, text), icon('check'));
     const filter = h('input', { type: 'text', placeholder: 'Например, opus', autocomplete: 'off', spellcheck: false, id: 'model-filter' });
+    const efforts = h('div', { class: 'segments', role: 'group', 'aria-label': 'Усилие' });
+    const drawEfforts = () => efforts.replaceChildren(...EFFORTS.map((e) => h('button', {
+      type: 'button', 'aria-pressed': String((this.current.effort ?? '') === e.id), on: { click: () => {
+        const { effort: _old, ...ref } = this.current;
+        this.choose(e.id ? { ...ref, effort: e.id } : ref, false);
+        drawEfforts();
+        efforts.querySelector<HTMLElement>('[aria-pressed=true]')?.focus();
+      } },
+    }, e.title)));
+    drawEfforts();
     const draw = () => {
       const q = filter.value.trim(), found = models.filter((m) => `${m} ${modelName(provider, m)}`.toLowerCase().includes(q.toLowerCase()));
       rows.replaceChildren(...found.map((m) => row(m, modelName(provider, m))));
@@ -139,7 +163,8 @@ export class ModelPicker {
     filter.addEventListener('input', draw);
     filter.addEventListener('keydown', (e) => { if (e.key === 'Enter') rows.querySelector('button')?.click(); });
     draw();
-    pane.replaceChildren(h('label', { htmlFor: 'model-filter' }, 'Найти или вписать модель'), filter, rows);
+    pane.replaceChildren(h('label', { htmlFor: 'model-filter' }, 'Найти или вписать модель'), filter, rows,
+      ...(provider === this.current.provider ? [h('div', { class: 'effort' }, h('span', {}, 'Усилие'), efforts)] : []));
     rows.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
   }
 }
