@@ -63,15 +63,22 @@ export function claudeCodeProvider(): Provider {
           JSON.stringify({ mcpServers: { singularity: { type: 'http', url: mcp.url, headers: { Authorization: `Bearer ${mcp.token}` } } } }),
           { mode: 0o600 },
         );
+        // Инструкции и память проекта могут не поместиться в командную строку Windows.
+        const systemPath = join(dir, 'system.txt');
+        writeFileSync(systemPath, o.system, { mode: 0o600 });
         const args = [
           '-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
           '--tools', '', '--strict-mcp-config', '--mcp-config', configPath,
           '--allowedTools', 'mcp__singularity', '--no-session-persistence',
-          '--append-system-prompt', o.system,
+          '--append-system-prompt-file', systemPath,
+          ...(o.effort ? ['--effort', o.effort] : []),
           ...(o.model && o.model !== 'default' ? ['--model', o.model] : []),
         ];
         await new Promise<void>((resolve, reject) => {
-          const child = spawn(bin, args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], signal: o.signal, windowsHide: true });
+          const child = spawn(bin, args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], signal: o.signal, windowsHide: true,
+            // Инструмент может ждать, пока человек ответит в диалоге.
+            env: { ...process.env, MCP_TOOL_TIMEOUT: '3600000' },
+          });
           let stderr = '';
           let failure: string | undefined;
           let finished = false;
@@ -83,6 +90,8 @@ export function claudeCodeProvider(): Provider {
               o.onText(event.event.delta.text);
             } else if (event.type === 'result') {
               finished = true;
+              const u = event.usage;
+              if (u) o.onUsage?.({ input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens ?? 0 });
               if (event.is_error) failure = String(event.result ?? event.subtype);
             }
           });
