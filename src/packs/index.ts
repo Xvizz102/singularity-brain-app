@@ -21,7 +21,7 @@ export async function offerRollback(d: PacksDeps): Promise<void> {
   }
 }
 
-export type PacksHost = Pick<PacksDeps, 'projectDir' | 'mayInstall' | 'tainted' | 'confirm' | 'emit' | 'complete'> & { dataDir: string; handle: Handle };
+export type PacksHost = Pick<PacksDeps, 'projectDir' | 'mayWrite' | 'tainted' | 'confirm' | 'emit' | 'complete'> & { dataDir: string; handle: Handle };
 
 /** Единственная точка подключения: регистрирует IPC и отдаёт набор инструментов исполнителю. */
 export function setupPacks({ dataDir, handle, ...host }: PacksHost): ToolPack {
