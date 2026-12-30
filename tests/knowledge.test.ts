@@ -13,7 +13,7 @@ describe('поставка', () => {
 
   it('укладывается в пределы и индексы совпадают с папками', () => {
     expect(checkTree(loaded)).toEqual([]);
-    expect(loaded.skills).toHaveLength(5);
+    expect(loaded.skills).toHaveLength(17);
   });
 
   it('только на английском', () => {
