@@ -11,7 +11,8 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE = 'origin/main';
-const MODEL = 'claude-sonnet-5-6';
+// Без MEASURE_MODEL берётся модель `claude` по умолчанию.
+const MODEL = process.env.MEASURE_MODEL;
 const queries = JSON.parse(readFileSync(join(ROOT, 'scripts/measure-queries.json'), 'utf8'));
 
 async function loadBase(root) {
@@ -38,7 +39,7 @@ const variants = {
 };
 
 function tokens(text) {
-  const out = execFileSync('claude', ['-p', '--output-format', 'json', '--model', MODEL, '--tools', '', '--system-prompt', 'Answer: ok',
+  const out = execFileSync('claude', ['-p', '--output-format', 'json', ...(MODEL ? ['--model', MODEL] : []), '--tools', '', '--system-prompt', 'Answer: ok',
     '--strict-mcp-config', '--setting-sources', '', '--no-session-persistence'], { input: text, cwd: tmpdir(), maxBuffer: 1 << 26 });
   const u = JSON.parse(out).usage;
   return u.input_tokens + u.cache_creation_input_tokens + u.cache_read_input_tokens;
@@ -68,4 +69,4 @@ for (const [name, v] of Object.entries(variants)) {
   }
   rows.push(row);
 }
-console.log(JSON.stringify({ model: MODEL, queries: queries.length, rows }, null, 1));
+console.log(JSON.stringify({ model: MODEL ?? 'default', queries: queries.length, rows }, null, 1));
