@@ -1,0 +1,105 @@
+/**
+ * Claude через установленный Claude Code. Запускается неизменённый бинарник пользователя
+ * с его собственным входом: приложение не видит и не хранит учётные данные Claude.
+ * Условия: https://code.claude.com/docs/en/legal-and-compliance
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { startLocalMcp } from '../../mcp/local-http';
+import type { Provider, RunOptions } from '../types';
+
+export function findClaude(env = process.env, platform = process.platform): string | undefined {
+  if (env.SINGULARITY_CLAUDE_BIN) return env.SINGULARITY_CLAUDE_BIN;
+  const dirs = [...(env.PATH ?? '').split(delimiter), join(homedir(), '.local', 'bin'), '/usr/local/bin', '/opt/homebrew/bin'];
+  for (const dir of dirs.filter(Boolean)) {
+    // На Windows .cmd не запускается без shell, поэтому ищем настоящий exe.
+    const candidates = platform === 'win32'
+      ? [join(dir, 'claude.exe'), join(dir, 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe')]
+      : [join(dir, 'claude')];
+    const found = candidates.find((c) => existsSync(c));
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** Превращает историю в один запрос: сессии Claude Code на диске не сохраняются. */
+export function toPrompt(messages: RunOptions['messages']): string {
+  const last = messages.at(-1)!.content;
+  const earlier = messages.slice(0, -1);
+  if (!earlier.length) return last;
+  const history = earlier.map((m) => `${m.role === 'user' ? 'Человек' : 'Ассистент'}: ${m.content}`).join('\n\n');
+  return `Предыдущая переписка:\n${history.slice(-60_000)}\n\nНовое сообщение человека:\n${last}`;
+}
+
+export function claudeCodeProvider(): Provider {
+  return {
+    async listModels() {
+      if (!findClaude()) throw new Error('Claude Code не найден. Установите его и войдите командой claude.');
+      return ['default', 'fable', 'opus', 'sonnet', 'haiku'];
+    },
+    async run(o: RunOptions) {
+      const bin = findClaude();
+      if (!bin) throw new Error('Claude Code не найден. Установите его и войдите командой claude.');
+      let toolError: Error | undefined;
+      const mcp = await startLocalMcp({
+        specs: () => o.tools,
+        call: async (name, args) => {
+          try {
+            return { readIds: [], ...(await o.callTool(name, args)) };
+          } catch (e) {
+            toolError = e as Error;
+            return { text: 'Инструмент не сработал', readIds: [], isError: true };
+          }
+        },
+      });
+      const dir = mkdtempSync(join(tmpdir(), 'singularity-cc-'));
+      try {
+        const configPath = join(dir, 'mcp.json');
+        writeFileSync(
+          configPath,
+          JSON.stringify({ mcpServers: { singularity: { type: 'http', url: mcp.url, headers: { Authorization: `Bearer ${mcp.token}` } } } }),
+          { mode: 0o600 },
+        );
+        const args = [
+          '-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
+          '--tools', '', '--strict-mcp-config', '--mcp-config', configPath,
+          '--allowedTools', 'mcp__singularity', '--no-session-persistence',
+          '--append-system-prompt', o.system,
+          ...(o.model && o.model !== 'default' ? ['--model', o.model] : []),
+        ];
+        await new Promise<void>((resolve, reject) => {
+          const child = spawn(bin, args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], signal: o.signal, windowsHide: true });
+          let stderr = '';
+          let failure: string | undefined;
+          let finished = false;
+          child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-2000); });
+          createInterface({ input: child.stdout }).on('line', (line) => {
+            let event: any;
+            try { event = JSON.parse(line); } catch { return; }
+            if (event.type === 'stream_event' && event.event?.type === 'content_block_delta' && event.event.delta?.type === 'text_delta') {
+              o.onText(event.event.delta.text);
+            } else if (event.type === 'result') {
+              finished = true;
+              if (event.is_error) failure = String(event.result ?? event.subtype);
+            }
+          });
+          child.on('error', reject);
+          child.on('close', (code) => {
+            if (failure) reject(new Error(`Claude Code: ${failure.slice(0, 500)}`));
+            else if (!finished) reject(new Error(`Claude Code завершился с кодом ${code}. ${stderr.trim().slice(-500)}`));
+            else resolve();
+          });
+          child.stdin.on('error', () => {});
+          child.stdin.end(toPrompt(o.messages));
+        });
+        if (toolError) throw toolError;
+      } finally {
+        mcp.close();
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  };
+}
