@@ -1,4 +1,4 @@
-import type { GalaxyEvents, GalaxyHandle, Graph, Insets } from './types';
+import type { GalaxyEvents, GalaxyHandle, Graph, Insets, Look } from './types';
 
 /** Список вместо сцены, когда 3D недоступно: база остаётся рабочей. Интерфейс тот же, что у mountGalaxy. */
 export function mountList(el: HTMLElement, graph: Graph, on: GalaxyEvents, insets: Insets): GalaxyHandle {
@@ -7,6 +7,8 @@ export function mountList(el: HTMLElement, graph: Graph, on: GalaxyEvents, inset
   el.append(root);
   const items = new Map<string, HTMLButtonElement>();
   let count = 0;
+  // Выбор помнится, хотя рисовать нечего: меню показывает его честно.
+  let look: Look = { shape: 'spiral', center: 'hole' };
 
   const setGraph = (g: Graph) => {
     items.clear();
@@ -44,6 +46,11 @@ export function mountList(el: HTMLElement, graph: Graph, on: GalaxyEvents, inset
     setCameraMode: () => {},
     getCameraMode: () => 'orbit',
     setCameraSpeed: () => {},
+    setLook: (next) => { look = { ...look, ...next }; },
+    getLook: () => look,
+    setAgents: () => {},
+    agentRead: () => {},
+    focusAgent: () => {},
     setGraph,
     setInsets,
     dispose: () => root.remove(),

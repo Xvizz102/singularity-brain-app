@@ -1,4 +1,5 @@
 import type { Api } from '../../preload';
+import type { AgentState } from '../../shared/agents';
 import type { NoteKind } from '../../shared/types';
 
 declare global { interface Window { brain: Api } }
@@ -49,6 +50,20 @@ const ICONS = {
   target: 'M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12M12 3v5M12 16v5M3 12h5M16 12h5',
   film: 'M4 6h16v12H4zM10 9.5v5l4.5-2.5z',
   refresh: 'M19 12a7 7 0 1 1-2-5l2 2M19 4.5V9h-4.5',
+  more: 'M6 12h.01M12 12h.01M18 12h.01',
+  right: 'M9 6l6 6-6 6',
+  back: 'M19 12H5M11 6l-6 6 6 6',
+  side: 'M4 5h16v14H4zM9.5 5v14',
+  tree: 'M6 4.5v11a3 3 0 0 0 3 3h3M6 9h6M14 6.5h5v5h-5zM14 16h5v5h-5z',
+  diff: 'M7 4v8M3 8h8M13 18h8M18 5 6 20',
+  terminal: 'M4 5h16v14H4zM7.5 9.5l3 2.5-3 2.5M13 15h3.5',
+  sliders: 'M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4',
+  spark: 'M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z',
+  edit: 'M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5zM13.5 7l3.5 3.5',
+  undo: 'M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',
+  play: 'M8 5.5v13l10.5-6.5z',
+  clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4.5l3 2',
+  ship: 'M20 4c-6 0-10 3-12 8l4 4c5-2 8-6 8-12M8 12l-4 1 3-5 3-.5M12 16l-1 4 5-3 .5-3M5 19l2-2',
   alert: 'M12 4 3 19.5h18zM12 10v4.5M12 17v.5',
 } as const;
 export type IconName = keyof typeof ICONS;
@@ -111,3 +126,50 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return `${n} ${form === 'one' ? one : form === 'few' ? few : many}`;
 }
 export const notesCount = (n: number): string => plural(n, 'заметка', 'заметки', 'заметок');
+
+export const agentsCount = (n: number): string => plural(n, 'агент', 'агента', 'агентов');
+
+// --- Агенты ---
+export const STATES: Record<AgentState, string> = {
+  idle: 'Свободен', working: 'Работает', needs_you: 'Ждёт вас', done: 'Готово', failed: 'Ошибка', stopped: 'Остановлен',
+};
+/** Цвет агента один и тот же в списке, в чате и у корабля в галактике. */
+const HUES = ['#7cc7ff', '#ffb86b', '#8ff0b0', '#ff94c8', '#c5a3ff', '#ffe27a', '#74e6dc', '#ff9d8a', '#a6b8ff', '#c9ec7a'];
+export function agentColor(id: string): string {
+  let n = 0;
+  for (const c of id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return HUES[n % HUES.length];
+}
+/** Знак состояния: форма говорит, что происходит, цвет ядра говорит, чей это агент. */
+export function stateMark(agent: { id: string; state: AgentState }, fresh = false): HTMLElement {
+  const mark = h('span', { class: `mark ${agent.state}${fresh ? ' fresh' : ''}`, title: STATES[agent.state] },
+    agent.state === 'done' ? icon('check') : agent.state === 'failed' ? icon('cross') : h('i'));
+  mark.style.setProperty('--c', agentColor(agent.id));
+  return mark;
+}
+
+/** 1 240 000 токенов читаются хуже, чем 1,2 млн. */
+export function tokens(n: number): string {
+  if (n < 1000) return String(n);
+  const [value, unit] = n < 999_500 ? [n / 1000, 'тыс.'] : [n / 1e6, 'млн'];
+  return `${value.toLocaleString('ru', { maximumFractionDigits: value < 10 ? 1 : 0 })} ${unit}`;
+}
+export function elapsed(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return s < 60 ? `${s} с` : s < 3600 ? `${Math.floor(s / 60)} мин` : `${Math.floor(s / 3600)} ч ${Math.floor((s % 3600) / 60)} мин`;
+}
+const time = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' }), day = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short' });
+/** Сегодня: время, раньше: число и месяц. */
+export const when = (at: number): string => (new Date(at).toDateString() === new Date().toDateString() ? time : day).format(at);
+export const whenFull = (at: number): string => `${day.format(at)}, ${time.format(at)}`;
+
+/** Кнопка с иконкой и текстом. */
+export const act = (name: IconName, text: string, run: () => void, cls = ''): HTMLButtonElement =>
+  h('button', { type: 'button', class: `act ${cls}`, on: { click: run } }, icon(name), text);
+export function iconButton(name: IconName, text: string, run: (e: MouseEvent) => void, key = ''): HTMLButtonElement {
+  const button = h('button', { type: 'button', class: 'icon', on: { click: run } });
+  label(button, name, text, key);
+  return button;
+}
+/** Текст ошибки из главного процесса без служебной обёртки Electron. */
+export const errorText = (e: unknown): string => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');

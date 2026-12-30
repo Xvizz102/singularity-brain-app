@@ -1,5 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { Chat, ChatEvent, ErrorKind, Graph, KeyedProvider, McpServerConfig, Note, NoteKind, ProviderId, UpdateState } from '../shared/types';
+import type { AgentEvent } from '../shared/agents';
+import { AGENT_EVENT, type AgentChannels } from '../shared/ipc';
+import { KNOWLEDGE_EVENT, type KnowledgeChannels, type KnowledgeEvent } from '../shared/knowledge-ipc';
+import type { ErrorKind, Graph, KeyedProvider, McpServerConfig, Note, NoteKind, ProviderId, UpdateState } from '../shared/types';
 
 export interface Settings {
   keys: Record<KeyedProvider, boolean>;
@@ -12,18 +15,50 @@ export interface Settings {
 const invoke = <T>(channel: string, input?: unknown): Promise<T> => ipcRenderer.invoke(channel, input);
 const on = <T>(channel: string, listener: (value: T) => void) => { ipcRenderer.on(channel, (_e, value: T) => listener(value)); };
 
+/** Каналы с общими типами. Страница получает только перечисленные здесь функции, а не доступ к любому каналу. */
+type Channels = AgentChannels & KnowledgeChannels;
+const typed = <K extends keyof Channels>(channel: K) => (...input: Channels[K]['input'] extends undefined ? [] : [Channels[K]['input']]) =>
+  invoke<Channels[K]['output']>(channel, input[0]);
+
 const api = {
+  projects: typed('project:list'),
+  createProject: typed('project:create'),
+  updateProject: typed('project:update'),
+  deleteProject: typed('project:delete'),
+  chooseFolder: typed('project:chooseFolder'),
+  agents: typed('agent:list'),
+  openAgent: typed('agent:open'),
+  newThread: typed('agent:newThread'),
+  sendTo: typed('agent:send'),
+  setModel: typed('agent:setModel'),
+  resumeAgent: typed('agent:resume'),
+  stopAgent: typed('agent:stop'),
+  stopAll: (projectId?: string) => invoke<void>('agent:stopAll', projectId),
+  deleteAgent: typed('agent:delete'),
+  edits: typed('edit:list'),
+  revertEdit: typed('edit:revert'),
+  onAgent: (listener: (event: AgentEvent) => void) => on(AGENT_EVENT, listener),
+  noteDoc: typed('note:doc'),
+  noteCategories: typed('note:categories'),
+  saveNote: typed('note:save'),
+  createNote: typed('note:create'),
+  removeNote: typed('note:remove'),
+  resetNote: typed('note:reset'),
+  removedNotes: typed('note:removed'),
+  noteVersions: typed('note:versions'),
+  noteVersion: typed('note:version'),
+  restoreNote: typed('note:restore'),
+  translateNote: typed('note:translate'),
+  cancelTranslate: typed('note:translateCancel'),
+  proposals: typed('proposal:list'),
+  acceptProposal: typed('proposal:accept'),
+  rejectProposal: typed('proposal:reject'),
+  onKnowledge: (listener: (event: KnowledgeEvent) => void) => on(KNOWLEDGE_EVENT, listener),
   graph: () => invoke<{ graph: Graph; errors: string[] }>('graph:get'),
   reload: () => invoke<{ graph: Graph; errors: string[] }>('graph:reload'),
   chooseKnowledge: (builtIn: boolean) => invoke<{ graph: Graph; errors: string[]; knowledgeDir?: string } | null>('knowledge:choose', builtIn),
   note: (id: string) => invoke<Note | null>('note:get', id),
   search: (query: string) => invoke<{ id: string; title: string; category: string; kind: NoteKind; snippet: string }[]>('note:search', query),
-  chats: () => invoke<{ id: string; title: string; updatedAt: number }[]>('chat:list'),
-  newChat: () => invoke<Chat>('chat:new'),
-  openChat: (id: string) => invoke<Chat | null>('chat:open', id),
-  deleteChat: (id: string) => invoke<void>('chat:delete', id),
-  send: (request: { chatId: string; text: string; provider: ProviderId; model: string }) => invoke<void>('chat:send', request),
-  stop: (chatId: string) => invoke<void>('chat:stop', chatId),
   models: (provider: ProviderId) => invoke<{ models: string[]; error?: string; kind?: ErrorKind }>('models:list', provider),
   settings: () => invoke<Settings>('settings:get'),
   setKey: (provider: KeyedProvider, key: string) => invoke<Settings>('settings:key', { provider, key }),
@@ -37,7 +72,6 @@ const api = {
   setAutoUpdate: (value: boolean) => invoke<UpdateState>('update:auto', value),
   installUpdate: () => invoke<void>('update:install'),
   onUpdate: (listener: (state: UpdateState) => void) => on('update:state', listener),
-  onChat: (listener: (event: ChatEvent) => void) => on('chat:event', listener),
   onRead: (listener: (ids: string[]) => void) => on('graph:read', listener),
 };
 

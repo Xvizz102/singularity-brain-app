@@ -10,10 +10,21 @@ export type Insets = { left: number; right: number; top: number; bottom: number 
  */
 export type CameraMode = 'orbit' | 'free' | 'follow' | 'cinema';
 
+/** Форма галактики. Названия для меню лежат в SHAPES. */
+export type Shape = 'spiral' | 'barred' | 'elliptical' | 'ring' | 'irregular' | 'clusters';
+/** Что стоит в центре. Названия для меню лежат в CENTERS. */
+export type Center = 'hole' | 'quasar' | 'pulsar' | 'magnetar' | 'white' | 'giant';
+
+export type Look = { shape: Shape; center: Center };
+/** Работающий агент: в сцене это корабль. parentId указывает, от кого он отделился. */
+export type SceneAgent = { id: string; parentId?: string; title: string; color?: string; state: 'working' | 'needs_you' | 'done' };
+
 export type GalaxyEvents = {
   select(id: string | null): void;
   /** Режим сменила сама сцена. На setCameraMode не приходит. */
   camera?(mode: CameraMode): void;
+  /** Клик по кораблю агента. */
+  agent?(id: string): void;
 };
 
 export type Quality = 'high' | 'medium' | 'lite';
@@ -30,6 +41,10 @@ export type GalaxyOptions = {
   cameraSpeed?: number;
   /** Пролёт при запуске, по умолчанию включён. Любое действие его пропускает. */
   intro?: boolean;
+  /** По умолчанию spiral. */
+  shape?: Shape;
+  /** По умолчанию hole. */
+  center?: Center;
   /** Подпись количества под названием категории. */
   formatCount?: (n: number) => string;
 };
@@ -48,6 +63,15 @@ export type GalaxyHandle = {
   setCameraMode(mode: CameraMode): void;
   getCameraMode(): CameraMode;
   setCameraSpeed(k: number): void;
+  /** Меняет форму и центр на ходу, можно передать одно поле. Выбор и подсветка сохраняются, неизвестное значение пропускается. */
+  setLook(look: Partial<Look>): void;
+  getLook(): Look;
+  /** Полный список агентов: новый отделяется от родителя или вылетает из центра, пропавший гаснет. Пустой список убирает корабли. */
+  setAgents(agents: SceneAgent[]): void;
+  /** Корабль по очереди облетает заметки, на каждой вспышка. Длинную очередь сцена сжимает. */
+  agentRead(id: string, noteIds: string[]): void;
+  /** Камера держит корабль, null отпускает. */
+  focusAgent(id: string | null): void;
   setGraph(g: Graph): void;
   /** Видимая часть окна: в неё вписывается общий вид и в её середину летит камера. */
   setInsets(insets: Insets): void;

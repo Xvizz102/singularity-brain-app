@@ -13,6 +13,7 @@ import { COMPACT, fitHome, type Fit } from './fit';
 import type { CameraMode, GalaxyEvents, GalaxyHandle, GalaxyOptions, Graph, Insets, Quality } from './types';
 
 export type * from './types';
+export * from './variants';
 
 /** Радиус горизонта в единицах сцены. */
 const RS = 3.2;
@@ -838,6 +839,7 @@ export function mountGalaxy(el: HTMLElement, graph: Graph, on: GalaxyEvents, opt
     read,
     setCameraMode(mode) { setMode(mode, false); },
     getCameraMode: () => rig.mode,
+    setLook: () => {}, getLook: () => ({ shape: 'spiral', center: 'hole' }), setAgents: () => {}, agentRead: () => {}, focusAgent: () => {},
     setCameraSpeed(k) { rig.sensitivity = Math.min(Math.max(k || 1, 0.1), 5); },
     setGraph,
     setInsets(next) { insets = next; reframe(); },
