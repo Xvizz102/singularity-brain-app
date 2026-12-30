@@ -1,4 +1,5 @@
 import type { Id, Project } from '../../shared/agents';
+import type { PackEvent } from '../../shared/packs';
 import type { Change, World } from '../world';
 import type { GalaxyHandle } from '../galaxy/types';
 import { $, h, icon, type IconName } from './dom';
@@ -34,6 +35,8 @@ export interface Screen {
   change?(change: Change): void;
   /** Проект сменился: экран проекта рисует новый. */
   switched?(): void;
+  /** Скиллы, наборы или ход установки. */
+  pack?(event: PackEvent): void;
   /** false: человек решил остаться, несохранённое не теряем. */
   leave?(): boolean;
 }
@@ -75,6 +78,7 @@ export class Views {
     this.changed(view);
     return true;
   }
+  pack(event: PackEvent): void { this.screen?.pack?.(event); }
   switched(): void { this.screen?.switched?.(); this.tabs(); }
 
   private tabs(): void {

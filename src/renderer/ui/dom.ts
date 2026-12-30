@@ -171,5 +171,9 @@ export function iconButton(name: IconName, text: string, run: (e: MouseEvent) =>
   label(button, name, text, key);
   return button;
 }
-/** Текст ошибки из главного процесса без служебной обёртки Electron. */
-export const errorText = (e: unknown): string => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
+/** Текст ошибки из главного процесса: без обёртки Electron, а ошибки проверки полей без JSON. */
+export function errorText(e: unknown): string {
+  const text = String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
+  if (!text.startsWith('[')) return text;
+  try { return (JSON.parse(text) as { message: string }[]).map((x) => x.message).join('. '); } catch { return text; }
+}

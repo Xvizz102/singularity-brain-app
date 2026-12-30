@@ -10,7 +10,7 @@ import { $, act, agentColor, brain, h, icon, notesCount, shortcut } from './ui/d
 import { ModelPicker } from './ui/models';
 import { renderNote } from './ui/note';
 import { indexNotes } from './ui/notes';
-import { notesScreen } from './ui/editor';
+import { baseChanged, notesScreen } from './ui/editor';
 import { type Command, Palette } from './ui/palette';
 import { Panels } from './ui/panels';
 import { pluginsScreen } from './ui/plugins';
@@ -283,14 +283,20 @@ world.on((change) => {
   const waiting = world.waiting().length;
   document.title = waiting ? `(${waiting}) Singularity Brain` : 'Singularity Brain';
 });
+const countSkills = () => brain.skills().then(({ skills }) => context.badges({ skills: skills.filter((s) => s.pending || s.state === 'draft').length }), () => {});
 brain.onAgent((e) => {
   world.apply(e);
   if (e.type === 'read') onRead(e.ids, e.agentId);
 });
 brain.onRead((ids) => onRead(ids));
+brain.onPack((e) => {
+  views.pack(e);
+  if (e.type === 'changed' && e.what === 'skills') void countSkills();
+});
 brain.onKnowledge(async (e) => {
   context.badges({ proposals: e.proposals });
   setBase(await brain.graph());
+  baseChanged();
 });
 
 // --- Быстрый переход ---
@@ -381,6 +387,6 @@ const last = world.agents.get(localStorage.getItem('agent') ?? '');
 if (last && !world.project(last.projectId)?.archived) await openAgent(last.id);
 else settle();
 void brain.proposals().then((list) => context.badges({ proposals: list.length }), () => {});
-void brain.skills().then(({ skills }) => context.badges({ skills: skills.filter((s) => s.pending || s.state === 'draft').length }), () => {});
+void countSkills();
 if (localStorage.getItem('welcomed') !== 'yes') await welcome(picker, baseInfo());
 $('input').focus();

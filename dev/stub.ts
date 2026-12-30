@@ -203,6 +203,7 @@ const api: Api = {
   createNote: async ({ ru, en, category, kind, tags = [], links = [], sources = [] }) => { const id = `own-${notes.size}`; notes.set(id, { id, title: ru.title, category, kind, tags, links, sources, body: ru.body, ru }); docs.set(id, { id, category, kind, tags, links, sources, ru, en: en ?? { title: '', body: '' }, stale: !en, origin: 'own', baseChanged: false }); changed([id]); return doc(id)!; },
   removeNote: async (id) => { notes.delete(id); changed([id]); },
   resetNote: async (id) => { docs.delete(id); changed([id]); return doc(id)!; },
+  changedNotes: async () => (mode === 'empty' ? [] : [...docs.values()].filter((d) => d.origin !== 'builtin').map((d) => ({ id: d.id, title: d.ru.title, origin: d.origin as 'edited' | 'own', stale: d.stale, baseChanged: d.baseChanged, at: now - HOUR }))),
   removedNotes: async () => (mode === 'empty' ? [] : [{ id: 'old-rule', title: 'Не ставь иконки без подписей' }]),
   noteVersions: async (id) => (versions.get(id) ?? []).map(({ versionId, at, title, action }) => ({ versionId, at, title, action })),
   noteVersion: async ({ id, versionId }) => copy(versions.get(id)!.find((v) => v.versionId === versionId)!),

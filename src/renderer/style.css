@@ -147,7 +147,25 @@ kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; font:
 .pairs { display: grid; grid-template-columns: max-content minmax(0, 380px); gap: 8px 16px; align-items: center; }
 .big { font-size: 26px; margin-right: 6px; } .meter { height: 6px; border-radius: 3px; background: var(--raise-2); overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); } .meter .hot { background: var(--warn); }
 .spend { list-style: none; padding: 0; display: grid; gap: 6px; } .spend button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 2px 0; min-height: 30px; border: 0; background: none; text-align: left; font-size: 14px; } .spend span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .spend .meter { height: 3px; } .spend small { color: var(--soft); }
-@container (max-width: 560px) { .head, .filters, .sheet { padding-left: 16px; padding-right: 16px; } .pairs { grid-template-columns: 1fr; gap: 4px; } .pairs button { margin-bottom: 8px; } .edits, .agents { padding-left: 8px; padding-right: 8px; } .agent { --step: calc(var(--level) * 16px); } .hunk .no { display: none; } .cost small { display: none; } }
+/* Строки списков, карточки и правка */
+.sheet.wide > section { max-width: 940px; }
+.lines { list-style: none; padding: 0; } .lines li { display: flex; align-items: center; gap: 8px; padding: 2px 0; } .lines li + li { border-top: 1px solid rgba(196, 178, 255, .1); } .lines .tag { flex: none; }
+.line { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; padding: 9px 8px; border: 0; background: none; text-align: left; } button.line:hover { background: var(--raise); } button.line:active { scale: none; }
+.line > svg { margin-top: 2px; color: var(--accent); } .line span { min-width: 0; } .line b, .line small { display: block; overflow-wrap: anywhere; } .line b { font-weight: 600; } .line small { color: var(--soft); font-size: 13.5px; }
+.sheet .ask, .inset { margin-left: 0; margin-right: 0; max-width: 940px; } .ask > .spin { margin: 0; } .ask > .spin + p { flex: 1; }
+.lang-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.versions .soft { margin-top: 4px; }
+.state.warn { color: var(--warn); } .state .spin { display: inline-block; margin: 0 8px 0 0; vertical-align: -2px; }
+.foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 24px; border-top: 1px solid var(--line); } .foot > .row { margin-left: auto; } .foot > .state { flex: 1 1 200px; }
+.finder { display: flex; flex-wrap: wrap; gap: 8px; } .finder input { flex: 1 1 260px; min-width: 0; min-height: 40px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 10px; background: rgba(7, 4, 15, .6); } .finder :is(select, button) { min-height: 40px; }
+.cards { list-style: none; padding: 0; } .card { display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); } .card > input { margin-top: 2px; } .card > div { flex: 1; min-width: 0; display: grid; gap: 6px; overflow-wrap: anywhere; } .card .row { margin-top: 2px; }
+h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+.compare { position: sticky; top: 0; z-index: 1; background: #2a2047; }
+.plain { list-style: none; padding: 0; display: grid; gap: 4px; } .plain.warn { color: var(--warn); }
+.versus { width: 100%; } .versus :is(td, th) { min-width: 170px; padding: 10px 16px 10px 0; font-weight: 400; white-space: normal; overflow-wrap: anywhere; } .versus thead th { font-size: 16px; font-weight: 650; } .versus tbody th, .versus thead td { min-width: 130px; color: var(--soft); } .versus .bad { color: var(--bad); }
+.sheet details { border-top: 1px solid var(--line); } .sheet details > summary { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; } .sheet details > .markdown { padding: 0 0 14px; } .fields > details { border: 0; }
+.sheet .pairs { align-items: start; grid-template-columns: max-content minmax(0, 1fr); }
+@container (max-width: 560px) { .sheet .pairs { grid-template-columns: 1fr; } .foot { padding: 10px 16px; } .head, .filters, .sheet { padding-left: 16px; padding-right: 16px; } .pairs { grid-template-columns: 1fr; gap: 4px; } .pairs button { margin-bottom: 8px; } .edits, .agents { padding-left: 8px; padding-right: 8px; } .agent { --step: calc(var(--level) * 16px); } .hunk .no { display: none; } .cost small { display: none; } }
 
 /* Быстрый переход */
 #palette { width: min(640px, calc(100vw - 48px)); max-height: min(560px, 78vh); margin: 9vh auto auto; border-radius: 18px; background: rgba(19, 11, 42, .97); } #palette[open] { display: flex; flex-direction: column; } #palette::backdrop { background: rgba(5, 2, 14, .35); }
