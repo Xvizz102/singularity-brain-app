@@ -1,0 +1,8 @@
+[
+  { "id": "site", "skill": "official/company-site", "task": "Make the home page (one HTML file) of the website for Northgate Accounting, a small accounting firm in Leeds that does bookkeeping and tax returns for small businesses. Phone 0113 496 0000." },
+  { "id": "landing", "skill": "commercial/landing-page", "task": "Make a landing page (one HTML file) so that independent dog walkers sign up for our scheduling app, PawPlan. It is free for up to 3 clients. People come from an Instagram ad." },
+  { "id": "game", "skill": "entertainment/game-first-five-minutes", "task": "Our mobile fishing game loses most new players in the first two minutes. Core loop: cast, reel, sell, upgrade the rod. Write the design of the first five minutes, ready for a developer to implement." },
+  { "id": "brief", "skill": "coordinator/write-task-brief", "task": "You are the coordinator. The user said: \"the checkout is annoying on phones, sort it out\". The project is a React web shop; checkout lives in src/checkout/. Write the message you will send to the worker agent." },
+  { "id": "split", "skill": "coordinator/split-and-review", "task": "You are the coordinator. The user asked: \"add CSV export to the reports page, translate the settings page into German, and find out why login sometimes takes 10 seconds\". State how you will split this between agents and how you will check each result." },
+  { "id": "clinic", "skill": "official/company-site", "task": "Write the contacts page and footer (one HTML file) for a private eye clinic, Lumen Eye Centre, at 14 Harbour Street, Bristol, open weekdays 8 to 18." }
+]

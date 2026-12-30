@@ -5,12 +5,13 @@ import { pathToFileURL } from 'node:url';
 
 mkdirSync('dist-mcp', { recursive: true });
 await build({
-  entryPoints: ['src/knowledge/load.ts'], outfile: 'dist-mcp/load.mjs', bundle: true, platform: 'node', format: 'esm',
+  entryPoints: ['src/knowledge/tree.ts'], outfile: 'dist-mcp/tree.mjs', bundle: true, platform: 'node', format: 'esm',
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
 });
-const { loadKnowledge } = await import(pathToFileURL(resolve('dist-mcp/load.mjs')));
-const dir = resolve(process.argv[2] ?? 'knowledge');
-const { notes, errors } = loadKnowledge(dir);
+const { loadTree, checkTree } = await import(pathToFileURL(resolve('dist-mcp/tree.mjs')));
+const tree = loadTree(resolve(process.argv[2] ?? 'knowledge'));
+const errors = checkTree(tree);
 for (const error of errors) console.error(error);
-console.log(`Заметок: ${notes.length}, ошибок: ${errors.length}`);
+for (const s of tree.skills) console.log(`${s.id}: ~${s.tokens} токенов`);
+console.log(`Скиллов: ${tree.skills.length}, ошибок: ${errors.length}`);
 process.exit(errors.length ? 1 : 0);

@@ -8,7 +8,7 @@ import { ScriptStore } from '../src/scripts/store';
 import { Toolbox, type ExternalTools } from '../src/tools/toolbox';
 
 const WORKER = join(import.meta.dirname, '../dist-mcp/sandbox-worker.mjs');
-const base = KnowledgeBase.load(join(import.meta.dirname, 'fixtures/knowledge'));
+const base = KnowledgeBase.load(join(import.meta.dirname, '../knowledge'));
 
 const host = (over: Partial<ScriptHost> = {}): ScriptHost => ({
   tools: { ext: ['send'] },
@@ -105,19 +105,17 @@ describe('инструменты модели', () => {
     base: () => base, store: new ScriptStore(mkdtempSync(join(tmpdir(), 's-'))), workerPath: WORKER, external, scripts: true, canSave, approve,
   });
 
-  it('brief за один запрос даёт правила, запреты и чек-лист', async () => {
-    const r = await toolbox().call('run_script', { name: 'brief', params: { task: 'отступы и контраст в форме' } });
-    expect(r.text).toContain('## Do');
-    expect(r.text).toContain("## Don't");
-    expect(r.text).toContain('## Checklist');
-    expect(r.readIds).toContain('spacing-scale');
+  it('brief за один запрос даёт запреты и проверку из нужного скилла', async () => {
+    const r = await toolbox().call('run_script', { name: 'brief', params: { task: 'website for a dental clinic company' } });
+    expect(r.text).toContain('## Do not');
+    expect(r.text).toContain('## Done when');
+    expect(r.readIds).toContain('official/company-site');
   });
 
-  it('brief работает и без подходящего чек-листа', async () => {
-    const r = await toolbox().call('run_script', { name: 'brief', params: { task: 'отступы' } });
+  it('brief без подходящего скилла отдаёт индекс', async () => {
+    const r = await toolbox().call('run_script', { name: 'brief', params: { task: 'zzz qqq' } });
     expect(r.isError).toBe(false);
-    expect(r.text).toContain('## Do');
-    expect(r.text).not.toContain('## Checklist');
+    expect(r.text).toContain('# Knowledge tree');
   });
 
   it('сохранённый скрипт тоже спрашивает человека', async () => {

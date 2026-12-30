@@ -8,7 +8,7 @@ import { McpHub, serverConfigSchema } from '../src/mcp/hub';
 import { startLocalMcp } from '../src/mcp/local-http';
 
 const SERVER = join(import.meta.dirname, '../dist-mcp/server.mjs');
-const FIXTURES = join(import.meta.dirname, 'fixtures/knowledge');
+const FIXTURES = join(import.meta.dirname, '../knowledge');
 
 async function connect(home: string) {
   const client = new Client({ name: 'test', version: '1' });
@@ -22,9 +22,9 @@ const names = async (c: Client) => (await c.listTools()).tools.map((t) => t.name
 describe('MCP-сервер', () => {
   it('по умолчанию отдаёт чтение и предложения на согласование', async () => {
     const client = await connect(mkdtempSync(join(tmpdir(), 'h-')));
-    expect(await names(client)).toEqual(['search_knowledge', 'get_note', 'list_categories', 'get_checklist', 'propose_note']);
-    const note = await client.callTool({ name: 'get_note', arguments: { id: 'spacing-scale' } });
-    expect(JSON.stringify(note.content)).toContain('Шкала отступов');
+    expect(await names(client)).toEqual(['route', 'read_skill', 'propose_skill']);
+    const note = await client.callTool({ name: 'read_skill', arguments: { id: 'official/company-site' } });
+    expect(JSON.stringify(note.content)).toContain('Company website');
     const denied = await client.callTool({ name: 'run_script', arguments: { code: 'return 1' } });
     expect(denied.isError).toBe(true);
     await client.close();
@@ -37,7 +37,7 @@ describe('MCP-сервер', () => {
     await client.connect(new StdioClientTransport({
       command: process.execPath, args: [SERVER], env: { ...getDefaultEnvironment(), SINGULARITY_HOME: home }, stderr: 'ignore',
     }));
-    const note = await client.callTool({ name: 'get_note', arguments: { id: 'spacing-scale' } });
+    const note = await client.callTool({ name: 'read_skill', arguments: { id: 'official/company-site' } });
     expect(note.isError).toBeFalsy();
     await client.close();
   });
@@ -49,16 +49,16 @@ describe('MCP-сервер', () => {
     const client = await connect(home);
     expect(await names(client)).toContain('run_script');
     expect(await names(client)).not.toContain('save_script');
-    const r = await client.callTool({ name: 'run_script', arguments: { name: 'brief', params: { task: 'отступы формы' } } });
-    expect(JSON.stringify(r.content)).toContain('## Do');
+    const r = await client.callTool({ name: 'run_script', arguments: { name: 'brief', params: { task: 'website for a clinic company' } } });
+    expect(JSON.stringify(r.content)).toContain('## Done when');
     await client.close();
   });
 
   it('подключается как внешний сервер (stdio) через хаб', async () => {
     const hub = new McpHub();
     await hub.connect({ name: 'kb', transport: 'stdio', command: process.execPath, args: [SERVER, '--knowledge', FIXTURES], allowed: [] });
-    expect(hub.specs().kb.map((s) => s.name)).toContain('get_note');
-    expect(hub.isAllowed('kb', 'get_note')).toBe(false);
+    expect(hub.specs().kb.map((s) => s.name)).toContain('read_skill');
+    expect(hub.isAllowed('kb', 'read_skill')).toBe(false);
     await hub.close();
   });
 

@@ -34,6 +34,8 @@ if (scripts) await Promise.all(config.mcpServers.map((s) => hub.connect(s)));
 const toolbox = new Toolbox({
   base: () => knowledge.refresh(),
   propose: (args) => knowledge.propose(args, 'mcp'),
+  // Ход внешнего агента серверу не виден: он мог сжать контекст и читает заново.
+  dedupe: false,
   store: new ScriptStore(scriptsDir()),
   workerPath: resolve(here, 'sandbox-worker.mjs'),
   external: hub,
