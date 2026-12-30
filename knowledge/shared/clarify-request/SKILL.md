@@ -1,15 +1,17 @@
 ---
-id: clarify-request
-name: Clarify a vague request
-description: Finds out what the person actually wants before anything is built, by asking a few questions with a proposed answer attached. Use when a request lacks the audience, the purpose, the success test or the main constraint.
+id: shared/clarify-request
+name: clarify-request
+description: Finds out what the person actually wants before anything is built, by asking a few questions with a proposed answer attached. Use when the request is unclear, when you are not sure what the user wants, or when audience, purpose or success test is missing.
 branch: shared
 inputs: [the request as written, project context]
-tokens: 911
+tokens: 1266
 sources:
   - https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/interview-me/SKILL.md
   - https://github.com/mattpocock/skills/blob/558baad362af1352fb24c7998d758ba15ed8d581/skills/productivity/grilling/SKILL.md
   - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming/SKILL.md
 ---
+
+# Clarify a vague request
 
 ## Use when / Do not use when
 Use when two reasonable readings of the request lead to different work. Do not use for a clear mechanical task (rename, typo, "run the tests"), when the person asked for speed, or when nobody can answer (scheduled run): then state your assumption and go on with the reversible part.
@@ -42,7 +44,6 @@ Not doing:    <what is left out>
 - If the answer is a buzzword ("modern", "scalable", "like everyone does it"), ask for one concrete example of good.
 - If there are two or three real approaches, show them with one trade-off each and name the one you recommend.
 - If a wrong guess is cheap to undo, do not ask: proceed and say what you assumed.
-
 - If the person describes a solution ("add a button that emails the report"), ask once what problem it solves. Keep their solution if it still fits.
 - If two goals pull apart (quick or thorough, simple or flexible), name the two and ask which wins.
 - If answers contradict each other, quote both and ask which holds. Do not pick silently.

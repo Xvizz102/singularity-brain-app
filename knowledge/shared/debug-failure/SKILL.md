@@ -1,14 +1,16 @@
 ---
-id: debug-failure
-name: Debug a failure to its root cause
+id: shared/debug-failure
+name: debug-failure
 description: Reproduces a bug, narrows it down and fixes the cause instead of the symptom. Use for any crash, failing test, wrong output, build error or slowdown, before proposing a fix.
 branch: shared
 inputs: [symptom, how to trigger it, access to code and logs]
-tokens: 860
+tokens: 1199
 sources:
   - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/systematic-debugging/SKILL.md
   - https://github.com/mattpocock/skills/blob/558baad362af1352fb24c7998d758ba15ed8d581/skills/engineering/diagnosing-bugs/SKILL.md
 ---
+
+# Debug a failure to its root cause
 
 ## Use when / Do not use when
 Use when something behaves differently from what was expected. Do not use it to add a feature, or to review code that is not failing (use `shared/review-code`).

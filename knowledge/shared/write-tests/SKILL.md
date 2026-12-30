@@ -1,14 +1,16 @@
 ---
-id: write-tests
-name: Write tests that can fail
+id: shared/write-tests
+name: write-tests
 description: Adds tests that prove a behaviour and break when it breaks, writing them before the code where possible. Use when implementing a feature, fixing a bug, or covering untested code.
 branch: shared
 inputs: [behaviour to prove, test runner of the project]
-tokens: 823
+tokens: 1145
 sources:
   - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md
   - https://github.com/google/eng-practices/blob/3bb3ec25b3b0199f4940b1aa75f0ac5c5753301c/review/reviewer/looking-for.md
 ---
+
+# Write tests that can fail
 
 ## Use when / Do not use when
 Use for behaviour that code must keep. Skip for throwaway prototypes, generated code and pure configuration. For finding why something fails, use `shared/debug-failure` first.
@@ -35,7 +37,6 @@ This file is enough.
 - Mock only what is slow, random or outside your control (network, clock, payment). Never the thing under test.
 - If the exact answer is unknown (ranking, maths), test a relation: sorting twice changes nothing, adding an item never lowers the total.
 - A test that sometimes fails is a bug: remove its dependence on time, order or shared state.
-
 - Choose the level by where the bug would live: pure logic gets a unit test; wiring between parts (database, files, IPC, HTTP) gets an integration test with the real thing in a temporary folder; only a few main user paths get end-to-end tests.
 - For a bug fix, the first test reproduces the report with the reporter's own values.
 - For errors, assert which error, not only that something threw: a typo throws too.

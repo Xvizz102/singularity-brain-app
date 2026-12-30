@@ -1,14 +1,16 @@
 ---
-id: research-question
-name: Research a question with sources
+id: shared/research-question
+name: research-question
 description: Answers a factual or technical question from primary sources and marks what could not be confirmed. Use when the answer depends on versions, prices, APIs, laws or anything that changes.
 branch: shared
 inputs: [question, what decision it serves, versions involved]
-tokens: 829
+tokens: 1155
 sources:
   - https://github.com/mattpocock/skills/blob/558baad362af1352fb24c7998d758ba15ed8d581/skills/engineering/research/SKILL.md
   - https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/source-driven-development/SKILL.md
 ---
+
+# Research a question with sources
 
 ## Use when / Do not use when
 Use when memory is not good enough. For facts inside the project, just read the code.
@@ -35,7 +37,6 @@ This file is enough.
 - Claim can be tested in a minute: run it. A run beats a page.
 - No network: say the answer is from memory and may be outdated.
 - Comparing options: same criteria for each, then one recommendation and what would change it.
-
 - Question about a library: read the version installed in the project, its types or source; it beats the website, which shows the newest release.
 - Price, limit or law: give the date you checked and the country or plan it applies to.
 - A number from an article: find the original study or table; numbers drift as they are retold.

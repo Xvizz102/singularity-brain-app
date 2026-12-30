@@ -1,14 +1,16 @@
 ---
-id: design-ui
-name: Design an interface screen
+id: shared/design-ui
+name: design-ui
 description: Designs and builds a screen that fits its subject, works with keyboard and phone, and does not look like a generic template. Use for any new or reworked page, panel or component.
 branch: shared
 inputs: [who uses the screen, their main job on it, existing styles]
-tokens: 883
+tokens: 1228
 sources:
   - https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design/SKILL.md
   - https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
 ---
+
+# Design an interface screen
 
 ## Use when / Do not use when
 Use for app screens and components. For a company site use `official/company-site`; for a selling page use `commercial/landing-page`.
@@ -38,7 +40,6 @@ This file is enough.
 - Over about 50 rows: virtualize the list.
 - Error text says what happened and what to do. Buttons name the result: "Save changes", not "Submit".
 - If the brief names a look, follow it even if it is a common one.
-
 - Forms: one column, label above the field, the right `type` so phones show the right keyboard, errors next to the field, focus on the first error, typed values kept after a failed submit.
 - Lists: decide sort order and what a row does when clicked.
 - Anything over 1 second shows progress; anything that saved says so.

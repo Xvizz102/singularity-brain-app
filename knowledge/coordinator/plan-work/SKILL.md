@@ -1,14 +1,16 @@
 ---
-id: plan-work
-name: Plan multi-step work
+id: coordinator/plan-work
+name: plan-work
 description: Turns a settled goal into an ordered plan of small, independently checkable tasks. Use when a job needs more than three steps or touches several files, before anyone starts changing things.
 branch: coordinator
 inputs: [goal, constraints, access to the project]
-tokens: 949
+tokens: 1317
 sources:
   - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans/SKILL.md
   - https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/planning-and-task-breakdown/SKILL.md
 ---
+
+# Plan multi-step work
 
 ## Use when / Do not use when
 Use for work with several dependent steps. Do not use it when the goal itself is unclear (use `shared/clarify-request`), or to word one task for one worker (use `coordinator/write-task-brief`). A one-file fix needs no plan.
@@ -36,7 +38,6 @@ This file is enough to write the plan.
 - If two tasks cannot be checked separately, merge them.
 - If the goal covers several independent subsystems, write one plan per subsystem.
 - If a decision cannot be undone (data format, public API, deleting data), stop and ask before planning past it.
-
 - If you do not know whether something is possible (a library, an API, a limit), make the first task a short trial that answers it, with the question written down and nothing else built.
 - If existing code gets in the way, add one preparing task that changes structure without changing behaviour, checked by the old tests.
 - If a task changes stored data, include how old data is read and how to go back.

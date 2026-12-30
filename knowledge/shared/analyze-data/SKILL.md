@@ -1,14 +1,16 @@
 ---
-id: analyze-data
-name: Analyze a dataset without fooling yourself
+id: shared/analyze-data
+name: analyze-data
 description: Profiles data, computes the answer and checks it for the usual traps. Use for spreadsheets, CSV files, query results, metrics and any claim made from numbers.
 branch: shared
 inputs: [question, data, what each row means]
-tokens: 803
+tokens: 1123
 sources:
   - https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/data/skills/explore-data/SKILL.md
   - https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/data/skills/validate-data/SKILL.md
 ---
+
+# Analyze a dataset without fooling yourself
 
 ## Use when / Do not use when
 Use when a conclusion rests on data. For choosing how to draw a chart, this file only covers honesty basics.
@@ -37,7 +39,6 @@ This file is enough.
 - Only surviving items in the data (current users): say who is missing.
 - Two things move together: say "linked", not "causes", unless there was a controlled test.
 - Fewer than about 30 items in a group: show the count and do not rank it.
-
 - A sudden jump or drop: check the pipeline first (new source, time zone, duplicate load, renamed category) before explaining it with behaviour.
 - Totals differ from another report: compare definitions, filters and period before assuming either is wrong.
 - Dates: fix the time zone and say which.

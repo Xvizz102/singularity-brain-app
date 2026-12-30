@@ -1,13 +1,15 @@
 ---
-id: verify-done
-name: Verify before saying it is done
+id: shared/verify-done
+name: verify-done
 description: Checks that each claim in a report is backed by fresh output. Use before saying anything works, passes, is fixed or is finished, including when another agent reports success.
 branch: shared
 inputs: [the original request, the changes made]
-tokens: 814
+tokens: 1135
 sources:
   - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/verification-before-completion/SKILL.md
 ---
+
+# Verify before saying it is done
 
 ## Use when / Do not use when
 Use right before reporting a result. To judge someone's code quality, use `shared/review-code`.
@@ -50,7 +52,7 @@ How to get proof by kind of work:
 
 ## Example
 ```
-Done:       export to PDF. Ran the app, exported "Кириллица.md", opened the file, text is correct.
+Done:       export to PDF. Ran the app, exported "Ünïcode notes.md", opened the file, text is correct.
 Done:       tests. `npm test`: 214 passed, 0 failed (after the last edit).
 Not done:   page numbers. The library needs a separate footer pass.
 Not checked: macOS. I only have Linux.

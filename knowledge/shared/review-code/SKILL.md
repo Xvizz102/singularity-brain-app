@@ -1,14 +1,16 @@
 ---
-id: review-code
-name: Review a code change
+id: shared/review-code
+name: review-code
 description: Reads a diff and reports real defects first, each with where it is, how it fails and how to fix it. Use before merging, or when asked to check someone's code.
 branch: shared
 inputs: [diff, what the change is meant to do, access to the repository]
-tokens: 817
+tokens: 1135
 sources:
   - https://github.com/google/eng-practices/tree/3bb3ec25b3b0199f4940b1aa75f0ac5c5753301c/review/reviewer
   - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/receiving-code-review/SKILL.md
 ---
+
+# Review a code change
 
 ## Use when / Do not use when
 Use for a change someone wants to merge. For a dedicated hunt for attack paths, use `shared/security-review`. For a failure you must fix, use `shared/debug-failure`.
@@ -35,7 +37,6 @@ This file is enough.
 - If you cannot understand a piece, say so and ask for clearer code, not for an explanation in the thread.
 - If the diff is too big to read with care (roughly over 1000 lines), ask to split it.
 - When you receive a review: check each point against the code, fix what is right, answer with a reason what is wrong. Ask about unclear items before fixing any, because they may be linked.
-
 - Ask of each new branch: what happens if this runs twice, at once, or stops halfway.
 - New abstraction, option or layer with one user: suggest removing it until a second user exists.
 - Deleted code or tests: find what relied on them.

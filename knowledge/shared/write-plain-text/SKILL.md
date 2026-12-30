@@ -1,13 +1,15 @@
 ---
-id: write-plain-text
-name: Write text that sounds like a person
+id: shared/write-plain-text
+name: write-plain-text
 description: Writes or edits prose so it is direct and keeps every fact, without the habits of machine writing. Use for emails, posts, announcements, product copy, and any text a person will read.
 branch: shared
 inputs: [reader, purpose, facts or draft, language]
-tokens: 820
+tokens: 1145
 sources:
   - https://github.com/blader/humanizer/blob/4440bf266fc1958ed52729e830c0c9139f6dbfc3/SKILL.md
 ---
+
+# Write text that sounds like a person
 
 ## Use when / Do not use when
 Use for messages and copy. For a long structured document use `shared/write-document` and then this for polish.

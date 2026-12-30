@@ -1,13 +1,15 @@
 ---
-id: write-document
-name: Write a document a reader can use
+id: shared/write-document
+name: write-document
 description: Produces a proposal, spec, decision record or guide that a reader without your context can act on. Use when asked for a written document rather than a short message.
 branch: shared
 inputs: [reader, what they should decide or do, raw material, template if any]
-tokens: 804
+tokens: 1120
 sources:
   - https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/doc-coauthoring/SKILL.md
 ---
+
+# Write a document a reader can use
 
 ## Use when / Do not use when
 Use for documents that are kept or passed around. For a short message use `shared/write-plain-text`.
@@ -32,7 +34,6 @@ This file is enough.
 - Reader performs steps: numbered steps with the expected result of each.
 - Something is unknown: write "open question", who can answer and by when.
 - Changing an existing document: edit the affected parts, do not rewrite the whole.
-
 - Guide: state what the reader has before starting and how they know it worked; add the three failures people actually hit.
 - Spec: goals, non-goals, behaviour including errors and empty cases, how it is accepted.
 - Report on an incident: what happened with times, impact, cause, fix, what stops a repeat. No blame on people.

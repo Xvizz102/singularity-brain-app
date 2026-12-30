@@ -1,13 +1,15 @@
 ---
-id: security-review
-name: Review code for security holes
+id: shared/security-review
+name: security-review
 description: Traces untrusted input to dangerous operations and reports only what can actually be exploited. Use for login, permissions, uploads, user input, secrets, new dependencies, or features that call an AI model.
 branch: shared
 inputs: [code or diff, who the users are, what is worth stealing]
-tokens: 852
+tokens: 1187
 sources:
   - https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/security-and-hardening/SKILL.md
 ---
+
+# Review code for security holes
 
 ## Use when / Do not use when
 Use for defensive review of code you are allowed to work on. General quality review is `shared/review-code`.
