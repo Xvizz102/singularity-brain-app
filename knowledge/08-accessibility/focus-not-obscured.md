@@ -1,6 +1,6 @@
 ---
 id: focus-not-obscured
-title: "Фокус не спрятан под шапкой"
+title: "Focus not hidden under a header"
 category: 08-accessibility
 kind: do
 tags: ["a11y", "keyboard"]
@@ -8,17 +8,17 @@ links: ["focus-visible"]
 sources: ["https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum"]
 ---
 
-## Правило
-Элемент в фокусе не перекрыт целиком липкими панелями.
+## Rule
+A focused element is not entirely covered by sticky panels.
 
-## Почему
+## Why
 WCAG 2.4.11.
 
-## Хорошо
-`scroll-padding-top` равен высоте шапки.
+## Good
+`scroll-padding-top` equals the header height.
 
-## Плохо
-Фокус уезжает под cookie-баннер.
+## Bad
+Focus slides under a cookie banner.
 
-## Как проверить
-Tab по странице с открытым баннером.
+## How to check
+Tab through the page with the banner open.

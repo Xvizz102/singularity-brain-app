@@ -1,6 +1,6 @@
 ---
 id: ref-game-shop
-title: "Эталон: игровой магазин"
+title: "Reference: game shop"
 category: 20-game-monetization
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-loot-odds", "game-no-fake-timers", "game-restore-purchases", "game
 sources: []
 ---
 
-## Структура сверху вниз
-Баланс, товары (значок, что даёт, цена), шансы сундука прямо на карточке, «Восстановить покупки», «Закрыть».
+## Structure, top to bottom
+Balance, items (icon, what it gives, price), chest odds right on the card, "Restore purchases", "Close".
 
-## Размеры и отступы
-Сетка `minmax(10rem,1fr)`, gap 12px.
+## Sizes and spacing
+Grid `minmax(10rem,1fr)`, gap 12px.
 
-## Шрифты
-Цена 20px tabular.
+## Fonts
+Price 20px tabular.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Не хватает валюты: сказать сколько и где взять. Покупка идёт: «Покупаем…». Отказ: валюта не списана.
+## States
+Not enough currency: say how much and where to get it. Purchase in progress: "Buying…". Declined: currency not charged.
 
-## Телефон и компьютер
-375: одна-две колонки. 1440: до четырёх.
+## Phone and desktop
+375: one or two columns. 1440: up to four.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -64,8 +63,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Шансы видны до покупки и дают 100%.
+## How to check
+Odds are visible before purchase and add up to 100%.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

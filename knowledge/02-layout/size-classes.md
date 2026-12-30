@@ -1,6 +1,6 @@
 ---
 id: size-classes
-title: "Раскладка по классу ширины окна"
+title: "Lay out by window width class"
 category: 02-layout
 kind: do
 tags: ["layout", "responsive"]
@@ -8,17 +8,17 @@ links: ["breakpoints", "reflow-320"]
 sources: ["https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes"]
 ---
 
-## Правило
-Решай по ширине окна, а не по модели устройства: compact до 600dp, medium 600-840dp, expanded от 840dp.
+## Rule
+Decide by window width, not device model: compact up to 600dp, medium 600-840dp, expanded from 840dp.
 
-## Почему
-Окно меняется на лету: split screen, складные телефоны.
+## Why
+The window changes on the fly: split screen, foldables.
 
-## Хорошо
-В compact нижняя навигация, в expanded боковая.
+## Good
+Bottom navigation in compact, side navigation in expanded.
 
-## Плохо
-`if (isTablet)` по названию устройства.
+## Bad
+`if (isTablet)` by device name.
 
-## Как проверить
-Растяни окно от узкого к широкому и смотри, переключается ли раскладка.
+## How to check
+Stretch the window from narrow to wide and watch whether the layout switches.

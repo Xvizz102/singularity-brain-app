@@ -1,6 +1,6 @@
 ---
 id: agent-context-file
-title: "Короткий CLAUDE.md"
+title: "Short CLAUDE.md"
 category: 13-agent
 kind: do
 tags: ["agent", "docs"]
@@ -8,17 +8,17 @@ links: ["agent-follow-conventions"]
 sources: ["https://code.claude.com/docs/en/best-practices"]
 ---
 
-## Правило
-Только то, чего не понять из кода: команды, ловушки; меньше 200 строк.
+## Rule
+Only what cannot be understood from the code: commands, pitfalls; under 200 lines.
 
-## Почему
-Длинный файл перестают соблюдать.
+## Why
+A long file stops being followed.
 
-## Хорошо
-«Тесты: `make t`. Не трогать `gen/`».
+## Good
+"Tests: `make t`. Do not touch `gen/`".
 
-## Плохо
-Пересказ всей структуры папок.
+## Bad
+A retelling of the whole folder structure.
 
-## Как проверить
-Для каждой строки: понял бы агент это сам.
+## How to check
+For every line: would the agent figure this out itself.

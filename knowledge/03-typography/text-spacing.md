@@ -1,6 +1,6 @@
 ---
 id: text-spacing
-title: "Выдерживай пользовательские интервалы"
+title: "Withstand user text spacing"
 category: 03-typography
 kind: do
 tags: ["typography", "a11y"]
@@ -8,17 +8,17 @@ links: ["line-height", "no-fixed-height-text"]
 sources: ["https://www.w3.org/TR/WCAG22/#text-spacing"]
 ---
 
-## Правило
-Без потерь при line-height 1.5, абзацном отступе 2em, letter-spacing 0.12em, word-spacing 0.16em.
+## Rule
+No loss at line-height 1.5, paragraph indent 2em, letter-spacing 0.12em, word-spacing 0.16em.
 
-## Почему
-Это WCAG 1.4.12.
+## Why
+This is WCAG 1.4.12.
 
-## Хорошо
-Высота кнопки растёт вместе с текстом.
+## Good
+Button height grows with the text.
 
-## Плохо
-Обрезанные подписи в контейнере с `overflow:hidden`.
+## Bad
+Clipped labels in a container with `overflow:hidden`.
 
-## Как проверить
-Примени bookmarklet text spacing и пролистай экраны.
+## How to check
+Apply a text spacing bookmarklet and page through the screens.

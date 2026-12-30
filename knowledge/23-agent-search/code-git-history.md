@@ -1,6 +1,6 @@
 ---
 id: code-git-history
-title: "Когда и зачем: история git"
+title: "When and why: git history"
 category: 23-agent-search
 kind: do
 tags: ["search", "code", "git"]
@@ -8,17 +8,17 @@ links: ["code-find-by-error", "agent-root-cause"]
 sources: ["https://git-scm.com/book/en/v2/Git-Tools-Searching", "https://git-scm.com/docs/git-log", "https://git-scm.com/docs/git-blame"]
 ---
 
-## Правило
-`git log -S'строка'` где менялось число вхождений, `-G'regex'` где менялись строки, `-L:функция:файл` история функции, `git blame -L 10,20 файл`.
+## Rule
+`git log -S'строка'` where the occurrence count changed, `-G'regex'` where lines changed, `-L:функция:файл` function history, `git blame -L 10,20 файл`.
 
-## Почему
-Причина часто записана в коммите.
+## Why
+The reason is often written in the commit.
 
-## Хорошо
+## Good
 `git log -S'categories.json' --oneline`.
 
-## Плохо
-Переписать странную строку, не узнав, почему она такая.
+## Bad
+Rewriting a strange line without learning why it is that way.
 
-## Как проверить
-Назван коммит, который её добавил.
+## How to check
+The commit that added it is named.

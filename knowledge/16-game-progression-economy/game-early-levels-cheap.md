@@ -1,6 +1,6 @@
 ---
 id: game-early-levels-cheap
-title: "Первые уровни дешёвые"
+title: "First levels are cheap"
 category: 16-game-progression-economy
 kind: do
 tags: ["games", "progression"]
@@ -8,17 +8,17 @@ links: ["game-progression-needed", "ftue-under-5-min"]
 sources: ["https://create.roblox.com/docs/production/game-design/onboarding"]
 ---
 
-## Правило
-Низкие пороги опыта в начале, значения в конфиге.
+## Rule
+Low experience thresholds at the start, values in config.
 
-## Почему
-Ранний успех удерживает, конфиг позволяет править без релиза.
+## Why
+Early success retains, config allows edits without a release.
 
-## Хорошо
-Второй уровень через минуту.
+## Good
+Second level after a minute.
 
-## Плохо
-Первый уровень через час.
+## Bad
+First level after an hour.
 
-## Как проверить
-Таблица порогов вынесена из кода.
+## How to check
+The threshold table is moved out of code.

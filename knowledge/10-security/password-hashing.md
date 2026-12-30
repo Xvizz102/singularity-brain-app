@@ -1,6 +1,6 @@
 ---
 id: password-hashing
-title: "Пароли через Argon2id"
+title: "Hash passwords with Argon2id"
 category: 10-security
 kind: do
 tags: ["security", "auth"]
@@ -8,17 +8,17 @@ links: ["auth-password-rules"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"]
 ---
 
-## Правило
-Минимум m=19456 (19 MiB), t=2, p=1; не SHA-256.
+## Rule
+Minimum m=19456 (19 MiB), t=2, p=1; not SHA-256.
 
-## Почему
-Быстрые хэши перебираются.
+## Why
+Fast hashes get brute-forced.
 
-## Хорошо
-`argon2id` с этими параметрами.
+## Good
+`argon2id` with these parameters.
 
-## Плохо
+## Bad
 `sha256(password)`.
 
-## Как проверить
-Префикс хэша `$argon2id$` и параметры.
+## How to check
+Hash prefix `$argon2id$` and the parameters.

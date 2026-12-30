@@ -1,6 +1,6 @@
 ---
 id: no-glow-glass
-title: "Не навешивай свечение и стекло"
+title: "Do not pile on glow and glass"
 category: 04-color
 kind: dont
 tags: ["color", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["no-purple-gradient", "text-contrast"]
 sources: []
 ---
 
-## Правило
-Blur, neon-тени и glassmorphism только там, где несут смысл.
+## Rule
+Blur, neon shadows and glassmorphism only where they carry meaning.
 
-## Почему
-Они съедают контраст и производительность.
+## Why
+They eat contrast and performance.
 
-## Хорошо
-Одна тень для поднятого меню.
+## Good
+One shadow for a raised menu.
 
-## Плохо
-Каждая карточка светится и размывает фон.
+## Bad
+Every card glows and blurs the background.
 
-## Как проверить
-Отключи эффекты: если стало понятнее, не возвращай.
+## How to check
+Turn the effects off: if it got clearer, do not bring them back.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

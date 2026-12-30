@@ -1,94 +1,117 @@
 {
   "01-start": {
-    "title": "С чего начать",
+    "title": "Getting started",
+    "titleRu": "С чего начать",
     "color": "#4fd1ff"
   },
   "02-layout": {
-    "title": "Композиция",
+    "title": "Layout",
+    "titleRu": "Композиция",
     "color": "#ffb454"
   },
   "03-typography": {
-    "title": "Типографика",
+    "title": "Typography",
+    "titleRu": "Типографика",
     "color": "#7ee787"
   },
   "04-color": {
-    "title": "Цвет",
+    "title": "Color",
+    "titleRu": "Цвет",
     "color": "#ff7b9c"
   },
   "05-components": {
-    "title": "Компоненты и состояния",
+    "title": "Components and states",
+    "titleRu": "Компоненты и состояния",
     "color": "#c9a2ff"
   },
   "06-motion": {
-    "title": "Анимация",
+    "title": "Motion",
+    "titleRu": "Анимация",
     "color": "#ffe066"
   },
   "07-ux-copy": {
-    "title": "Тексты интерфейса",
+    "title": "Interface copy",
+    "titleRu": "Тексты интерфейса",
     "color": "#3ee6c4"
   },
   "08-accessibility": {
-    "title": "Доступность",
+    "title": "Accessibility",
+    "titleRu": "Доступность",
     "color": "#ff8f5e"
   },
   "09-architecture": {
-    "title": "Архитектура кода",
+    "title": "Code architecture",
+    "titleRu": "Архитектура кода",
     "color": "#8fb4ff"
   },
   "10-security": {
-    "title": "Безопасность",
+    "title": "Security",
+    "titleRu": "Безопасность",
     "color": "#ff6b6b"
   },
   "11-performance": {
-    "title": "Производительность",
+    "title": "Performance",
+    "titleRu": "Производительность",
     "color": "#b5f36b"
   },
   "12-testing": {
-    "title": "Тестирование",
+    "title": "Testing",
+    "titleRu": "Тестирование",
     "color": "#ff9df0"
   },
   "13-agent": {
-    "title": "Как агенту работать с задачей",
+    "title": "How an agent works on a task",
+    "titleRu": "Как агенту работать с задачей",
     "color": "#f2f2f7"
   },
   "14-game-first-minutes": {
-    "title": "Игры: первые пять минут",
+    "title": "Games: first five minutes",
+    "titleRu": "Игры: первые пять минут",
     "color": "#5ce1e6"
   },
   "15-game-core-loop": {
-    "title": "Игры: основной цикл",
+    "title": "Games: core loop",
+    "titleRu": "Игры: основной цикл",
     "color": "#ffc857"
   },
   "16-game-progression-economy": {
-    "title": "Игры: прогрессия и экономика",
+    "title": "Games: progression and economy",
+    "titleRu": "Игры: прогрессия и экономика",
     "color": "#98f5a0"
   },
   "17-game-art": {
-    "title": "Игры: вид мира и ассеты",
+    "title": "Games: world look and assets",
+    "titleRu": "Игры: вид мира и ассеты",
     "color": "#ff85b3"
   },
   "18-game-mobile-controls": {
-    "title": "Игры: мобильное управление",
+    "title": "Games: mobile controls",
+    "titleRu": "Игры: мобильное управление",
     "color": "#b3a1ff"
   },
   "19-game-retention-social": {
-    "title": "Игры: удержание и социальное",
+    "title": "Games: retention and social",
+    "titleRu": "Игры: удержание и социальное",
     "color": "#f4f06a"
   },
   "20-game-monetization": {
-    "title": "Игры: честная монетизация",
+    "title": "Games: fair monetization",
+    "titleRu": "Игры: честная монетизация",
     "color": "#66d9a8"
   },
   "21-game-store-page": {
-    "title": "Игры: страница в магазине",
+    "title": "Games: store page",
+    "titleRu": "Игры: страница в магазине",
     "color": "#ffa07a"
   },
   "22-game-launch-updates": {
-    "title": "Игры: запуск и обновления",
+    "title": "Games: launch and updates",
+    "titleRu": "Игры: запуск и обновления",
     "color": "#a8c7ff"
   },
   "23-agent-search": {
-    "title": "Как агенту искать",
+    "title": "How an agent searches",
+    "titleRu": "Как агенту искать",
     "color": "#d4ff5e"
   }
 }

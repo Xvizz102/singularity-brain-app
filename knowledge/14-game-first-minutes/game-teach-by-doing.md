@@ -1,6 +1,6 @@
 ---
 id: game-teach-by-doing
-title: "Учи действием"
+title: "Teach by doing"
 category: 14-game-first-minutes
 kind: do
 tags: ["games", "onboarding"]
@@ -8,17 +8,17 @@ links: ["game-no-wall-of-text"]
 sources: ["https://gameaccessibilityguidelines.com/basic/", "https://create.roblox.com/docs/production/game-design/onboarding"]
 ---
 
-## Правило
-Обучение интерактивное: показал, игрок сделал, получил отклик.
+## Rule
+The tutorial is interactive: show, the player does it, gets feedback.
 
-## Почему
-Прочитанное забывается, сделанное нет.
+## Why
+What is read is forgotten, what is done is not.
 
-## Хорошо
-Подсветка кнопки прыжка перед ямой.
+## Good
+The jump button highlights before a pit.
 
-## Плохо
-Три страницы правил до старта.
+## Bad
+Three pages of rules before the start.
 
-## Как проверить
-Тестер без подсказок повторяет приём на следующем уровне.
+## How to check
+The tester repeats the technique on the next level without hints.

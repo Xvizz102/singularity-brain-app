@@ -1,6 +1,6 @@
 ---
 id: agent-fresh-reviewer
-title: "Ревью свежим взглядом"
+title: "Review with fresh eyes"
 category: 13-agent
 kind: do
 tags: ["agent", "review"]
@@ -8,17 +8,17 @@ links: ["agent-self-review"]
 sources: ["https://code.claude.com/docs/en/best-practices"]
 ---
 
-## Правило
-Для важного: отдельная сессия без истории, которой задано искать дефекты, а не стиль.
+## Rule
+For important work: a separate session without history, tasked to find defects, not style.
 
-## Почему
-Автор не видит свои допущения.
+## Why
+The author does not see their own assumptions.
 
-## Хорошо
-Ревьюер читает только дифф и требования.
+## Good
+The reviewer reads only the diff and the requirements.
 
-## Плохо
-Тот же контекст сам себя хвалит.
+## Bad
+The same context praises itself.
 
-## Как проверить
-Замечания проверены, а не приняты вслепую.
+## How to check
+Comments are verified, not accepted blindly.

@@ -1,6 +1,6 @@
 ---
 id: cls-reserve-space
-title: "Резервируй место"
+title: "Reserve space"
 category: 11-performance
 kind: do
 tags: ["performance", "layout"]
@@ -8,17 +8,17 @@ links: ["cls-01", "font-loading"]
 sources: ["https://web.dev/articles/optimize-cls", "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img"]
 ---
 
-## Правило
-`width`/`height` или `aspect-ratio` картинкам, `min-height` встраиваемым блокам.
+## Rule
+`width`/`height` or `aspect-ratio` for images, `min-height` for embedded blocks.
 
-## Почему
-Иначе контент уезжает после загрузки.
+## Why
+Otherwise content moves after loading.
 
-## Хорошо
+## Good
 `<img width="800" height="450">`.
 
-## Плохо
-`img` без размеров.
+## Bad
+`img` without dimensions.
 
-## Как проверить
-Медленная сеть, смотри прыжки.
+## How to check
+Slow network, watch for jumps.

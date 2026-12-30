@@ -1,6 +1,6 @@
 ---
 id: copy-localizable
-title: "Строки без склейки"
+title: "Strings without concatenation"
 category: 07-ux-copy
 kind: do
 tags: ["copy", "i18n"]
@@ -8,20 +8,20 @@ links: ["long-strings"]
 sources: []
 ---
 
-## Правило
-Фразы целиком в ресурсах, числа и даты через `Intl`.
+## Rule
+Whole phrases in resources, numbers and dates via `Intl`.
 
-## Почему
-Порядок слов и множественное число в языках разные.
+## Why
+Word order and plurals differ between languages.
 
-## Хорошо
+## Good
 `new Intl.PluralRules('ru')`.
 
-## Плохо
+## Bad
 `"Удалено " + n + " файл(ов)"`.
 
-## Как проверить
-Подставь 1, 2, 5, 21.
+## How to check
+Plug in 1, 2, 5, 21.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

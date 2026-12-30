@@ -1,6 +1,6 @@
 ---
 id: checklist-game-first-minutes
-title: "Чек-лист: Игры: первые пять минут"
+title: "Checklist: Games: first five minutes"
 category: 14-game-first-minutes
 kind: checklist
 tags: ["checklist"]
@@ -8,12 +8,12 @@ links: ["ftue-under-5-min", "game-play-before-menus", "game-teach-by-doing", "ga
 sources: []
 ---
 
-- [ ] **Обучение в пределах 5 минут** (`ftue-under-5-min`): Засеки время нового тестера до первой награды.
-- [ ] **В игру без лабиринта меню** (`game-play-before-menus`): Посчитай тапы от запуска до управления: цель не больше 2.
-- [ ] **Учи действием** (`game-teach-by-doing`): Тестер без подсказок повторяет приём на следующем уровне.
-- [ ] **Без простыней текста** (`game-no-wall-of-text`): Нет подсказки длиннее двух строк, и она не исчезает сама.
-- [ ] **Закончи вступление приятным моментом** (`game-joy-moment`): Спроси тестера, что он хочет сделать дальше.
-- [ ] **Разрешения в момент нужды** (`game-late-permissions`): Чистая установка: на старте ноль запросов.
-- [ ] **Играбельно не позже чем через 30 минут** (`game-quick-first-download`): Замерь установку на медленном Wi-Fi.
-- [ ] **Эталон: первый запуск игры** (`ref-game-first-launch`): От запуска до управления один тап, системных запросов ноль.
-- [ ] **Эталон: экран награды** (`ref-game-reward`): Двойной тап не выдаёт награду дважды.
+- [ ] **Onboarding within 5 minutes** (`ftue-under-5-min`): Time a new tester up to the first reward.
+- [ ] **Into the game without a menu maze** (`game-play-before-menus`): Count taps from launch to control: target no more than 2.
+- [ ] **Teach by doing** (`game-teach-by-doing`): The tester repeats the technique on the next level without hints.
+- [ ] **No walls of text** (`game-no-wall-of-text`): No hint longer than two lines, and it does not disappear by itself.
+- [ ] **End the intro on a pleasant moment** (`game-joy-moment`): Ask the tester what they want to do next.
+- [ ] **Permissions at the moment of need** (`game-late-permissions`): Clean install: zero requests at startup.
+- [ ] **Playable within 30 minutes** (`game-quick-first-download`): Measure installation on slow Wi-Fi.
+- [ ] **Reference: game first launch** (`ref-game-first-launch`): One tap from launch to control, zero system requests.
+- [ ] **Reference: reward screen** (`ref-game-reward`): A double tap does not grant the reward twice.

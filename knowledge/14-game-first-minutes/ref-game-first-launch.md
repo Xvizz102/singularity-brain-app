@@ -1,6 +1,6 @@
 ---
 id: ref-game-first-launch
-title: "Эталон: первый запуск игры"
+title: "Reference: game first launch"
 category: 14-game-first-minutes
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-play-before-menus", "game-late-permissions", "game-teach-by-doing"
 sources: []
 ---
 
-## Структура сверху вниз
-Название, одна кнопка «Играть», маленькая «Настройки»; первый уровень с одной подсказкой у объекта.
+## Structure, top to bottom
+Title, one "Play" button, a small "Settings"; first level with one hint at the object.
 
-## Размеры и отступы
-Кнопка от 56px, шириной до 20rem.
+## Sizes and spacing
+Button at least 56px, width up to 20rem.
 
-## Шрифты
-Название `clamp(2rem,8vw,3.5rem)`.
+## Fonts
+Title `clamp(2rem,8vw,3.5rem)`.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Загрузка ресурсов: прогресс под кнопкой. Есть сохранение: «Продолжить».
+## States
+Asset loading: progress under the button. A save exists: "Continue".
 
-## Телефон и компьютер
-Одинаковая центрированная колонка.
+## Phone and desktop
+The same centered column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -63,8 +62,8 @@ h1.logo{font-size:clamp(2rem,1.2rem + 3vw,3.5rem)}.big{min-height:56px;width:min
 </html>
 ```
 
-## Как проверить
-От запуска до управления один тап, системных запросов ноль.
+## How to check
+One tap from launch to control, zero system requests.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

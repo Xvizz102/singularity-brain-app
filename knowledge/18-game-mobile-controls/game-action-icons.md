@@ -1,6 +1,6 @@
 ---
 id: game-action-icons
-title: "На кнопке значок действия"
+title: "Action icon on the button"
 category: 18-game-mobile-controls
 kind: do
 tags: ["games", "mobile", "controls"]
@@ -8,17 +8,17 @@ links: ["thumb-zone"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/game-controls"]
 ---
 
-## Правило
-Рисуй меч или прыжок, не «A», «B», «R1».
+## Rule
+Draw a sword or a jump, not "A", "B", "R1".
 
-## Почему
-Буквы геймпада на тач-экране ничего не говорят.
+## Why
+Gamepad letters mean nothing on a touch screen.
 
-## Хорошо
-Значок сапога для прыжка.
+## Good
+A boot icon for jump.
 
-## Плохо
-Кружки A B X Y.
+## Bad
+Circles A B X Y.
 
-## Как проверить
-Новичок угадывает действие.
+## How to check
+A newcomer guesses the action.

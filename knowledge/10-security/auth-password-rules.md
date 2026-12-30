@@ -1,6 +1,6 @@
 ---
 id: auth-password-rules
-title: "Пароль: длина, а не спецсимволы"
+title: "Password: length, not special characters"
 category: 10-security
 kind: do
 tags: ["security", "auth"]
@@ -8,17 +8,17 @@ links: ["accessible-auth", "password-hashing"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"]
 ---
 
-## Правило
-Минимум 15 символов без MFA, 8 с MFA; максимум не меньше 64; без правил состава.
+## Rule
+Minimum 15 characters without MFA, 8 with MFA; maximum at least 64; no composition rules.
 
-## Почему
+## Why
 OWASP Authentication.
 
-## Хорошо
-Принимается фраза с пробелами.
+## Good
+A passphrase with spaces is accepted.
 
-## Плохо
-«8-12 символов, цифра и заглавная».
+## Bad
+"8-12 characters, a digit and a capital".
 
-## Как проверить
-Попробуй 64 символа и юникод.
+## How to check
+Try 64 characters and unicode.

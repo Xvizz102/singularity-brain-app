@@ -1,6 +1,6 @@
 ---
 id: reflow-320
-title: "Без горизонтального скролла на 320px"
+title: "No horizontal scroll at 320px"
 category: 02-layout
 kind: do
 tags: ["layout", "a11y"]
@@ -8,17 +8,17 @@ links: ["mobile-first-scope", "zoom-200"]
 sources: ["https://www.w3.org/TR/WCAG22/#reflow"]
 ---
 
-## Правило
-Контент перестраивается при ширине 320 CSS px; исключения только для карт, таблиц и прочего двумерного.
+## Rule
+Content reflows at 320 CSS px width; exceptions only for maps, tables and other two-dimensional content.
 
-## Почему
-Это требование WCAG 1.4.10, так же выглядит зум 400%.
+## Why
+This is WCAG 1.4.10; 400% zoom looks the same.
 
-## Хорошо
-Широкая таблица скроллится внутри своей обёртки.
+## Good
+A wide table scrolls inside its own wrapper.
 
-## Плохо
-Вся страница ездит вбок.
+## Bad
+The whole page moves sideways.
 
-## Как проверить
-DevTools, ширина 320: `document.documentElement.scrollWidth <= 320`.
+## How to check
+DevTools, width 320: `document.documentElement.scrollWidth <= 320`.

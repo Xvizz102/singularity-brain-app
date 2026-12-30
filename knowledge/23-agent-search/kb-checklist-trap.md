@@ -1,6 +1,6 @@
 ---
 id: kb-checklist-trap
-title: "Пустой ответ чек-листа: бери из available"
+title: "Empty checklist reply: pick from available"
 category: 23-agent-search
 kind: do
 tags: ["search", "knowledge-base"]
@@ -8,20 +8,20 @@ links: ["kb-pick-tool", "kb-empty-result"]
 sources: []
 ---
 
-## Правило
-Если `get_checklist` вернул не массив, а `{checklists: [], message, available}`, выбери тему из `available` и повтори с `category`.
+## Rule
+If `get_checklist` returned not an array but `{checklists: [], message, available}`, pick a topic from `available` and repeat with `category`.
 
-## Почему
-Под твой `task` или `category` ничего нет; чужой чек-лист сервер не подставляет.
+## Why
+There is nothing for your `task` or `category`; the server does not substitute an unrelated checklist.
 
-## Хорошо
-`{"task":"qqqzzz"}` дал пустой `checklists`, следом `{"category":"10-security"}`.
+## Good
+`{"task":"qqqzzz"}` gave empty `checklists`, followed by `{"category":"10-security"}`.
 
-## Плохо
-Считать пустой `checklists` пройденной проверкой.
+## Bad
+Treating empty `checklists` as a passed check.
 
-## Как проверить
-В конце задачи пройден чек-лист с подходящим заголовком или сказано, что его нет.
+## How to check
+At the end of the task a checklist with a fitting title is gone through, or it is stated that there is none.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

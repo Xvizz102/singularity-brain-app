@@ -25,12 +25,12 @@ const short = (n) => '- ' + n.title + ' [' + n.id + ']: ' +
   n.body.split('\\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).slice(0, 2).join(' ').slice(0, 220);
 const section = (title, list) => list.length ? '## ' + title + '\\n' + list.join('\\n') : '';
 const out = [
-  section('Делать', notes.filter((n) => n.kind === 'do').map(short)),
-  section('Не делать', notes.filter((n) => n.kind === 'dont').map(short)),
-  section('Справка', notes.filter((n) => n.kind === 'reference').map(short)),
-  section('Чек-лист', (Array.isArray(checklists) ? checklists : []).slice(0, 2).map((n) => '### ' + n.title + ' [' + n.id + ']\\n' + n.body.slice(0, 1500))),
+  section('Do', notes.filter((n) => n.kind === 'do').map(short)),
+  section("Don't", notes.filter((n) => n.kind === 'dont').map(short)),
+  section('Reference', notes.filter((n) => n.kind === 'reference').map(short)),
+  section('Checklist', (Array.isArray(checklists) ? checklists : []).slice(0, 2).map((n) => '### ' + n.title + ' [' + n.id + ']\\n' + n.body.slice(0, 1500))),
 ].filter(Boolean).join('\\n\\n');
-return out || 'В базе нет подходящих заметок.';
+return out || 'No matching notes in the base.';
 `.trim(),
   },
 ];

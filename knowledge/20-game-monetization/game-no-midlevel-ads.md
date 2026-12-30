@@ -1,6 +1,6 @@
 ---
 id: game-no-midlevel-ads
-title: "Без рекламы посреди уровня"
+title: "No ads in the middle of a level"
 category: 20-game-monetization
 kind: dont
 tags: ["games", "monetization", "ux"]
@@ -8,17 +8,17 @@ links: ["game-ad-placement"]
 sources: ["https://developer.android.com/quality/user-experience"]
 ---
 
-## Правило
-Вставки только в естественных паузах.
+## Rule
+Interstitials only in natural pauses.
 
-## Почему
-Рвёт игру и ведёт к случайным кликам.
+## Why
+It breaks play and causes accidental clicks.
 
-## Хорошо
-Между раундами.
+## Good
+Between rounds.
 
-## Плохо
-Во время прыжка.
+## Bad
+During a jump.
 
-## Как проверить
-Карта показов по сценарию.
+## How to check
+A map of ad placements by scenario.

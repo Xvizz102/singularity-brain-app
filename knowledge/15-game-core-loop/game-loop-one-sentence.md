@@ -1,6 +1,6 @@
 ---
 id: game-loop-one-sentence
-title: "Цикл в одну фразу"
+title: "The loop in one sentence"
 category: 15-game-core-loop
 kind: do
 tags: ["games", "design"]
@@ -8,20 +8,20 @@ links: ["game-core-three-parts"]
 sources: []
 ---
 
-## Правило
-Опиши, что игрок делает, получает и зачем повторяет.
+## Rule
+Describe what the player does, gets, and why they repeat it.
 
-## Почему
-Не помещается: цикл ещё не придуман.
+## Why
+If it does not fit, the loop is not designed yet.
 
-## Хорошо
-«Ловлю рыбу, продаю, покупаю удочку, ловлю крупнее».
+## Good
+"I catch fish, sell it, buy a rod, catch bigger ones".
 
-## Плохо
-«Эпическое приключение с кучей механик».
+## Bad
+"An epic adventure with lots of mechanics".
 
-## Как проверить
-Перескажи другу за 10 секунд.
+## How to check
+Retell it to a friend in 10 seconds.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

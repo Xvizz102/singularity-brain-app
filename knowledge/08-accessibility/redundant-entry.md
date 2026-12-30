@@ -1,6 +1,6 @@
 ---
 id: redundant-entry
-title: "Не заставляй вводить дважды"
+title: "Do not ask for the same input twice"
 category: 08-accessibility
 kind: do
 tags: ["a11y", "forms"]
@@ -8,17 +8,17 @@ links: ["short-forms"]
 sources: ["https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html"]
 ---
 
-## Правило
-В одном процессе подставляй уже введённое или дай выбрать.
+## Rule
+Within one process prefill what was already entered or let the person pick it.
 
-## Почему
+## Why
 WCAG 3.3.7.
 
-## Хорошо
-«Адрес оплаты совпадает с доставкой».
+## Good
+"Billing address same as delivery".
 
-## Плохо
-Почта спрошена на трёх шагах.
+## Bad
+Email asked on three steps.
 
-## Как проверить
-Пройди оформление и отметь повторы.
+## How to check
+Go through checkout and mark repeats.

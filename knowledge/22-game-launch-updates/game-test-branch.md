@@ -1,6 +1,6 @@
 ---
 id: game-test-branch
-title: "Обновление сначала в тестовой ветке"
+title: "Update goes to a test branch first"
 category: 22-game-launch-updates
 kind: do
 tags: ["games", "release"]
@@ -8,17 +8,17 @@ links: ["deploy-rollback", "game-track-crashes"]
 sources: ["https://partner.steamgames.com/doc/store/updates"]
 ---
 
-## Правило
-Проверь сборку в закрытой ветке до публичной.
+## Rule
+Check the build in a closed branch before the public one.
 
-## Почему
-Игроки обязаны скачать обновление перед запуском.
+## Why
+Players must download the update before launching.
 
-## Хорошо
-beta, проверка сейвов, потом default.
+## Good
+beta, save check, then default.
 
-## Плохо
-Сразу всем в пятницу.
+## Bad
+To everyone at once on Friday.
 
-## Как проверить
-Старое сохранение открывается новой сборкой.
+## How to check
+An old save opens with the new build.

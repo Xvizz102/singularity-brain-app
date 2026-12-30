@@ -1,6 +1,6 @@
 ---
 id: agent-read-first
-title: "Сначала читай код, потом пиши"
+title: "Read the code first, then write"
 category: 13-agent
 kind: do
 tags: ["agent"]
@@ -8,20 +8,20 @@ links: ["agent-plan-then-code", "no-invented-api"]
 sources: []
 ---
 
-## Правило
-Открой затронутые файлы, соседние примеры и тесты.
+## Rule
+Open the affected files, neighboring examples and tests.
 
-## Почему
-Иначе дубли и чужой стиль.
+## Why
+Otherwise duplicates and a foreign style.
 
-## Хорошо
-Нашёл готовый `formatDate` и взял его.
+## Good
+Found the existing `formatDate` and used it.
 
-## Плохо
-Написал третий `formatDate`.
+## Bad
+Wrote a third `formatDate`.
 
-## Как проверить
-Агент может назвать файлы, на которые опирался.
+## How to check
+The agent can name the files it relied on.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

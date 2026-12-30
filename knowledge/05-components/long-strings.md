@@ -1,6 +1,6 @@
 ---
 id: long-strings
-title: "Переживи длинный текст"
+title: "Survive long text"
 category: 05-components
 kind: do
 tags: ["components", "content"]
@@ -8,20 +8,20 @@ links: ["real-content-first", "no-fixed-height-text"]
 sources: []
 ---
 
-## Правило
-Переносы или многоточие с доступом к полному значению.
+## Rule
+Wrapping, or an ellipsis with access to the full value.
 
-## Почему
-Имена и переводы длиннее макета.
+## Why
+Names and translations are longer than the mockup.
 
-## Хорошо
-`overflow-wrap: anywhere` для URL.
+## Good
+`overflow-wrap: anywhere` for URLs.
 
-## Плохо
-Email вылезает из карточки.
+## Bad
+An email spills out of the card.
 
-## Как проверить
-Подставь 100 символов без пробелов.
+## How to check
+Plug in 100 characters without spaces.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

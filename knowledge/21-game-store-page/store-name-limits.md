@@ -1,6 +1,6 @@
 ---
 id: store-name-limits
-title: "Название в 30 символов"
+title: "Name within 30 characters"
 category: 21-game-store-page
 kind: do
 tags: ["games", "store", "copy"]
@@ -8,17 +8,17 @@ links: ["store-no-rank-claims"]
 sources: ["https://developer.apple.com/app-store/product-page/", "https://support.google.com/googleplay/android-developer/answer/13393723?hl=en", "https://developer.apple.com/app-store/review/guidelines/"]
 ---
 
-## Правило
-App Store и Google Play: имя до 30; подзаголовок Apple до 30, короткое описание Google до 80.
+## Rule
+App Store and Google Play: name up to 30; Apple subtitle up to 30, Google short description up to 80.
 
-## Почему
-Длиннее не примут.
+## Why
+Longer will not be accepted.
 
-## Хорошо
-«Pond Fisher».
+## Good
+"Pond Fisher".
 
-## Плохо
-Название из ключевых слов.
+## Bad
+A name made of keywords.
 
-## Как проверить
-Счётчик символов.
+## How to check
+A character counter.

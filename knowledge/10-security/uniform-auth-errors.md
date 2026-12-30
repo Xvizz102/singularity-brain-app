@@ -1,6 +1,6 @@
 ---
 id: uniform-auth-errors
-title: "Одна ошибка входа на все случаи"
+title: "One sign-in error for all cases"
 category: 10-security
 kind: do
 tags: ["security", "auth"]
@@ -8,17 +8,17 @@ links: ["rate-limit-login"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"]
 ---
 
-## Правило
-Одинаковый текст и код ответа для неверного логина и пароля.
+## Rule
+Same text and response code for a wrong login and a wrong password.
 
-## Почему
-Иначе перебирают существующие аккаунты.
+## Why
+Otherwise existing accounts get enumerated.
 
-## Хорошо
-«Неверный логин или пароль».
+## Good
+"Wrong login or password".
 
-## Плохо
-«Такого пользователя нет».
+## Bad
+"No such user".
 
-## Как проверить
-Сравни ответы для двух случаев.
+## How to check
+Compare the responses for both cases.

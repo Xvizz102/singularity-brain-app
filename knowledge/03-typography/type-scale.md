@@ -1,6 +1,6 @@
 ---
 id: type-scale
-title: "Шкала из 4-6 размеров"
+title: "A scale of 4-6 sizes"
 category: 03-typography
 kind: do
 tags: ["typography", "tokens"]
@@ -8,20 +8,20 @@ links: ["visual-hierarchy", "design-tokens"]
 sources: []
 ---
 
-## Правило
-Задай фиксированный набор размеров и весов и не выходи за него.
+## Rule
+Define a fixed set of sizes and weights and do not go outside it.
 
-## Почему
-Соседние 15px и 16px выглядят ошибкой.
+## Why
+Neighboring 15px and 16px look like a mistake.
 
-## Хорошо
+## Good
 12, 14, 16, 20, 28.
 
-## Плохо
-11 разных `font-size` на странице.
+## Bad
+11 different `font-size` values on one page.
 
-## Как проверить
-Собери уникальные computed font-size.
+## How to check
+Collect the unique computed font-size values.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

@@ -1,6 +1,6 @@
 ---
 id: no-emoji-icons
-title: "Эмодзи вместо иконок не ставить"
+title: "No emoji as icons"
 category: 07-ux-copy
 kind: dont
 tags: ["copy", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["no-identical-feature-grid"]
 sources: []
 ---
 
-## Правило
-Один набор SVG-иконок с подписями или именами.
+## Rule
+One set of SVG icons with labels or accessible names.
 
-## Почему
-Эмодзи выглядят по-разному и читаются скринридером дословно.
+## Why
+Emoji look different everywhere and screen readers read them literally.
 
-## Хорошо
-SVG с `aria-label`.
+## Good
+SVG with `aria-label`.
 
-## Плохо
-«🚀 Быстро ✨ Умно 🔒 Надёжно».
+## Bad
+"🚀 Fast ✨ Smart 🔒 Secure".
 
-## Как проверить
-Поиск эмодзи в разметке.
+## How to check
+Search the markup for emoji.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

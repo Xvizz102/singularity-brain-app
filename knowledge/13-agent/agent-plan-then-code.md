@@ -1,6 +1,6 @@
 ---
 id: agent-plan-then-code
-title: "Большую задачу сначала спланируй"
+title: "Plan a big task first"
 category: 13-agent
 kind: do
 tags: ["agent", "planning"]
@@ -8,20 +8,20 @@ links: ["agent-define-done", "agent-read-first"]
 sources: []
 ---
 
-## Правило
-Для неочевидного изменения: изучить, план, код, проверка.
+## Rule
+For a non-obvious change: study, plan, code, verify.
 
-## Почему
-Ошибка в плане дешевле ошибки в 20 файлах.
+## Why
+A mistake in the plan is cheaper than a mistake in 20 files.
 
-## Хорошо
-План из 4 шагов перед миграцией.
+## Good
+A 4-step plan before a migration.
 
-## Плохо
-Сразу переписывать.
+## Bad
+Start rewriting right away.
 
-## Как проверить
-План есть до первого диффа.
+## How to check
+A plan exists before the first diff.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

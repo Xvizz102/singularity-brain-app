@@ -1,6 +1,6 @@
 ---
 id: ref-login
-title: "Эталон: вход"
+title: "Reference: sign-in"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["form-labels", "autocomplete-tokens", "accessible-auth", "uniform-auth-e
 sources: []
 ---
 
-## Структура сверху вниз
-Название, заголовок «Вход», сообщение об ошибке, почта, пароль, «Войти», ссылки «Забыли пароль» и «Регистрация».
+## Structure, top to bottom
+Name, "Sign in" heading, error message, email, password, "Sign in", "Forgot password" and "Sign up" links.
 
-## Размеры и отступы
-Колонка 22rem по центру, поля 44px, промежутки 16px.
+## Sizes and spacing
+22rem centered column, 44px fields, 16px gaps.
 
-## Шрифты
-H1 28px, поля 16px.
+## Fonts
+H1 28px, fields 16px.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ H1 28px, поля 16px.
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Ошибка одна на оба случая, `role="alert"`, значения остаются. Загрузка: кнопка «Входим…», повторная отправка заблокирована скриптом.
+## States
+One error for both cases, `role="alert"`, values are kept. Loading: button reads "Signing in…", resubmit blocked by script.
 
-## Телефон и компьютер
-375: на всю ширину с полями 16px. 1440: колонка по центру.
+## Phone and desktop
+375: full width with 16px margins. 1440: centered column.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -70,8 +69,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Вставка пароля работает; менеджер паролей заполняет оба поля.
+## How to check
+Pasting a password works; a password manager fills both fields.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

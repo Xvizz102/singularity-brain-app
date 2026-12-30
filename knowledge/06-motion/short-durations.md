@@ -1,6 +1,6 @@
 ---
 id: short-durations
-title: "Интерфейсные переходы 150-300 мс"
+title: "Interface transitions 150-300 ms"
 category: 06-motion
 kind: do
 tags: ["motion"]
@@ -8,20 +8,20 @@ links: ["motion-purpose", "loading-feedback"]
 sources: []
 ---
 
-## Правило
-Мелкое около 150 мс, панели и модалки до 300 мс. Эвристика, не стандарт.
+## Rule
+Small ones about 150 ms, panels and modals up to 300 ms. A heuristic, not a standard.
 
-## Почему
-Дольше заставляет ждать.
+## Why
+Longer makes people wait.
 
-## Хорошо
-Меню открывается за 180 мс.
+## Good
+A menu opens in 180 ms.
 
-## Плохо
-800 мс на каждое появление.
+## Bad
+800 ms on every appearance.
 
-## Как проверить
-Открой и закрой 10 раз подряд: не раздражает.
+## How to check
+Open and close 10 times in a row: it does not annoy.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

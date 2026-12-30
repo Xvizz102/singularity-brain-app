@@ -1,6 +1,6 @@
 ---
 id: agent-self-review
-title: "Перечитай свой дифф"
+title: "Reread your diff"
 category: 13-agent
 kind: do
 tags: ["agent", "review"]
@@ -8,20 +8,20 @@ links: ["review-looks-for", "agent-fresh-reviewer"]
 sources: []
 ---
 
-## Правило
-До отчёта пройди `git diff` целиком.
+## Rule
+Before reporting, go through the whole `git diff`.
 
-## Почему
-Ловит отладочный мусор и случайные файлы.
+## Why
+Catches debug junk and stray files.
 
-## Хорошо
-Убрал `console.log`.
+## Good
+Removed `console.log`.
 
-## Плохо
-В PR попал `.env`.
+## Bad
+`.env` ended up in the PR.
 
-## Как проверить
-`git status` и `git diff` перед коммитом.
+## How to check
+`git status` and `git diff` before commit.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

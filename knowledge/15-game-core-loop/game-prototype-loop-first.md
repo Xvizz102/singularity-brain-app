@@ -1,6 +1,6 @@
 ---
 id: game-prototype-loop-first
-title: "Сначала играбельный цикл на кубиках"
+title: "First a playable loop with cubes"
 category: 15-game-core-loop
 kind: do
 tags: ["games", "process"]
@@ -8,20 +8,20 @@ links: ["game-loop-one-sentence", "small-steps"]
 sources: []
 ---
 
-## Правило
-Проверь веселье на заглушках до арта, меню и магазина.
+## Rule
+Test the fun with placeholders before art, menus and shop.
 
-## Почему
-Красивый скучный цикл остаётся скучным.
+## Why
+A pretty boring loop stays boring.
 
-## Хорошо
-Серый прямоугольник прыгает, и хочется ещё.
+## Good
+A gray rectangle jumps and you want more.
 
-## Плохо
-Месяц на главное меню.
+## Bad
+A month on the main menu.
 
-## Как проверить
-Тестер сам нажимает «ещё раз».
+## How to check
+The tester presses "again" on their own.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

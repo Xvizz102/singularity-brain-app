@@ -1,6 +1,6 @@
 ---
 id: ref-file-upload
-title: "Эталон: загрузка файла"
+title: "Reference: file upload"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["file-upload", "loading-feedback", "keyboard-all", "copy-date-format-hin
 sources: []
 ---
 
-## Структура сверху вниз
-Подпись с ограничениями, выбор файла (и перетаскивание как дополнение), строка файла с прогрессом и «Отменить».
+## Structure, top to bottom
+Label with limits, file picker (drag and drop as an extra), file row with progress and "Cancel".
 
-## Размеры и отступы
-Зона padding 24px, рамка пунктиром.
+## Sizes and spacing
+Zone padding 24px, dashed border.
 
-## Шрифты
-Ограничения 14px muted.
+## Fonts
+Limits 14px muted.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Прогресс `<progress>`; ошибка: что не так с файлом и что делать; готово: имя и «Удалить».
+## States
+Progress `<progress>`; error: what is wrong with the file and what to do; done: name and "Delete".
 
-## Телефон и компьютер
-375: кнопка выбора вместо перетаскивания.
+## Phone and desktop
+375: a pick button instead of drag and drop.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -63,8 +62,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Всё делается с клавиатуры; лимиты видны до выбора.
+## How to check
+Everything works from the keyboard; limits are visible before picking.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

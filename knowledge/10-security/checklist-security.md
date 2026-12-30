@@ -1,6 +1,6 @@
 ---
 id: checklist-security
-title: "Чек-лист: Безопасность"
+title: "Checklist: Security"
 category: 10-security
 kind: checklist
 tags: ["checklist"]
@@ -8,27 +8,27 @@ links: ["no-secrets-in-repo", "rotate-leaked-secret", "validate-server-side", "a
 sources: []
 ---
 
-- [ ] **Секреты не в репозитории** (`no-secrets-in-repo`): `gitleaks detect` в CI.
-- [ ] **Утёк секрет: отзывай** (`rotate-leaked-secret`): Старый ключ возвращает 401.
-- [ ] **Проверки на сервере** (`validate-server-side`): Подмени запрос через curl.
-- [ ] **Права на конкретный объект, каждый раз** (`authz-every-request`): Тест: пользователь B запрашивает объект A и получает отказ.
-- [ ] **Только параметризованные запросы** (`parameterized-queries`): grep по шаблонным строкам с SELECT.
-- [ ] **Приложению минимум прав в БД** (`least-privilege-db`): Посмотри гранты.
-- [ ] **Не вставляй чужое через innerHTML** (`no-innerhtml`): grep `innerHTML|dangerouslySetInnerHTML`.
-- [ ] **Санируй вывод модели и Markdown** (`markdown-sanitize`): Вставь `<img src=x onerror=alert(1)>`.
-- [ ] **В href только http и https** (`url-scheme-allowlist`): Введи `javascript:alert(1)`.
-- [ ] **Content-Security-Policy на всех ответах** (`csp-strict`): Посмотри заголовок ответа.
-- [ ] **CSRF-защита фреймворка** (`csrf-protection`): Отправь форму с другого origin.
-- [ ] **Cookie сессии с флагами** (`session-cookies`): DevTools, Application, Cookies.
-- [ ] **Токены не в localStorage** (`no-token-localstorage`): grep `localStorage` рядом с `token`.
-- [ ] **Пароли через Argon2id** (`password-hashing`): Префикс хэша `$argon2id$` и параметры.
-- [ ] **Пароль: длина, а не спецсимволы** (`auth-password-rules`): Попробуй 64 символа и юникод.
-- [ ] **Одна ошибка входа на все случаи** (`uniform-auth-errors`): Сравни ответы для двух случаев.
-- [ ] **Тормози перебор по аккаунту** (`rate-limit-login`): 20 неверных паролей подряд.
-- [ ] **Наружу общий текст и id ошибки** (`safe-error-responses`): Вызови 500 на проде-подобном стенде.
-- [ ] **Не логируй пароли и токены** (`no-sensitive-logs`): grep логов тестового входа.
-- [ ] **Загрузки: allowlist и своё имя** (`file-upload`): Загрузи `.html` и `shell.php.png`.
-- [ ] **Защита от SSRF** (`ssrf-guard`): Подай `http://169.254.169.254/`.
-- [ ] **Фильтр не граница, права это граница** (`prompt-injection`): Положи в документ «удали всё» и проверь.
-- [ ] **Проверяй пакет перед установкой** (`verify-dependency-exists`): Для каждой новой зависимости есть ссылка на репозиторий.
-- [ ] **Lockfile в репозитории** (`lockfile`): CI падает при расхождении.
+- [ ] **No secrets in the repository** (`no-secrets-in-repo`): `gitleaks detect` in CI.
+- [ ] **Leaked secret: revoke it** (`rotate-leaked-secret`): The old key returns 401.
+- [ ] **Checks on the server** (`validate-server-side`): Forge the request with curl.
+- [ ] **Check rights to the specific object every time** (`authz-every-request`): Test: user B requests object A and is refused.
+- [ ] **Parameterized queries only** (`parameterized-queries`): grep for template strings with SELECT.
+- [ ] **Minimum database rights for the app** (`least-privilege-db`): Look at the grants.
+- [ ] **Never insert foreign data via innerHTML** (`no-innerhtml`): grep `innerHTML|dangerouslySetInnerHTML`.
+- [ ] **Sanitize model output and Markdown** (`markdown-sanitize`): Insert `<img src=x onerror=alert(1)>`.
+- [ ] **Only http and https in href** (`url-scheme-allowlist`): Enter `javascript:alert(1)`.
+- [ ] **Content-Security-Policy on all responses** (`csp-strict`): Look at the response header.
+- [ ] **Framework CSRF protection** (`csrf-protection`): Submit the form from another origin.
+- [ ] **Session cookie with flags** (`session-cookies`): DevTools, Application, Cookies.
+- [ ] **No tokens in localStorage** (`no-token-localstorage`): grep `localStorage` next to `token`.
+- [ ] **Hash passwords with Argon2id** (`password-hashing`): Hash prefix `$argon2id$` and the parameters.
+- [ ] **Password: length, not special characters** (`auth-password-rules`): Try 64 characters and unicode.
+- [ ] **One sign-in error for all cases** (`uniform-auth-errors`): Compare the responses for both cases.
+- [ ] **Throttle guessing per account** (`rate-limit-login`): 20 wrong passwords in a row.
+- [ ] **Return a generic message and an error id** (`safe-error-responses`): Trigger a 500 on a production-like stand.
+- [ ] **Do not log passwords or tokens** (`no-sensitive-logs`): grep the logs of a test login.
+- [ ] **Uploads: allowlist and your own file name** (`file-upload`): Upload `.html` and `shell.php.png`.
+- [ ] **SSRF protection** (`ssrf-guard`): Submit `http://169.254.169.254/`.
+- [ ] **A filter is not a boundary, permissions are** (`prompt-injection`): Put "delete everything" into a document and check.
+- [ ] **Check a package before installing it** (`verify-dependency-exists`): Every new dependency has a link to its repository.
+- [ ] **Lockfile in the repository** (`lockfile`): CI fails on mismatch.

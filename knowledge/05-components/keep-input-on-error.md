@@ -1,6 +1,6 @@
 ---
 id: keep-input-on-error
-title: "Не стирай введённое при ошибке"
+title: "Keep input on error"
 category: 05-components
 kind: do
 tags: ["components", "forms"]
@@ -8,17 +8,17 @@ links: ["error-next-to-field"]
 sources: ["https://design-system.service.gov.uk/components/error-message/"]
 ---
 
-## Правило
-После неудачной отправки все значения остаются в полях.
+## Rule
+After a failed submit all values stay in the fields.
 
-## Почему
-Повторный ввод злит и теряет людей.
+## Why
+Retyping angers people and loses them.
 
-## Хорошо
-Подсвечено одно поле, остальные заполнены.
+## Good
+One field highlighted, the rest filled.
 
-## Плохо
-Форма очистилась.
+## Bad
+The form was cleared.
 
-## Как проверить
-Отправь с одной ошибкой и отключённой сетью.
+## How to check
+Submit with one error and with the network off.

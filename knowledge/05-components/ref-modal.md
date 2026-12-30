@@ -1,6 +1,6 @@
 ---
 id: ref-modal
-title: "Эталон: модальное окно"
+title: "Reference: modal window"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["dialog-native", "confirm-destructive", "copy-confirm-dialog", "no-keybo
 sources: []
 ---
 
-## Структура сверху вниз
-`<dialog>`: заголовок-вопрос, последствие, две кнопки с глаголами.
+## Structure, top to bottom
+`<dialog>`: question heading, consequence, two buttons with verbs.
 
-## Размеры и отступы
-Ширина `min(28rem, 100% - 32px)`, padding 24px.
+## Sizes and spacing
+Width `min(28rem, 100% - 32px)`, padding 24px.
 
-## Шрифты
-Заголовок 20px.
+## Fonts
+Heading 20px.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Открытие через `showModal()`, Escape закрывает, фокус на безопасной кнопке. Идёт удаление: «Удаляем…». Ошибка внутри окна.
+## States
+Open with `showModal()`, Escape closes, focus on the safe button. Deleting: "Deleting…". Error inside the window.
 
-## Телефон и компьютер
-Одинаково, на 375 поля по 16px.
+## Phone and desktop
+Same; 16px margins at 375.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -64,8 +63,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}dialog form{margin-top:var(--s4);justi
 </html>
 ```
 
-## Как проверить
-Фон не получает фокус; после закрытия фокус возвращается.
+## How to check
+The background does not get focus; focus returns after closing.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

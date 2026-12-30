@@ -1,6 +1,6 @@
 ---
 id: game-push-optin
-title: "Не спамь пушами"
+title: "Do not spam pushes"
 category: 19-game-retention-social
 kind: dont
 tags: ["games", "retention", "ethics"]
@@ -8,20 +8,20 @@ links: ["game-late-permissions", "game-no-guilt-loops"]
 sources: []
 ---
 
-## Правило
-Рекламные уведомления только по явному согласию и с выключателем в игре.
+## Rule
+Promotional notifications only with explicit consent and an in-game off switch.
 
-## Почему
-Навязчивость ведёт к удалению. Правило 4.5.4 Apple здесь дословно не сверено.
+## Why
+Pestering leads to uninstall. Apple rule 4.5.4 was not checked verbatim here.
 
-## Хорошо
-Переключатель «Новости и акции», по умолчанию выключен.
+## Good
+A "News and offers" toggle, off by default.
 
-## Плохо
-«Мы скучаем 😢» трижды в день.
+## Bad
+"We miss you 😢" three times a day.
 
-## Как проверить
-Выключатель в настройках работает.
+## How to check
+The off switch in settings works.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

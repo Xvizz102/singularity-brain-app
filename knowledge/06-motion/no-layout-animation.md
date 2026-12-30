@@ -1,6 +1,6 @@
 ---
 id: no-layout-animation
-title: "Не двигай макет по hover"
+title: "Do not move layout on hover"
 category: 06-motion
 kind: dont
 tags: ["motion", "performance"]
@@ -8,17 +8,17 @@ links: ["animate-transform-opacity"]
 sources: ["https://web.dev/articles/optimize-cls"]
 ---
 
-## Правило
-Изменения макета анимируй только в ответ на тап или клавишу, не на наведение.
+## Rule
+Animate layout changes only in response to a tap or key, not hover.
 
-## Почему
-Соседи прыгают и растёт CLS.
+## Why
+Neighbors jump and CLS grows.
 
-## Хорошо
-Hover меняет цвет или `transform`.
+## Good
+Hover changes color or `transform`.
 
-## Плохо
-Карточка растёт по высоте и толкает сетку.
+## Bad
+A card grows in height and pushes the grid.
 
-## Как проверить
-Наведи мышь: соседи неподвижны.
+## How to check
+Hover with the mouse: neighbors stay still.

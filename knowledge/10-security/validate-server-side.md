@@ -1,6 +1,6 @@
 ---
 id: validate-server-side
-title: "Проверки на сервере"
+title: "Checks on the server"
 category: 10-security
 kind: do
 tags: ["security"]
@@ -8,17 +8,17 @@ links: ["authz-every-request", "validate-input-boundary"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"]
 ---
 
-## Правило
-Клиентские проверки только для удобства; сервер решает заново.
+## Rule
+Client checks are only for convenience; the server decides again.
 
-## Почему
-Клиент под контролем атакующего.
+## Why
+The client is under the attacker's control.
 
-## Хорошо
-Сервер пересчитывает цену заказа.
+## Good
+The server recalculates the order price.
 
-## Плохо
-Цена приходит из формы и принимается.
+## Bad
+The price arrives from the form and is accepted.
 
-## Как проверить
-Подмени запрос через curl.
+## How to check
+Forge the request with curl.

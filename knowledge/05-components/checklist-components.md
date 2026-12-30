@@ -1,6 +1,6 @@
 ---
 id: checklist-components
-title: "Чек-лист: Компоненты и состояния"
+title: "Checklist: Components and states"
 category: 05-components
 kind: checklist
 tags: ["checklist"]
@@ -8,33 +8,33 @@ links: ["all-states", "empty-states", "loading-feedback", "skeleton-vs-spinner",
 sources: []
 ---
 
-- [ ] **У компонента есть все состояния** (`all-states`): Открой каждое состояние в сторибуке или тестом.
-- [ ] **Пустое состояние ведёт к действию** (`empty-states`): Зайди новым пользователем.
-- [ ] **Отклик на действие за 100 мс** (`loading-feedback`): Throttling Slow 4G и прокликай.
-- [ ] **Правильный индикатор загрузки** (`skeleton-vs-spinner`): Проверь быстрый и медленный запрос.
-- [ ] **Подтверждай только серьёзное** (`confirm-destructive`): Список всех диалогов: у каждого есть необратимое последствие.
-- [ ] **Отмена лучше вопроса** (`undo-over-confirm`): Удали и верни элемент.
-- [ ] **У каждого поля видимый label** (`form-labels`): Клик по подписи ставит фокус в поле.
-- [ ] **Placeholder не заменяет label** (`no-placeholder-label`): Заполни форму: всё ещё понятно, где что.
-- [ ] **Форма в одну колонку** (`form-single-column`): Пройди Tab: порядок сверху вниз.
-- [ ] **Убирай лишние поля** (`short-forms`): Для каждого поля назови, что сломается без него.
-- [ ] **Ошибка рядом с полем** (`error-next-to-field`): Отправь пустую форму.
-- [ ] **Не стирай введённое при ошибке** (`keep-input-on-error`): Отправь с одной ошибкой и отключённой сетью.
-- [ ] **Не проверяй раньше времени** (`validate-after-input`): Набери первый символ: ошибки нет.
-- [ ] **Избегай disabled-кнопок** (`disabled-avoid`): Для каждого disabled есть видимая причина.
-- [ ] **Опасное действие выглядит иначе** (`button-hierarchy`): Проверь расстояние и подпись опасных кнопок.
-- [ ] **Переживи длинный текст** (`long-strings`): Подставь 100 символов без пробелов.
-- [ ] **Токены вместо магических значений** (`design-tokens`): Линтер на сырые значения.
-- [ ] **Эталон: вход** (`ref-login`): Вставка пароля работает; менеджер паролей заполняет оба поля.
-- [ ] **Эталон: таблица** (`ref-table`): На 375 нет горизонтального скролла страницы.
-- [ ] **Эталон: настройки** (`ref-settings`): Удаление отделено линией и требует подтверждения.
-- [ ] **Эталон: форма с ошибками** (`ref-form`): Отправь пустую: фокус на сводке, ссылка ведёт к полю.
-- [ ] **Эталон: чат с моделью** (`ref-chat`): Enter отправляет, Shift+Enter переносит; лента не прыгает, если пользователь прокрутил вверх.
-- [ ] **Эталон: поиск с результатами** (`ref-search`): Число результатов объявляется через `role="status"`.
-- [ ] **Эталон: карточка товара** (`ref-product-card`): Длинное название переносится, цена не уезжает.
-- [ ] **Эталон: оформление заказа** (`ref-checkout`): Ни одно поле не спрашивается второй раз; сумму считает сервер.
-- [ ] **Эталон: пустой экран** (`ref-empty-screen`): Новый пользователь понимает, что нажать.
-- [ ] **Эталон: экран ошибки** (`ref-error-screen`): Есть действие и видно, что пропало или сохранилось.
-- [ ] **Эталон: модальное окно** (`ref-modal`): Фон не получает фокус; после закрытия фокус возвращается.
-- [ ] **Эталон: уведомления** (`ref-toasts`): Скринридер зачитывает текст без смены фокуса.
-- [ ] **Эталон: загрузка файла** (`ref-file-upload`): Всё делается с клавиатуры; лимиты видны до выбора.
+- [ ] **A component has all states** (`all-states`): Open every state in Storybook or by test.
+- [ ] **An empty state leads to action** (`empty-states`): Log in as a new user.
+- [ ] **Respond to an action within 100 ms** (`loading-feedback`): Throttling Slow 4G and click through.
+- [ ] **The right loading indicator** (`skeleton-vs-spinner`): Check a fast and a slow request.
+- [ ] **Confirm only serious actions** (`confirm-destructive`): List all dialogs: each has an irreversible consequence.
+- [ ] **Undo beats asking** (`undo-over-confirm`): Delete and restore an item.
+- [ ] **Every field has a visible label** (`form-labels`): Clicking the label focuses the field.
+- [ ] **Placeholder does not replace a label** (`no-placeholder-label`): Fill in the form: it is still clear what is where.
+- [ ] **Form in one column** (`form-single-column`): Walk through with Tab: order is top to bottom.
+- [ ] **Remove extra fields** (`short-forms`): For every field name what breaks without it.
+- [ ] **Error next to the field** (`error-next-to-field`): Submit an empty form.
+- [ ] **Keep input on error** (`keep-input-on-error`): Submit with one error and with the network off.
+- [ ] **Do not validate too early** (`validate-after-input`): Type the first character: no error.
+- [ ] **Avoid disabled buttons** (`disabled-avoid`): Every disabled has a visible reason.
+- [ ] **A dangerous action looks different** (`button-hierarchy`): Check the spacing and label of dangerous buttons.
+- [ ] **Survive long text** (`long-strings`): Plug in 100 characters without spaces.
+- [ ] **Tokens instead of magic values** (`design-tokens`): A linter for raw values.
+- [ ] **Reference: sign-in** (`ref-login`): Pasting a password works; a password manager fills both fields.
+- [ ] **Reference: table** (`ref-table`): No horizontal page scroll at 375.
+- [ ] **Reference: settings** (`ref-settings`): Deletion is separated by a line and requires confirmation.
+- [ ] **Reference: form with errors** (`ref-form`): Submit empty: focus lands on the summary, the link leads to the field.
+- [ ] **Reference: chat with a model** (`ref-chat`): Enter sends, Shift+Enter breaks the line; the log does not jump if the user has scrolled up.
+- [ ] **Reference: search with results** (`ref-search`): The result count is announced via `role="status"`.
+- [ ] **Reference: product card** (`ref-product-card`): A long name wraps, the price does not drift.
+- [ ] **Reference: checkout** (`ref-checkout`): No field is asked twice; the server computes the amount.
+- [ ] **Reference: empty screen** (`ref-empty-screen`): A new user understands what to press.
+- [ ] **Reference: error screen** (`ref-error-screen`): There is an action, and it is clear what was lost or saved.
+- [ ] **Reference: modal window** (`ref-modal`): The background does not get focus; focus returns after closing.
+- [ ] **Reference: notifications** (`ref-toasts`): A screen reader reads the text without focus moving.
+- [ ] **Reference: file upload** (`ref-file-upload`): Everything works from the keyboard; limits are visible before picking.

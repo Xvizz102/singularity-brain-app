@@ -1,6 +1,6 @@
 ---
 id: two-fonts-max
-title: "Не больше двух гарнитур"
+title: "No more than two typefaces"
 category: 03-typography
 kind: do
 tags: ["typography", "performance"]
@@ -8,17 +8,17 @@ links: ["font-loading", "performance-budget"]
 sources: ["https://web.dev/articles/performance-budgets-101"]
 ---
 
-## Правило
-Одна для интерфейса, при нужде вторая для заголовков или кода; начертаний минимум.
+## Rule
+One for the interface, if needed a second for headings or code; minimum of weights.
 
-## Почему
-Каждый файл шрифта стоит трафика; число веб-шрифтов стоит держать в бюджете.
+## Why
+Every font file costs traffic; keep the number of web fonts in budget.
 
-## Хорошо
-Inter 400/600 и моноширинный.
+## Good
+Inter 400/600 and a monospace.
 
-## Плохо
-Четыре семейства по пять начертаний.
+## Bad
+Four families with five weights each.
 
-## Как проверить
-Посчитай запросы шрифтов во вкладке Network.
+## How to check
+Count font requests in the Network tab.

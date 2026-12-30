@@ -1,6 +1,6 @@
 ---
 id: tabular-numbers
-title: "Моноширинные цифры в таблицах и счётчиках"
+title: "Tabular figures in tables and counters"
 category: 03-typography
 kind: do
 tags: ["typography", "data"]
@@ -8,20 +8,20 @@ links: ["alignment-grid"]
 sources: []
 ---
 
-## Правило
-`font-variant-numeric: tabular-nums` там, где числа сравнивают или они меняются.
+## Rule
+`font-variant-numeric: tabular-nums` wherever numbers are compared or change.
 
-## Почему
-Пропорциональные цифры прыгают.
+## Why
+Proportional figures jump.
 
-## Хорошо
-Таймер не дёргается по ширине.
+## Good
+A timer does not twitch in width.
 
-## Плохо
-Столбец цен с плывущими разрядами.
+## Bad
+A price column with drifting digits.
 
-## Как проверить
-Смени 111 на 888: ширина та же.
+## How to check
+Change 111 to 888: the width is the same.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

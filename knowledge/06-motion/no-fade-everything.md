@@ -1,6 +1,6 @@
 ---
 id: no-fade-everything
-title: "Не анимируй появление всего при скролле"
+title: "Do not animate everything in on scroll"
 category: 06-motion
 kind: dont
 tags: ["motion", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["motion-purpose", "no-scroll-hijack"]
 sources: []
 ---
 
-## Правило
-Без fade-up на каждой секции.
+## Rule
+No fade-up on every section.
 
-## Почему
-Контент прячется от читающего, это шаблонный приём.
+## Why
+Content hides from the reader; it is a template trick.
 
-## Хорошо
-Текст виден сразу.
+## Good
+Text is visible immediately.
 
-## Плохо
-Пустой экран, пока блоки «въезжают».
+## Bad
+A blank screen while blocks "slide in".
 
-## Как проверить
-Быстро прокрути страницу: ничего не ждёшь.
+## How to check
+Scroll the page fast: you wait for nothing.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

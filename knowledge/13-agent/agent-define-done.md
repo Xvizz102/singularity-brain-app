@@ -1,6 +1,6 @@
 ---
 id: agent-define-done
-title: "Договорись о проверке pass/fail"
+title: "Agree on a pass/fail check"
 category: 13-agent
 kind: do
 tags: ["agent", "testing"]
@@ -8,17 +8,17 @@ links: ["acceptance-criteria-first", "agent-evidence"]
 sources: ["https://code.claude.com/docs/en/best-practices"]
 ---
 
-## Правило
-До работы: чем доказать, что готово.
+## Rule
+Before the work: how to prove it is done.
 
-## Почему
-Агент сможет сам итерировать до зелёного.
+## Why
+The agent can iterate to green by itself.
 
-## Хорошо
-«Тесты и `tsc` проходят, скрин совпадает».
+## Good
+"Tests and `tsc` pass, the screenshot matches".
 
-## Плохо
-«Вроде работает».
+## Bad
+"Seems to work".
 
-## Как проверить
-Команда проверки названа.
+## How to check
+The check command is named.

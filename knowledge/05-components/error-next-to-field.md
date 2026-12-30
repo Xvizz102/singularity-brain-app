@@ -1,6 +1,6 @@
 ---
 id: error-next-to-field
-title: "Ошибка рядом с полем"
+title: "Error next to the field"
 category: 05-components
 kind: do
 tags: ["components", "forms", "copy"]
@@ -8,17 +8,17 @@ links: ["copy-error-message", "color-not-only", "keep-input-on-error"]
 sources: ["https://design-system.service.gov.uk/components/error-message/", "https://www.w3.org/TR/WCAG22/#error-identification"]
 ---
 
-## Правило
-Текст ошибки у поля, плюс сводка наверху длинной формы.
+## Rule
+Error text by the field, plus a summary at the top of a long form.
 
-## Почему
-WCAG 3.3.1: ошибка описана текстом и указано, где.
+## Why
+WCAG 3.3.1: the error is described in text and its location is shown.
 
-## Хорошо
-Под полем «Введите дату в формате ДД.ММ.ГГГГ».
+## Good
+Under the field "Enter the date as DD.MM.YYYY".
 
-## Плохо
-Красный тост «Ошибка» без поля.
+## Bad
+A red "Error" toast without a field.
 
-## Как проверить
-Отправь пустую форму.
+## How to check
+Submit an empty form.

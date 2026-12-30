@@ -1,6 +1,6 @@
 ---
 id: performance-budget
-title: "Бюджет в CI"
+title: "Budget in CI"
 category: 11-performance
 kind: do
 tags: ["performance", "process"]
@@ -8,17 +8,17 @@ links: ["less-js", "two-fonts-max"]
 sources: ["https://web.dev/articles/performance-budgets-101"]
 ---
 
-## Правило
-Лимиты на размер JS, картинок, число шрифтов и сторонних запросов; сборка падает при превышении.
+## Rule
+Limits on JS and image size, number of fonts and third-party requests; the build fails when exceeded.
 
-## Почему
-Без лимита всё растёт.
+## Why
+Without a limit everything grows.
 
-## Хорошо
-Lighthouse CI или bundlesize.
+## Good
+Lighthouse CI or bundlesize.
 
-## Плохо
-«Потом оптимизируем».
+## Bad
+"We'll optimize later".
 
-## Как проверить
-CI показывает размер бандла.
+## How to check
+CI shows the bundle size.

@@ -1,6 +1,6 @@
 ---
 id: ref-dashboard
-title: "Эталон: дашборд"
+title: "Reference: dashboard"
 category: 02-layout
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["visual-hierarchy", "tabular-numbers", "size-classes", "empty-states", "
 sources: []
 ---
 
-## Структура сверху вниз
-Заголовок с периодом, 3 главных числа с изменением, один главный график, список «требует внимания».
+## Structure, top to bottom
+Heading with period, 3 key numbers with change, one main chart, a "needs attention" list.
 
-## Размеры и отступы
-Сетка показателей gap 12px; карточки padding 16px.
+## Sizes and spacing
+Metric grid gap 12px; card padding 16px.
 
-## Шрифты
-Число 28px tabular-nums, подпись 14px muted.
+## Fonts
+Number 28px tabular-nums, caption 14px muted.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Пусто: «Данных за период нет» и выбор периода. Загрузка: блоки тех же размеров. Ошибка: текст и «Повторить» в блоке, остальные живут.
+## States
+Empty: "No data for the period" and a period picker. Loading: blocks of the same size. Error: text and "Retry" inside the block, the others keep working.
 
-## Телефон и компьютер
-375: показатели в колонку. 1440: три в ряд, список сбоку от графика.
+## Phone and desktop
+375: metrics stacked. 1440: three in a row, list beside the chart.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -75,8 +74,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Изменение подписано словом или знаком, не только цветом.
+## How to check
+Change is labeled with a word or sign, not color alone.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

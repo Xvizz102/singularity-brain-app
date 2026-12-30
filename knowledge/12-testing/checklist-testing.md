@@ -1,6 +1,6 @@
 ---
 id: checklist-testing
-title: "Чек-лист: Тестирование"
+title: "Checklist: Testing"
 category: 12-testing
 kind: checklist
 tags: ["checklist"]
@@ -8,17 +8,17 @@ links: ["test-new-logic", "test-would-fail", "test-bug-first", "test-pyramid", "
 sources: []
 ---
 
-- [ ] **Тест в том же изменении** (`test-new-logic`): Дифф содержит тесты.
-- [ ] **Тест обязан уметь падать** (`test-would-fail`): Инвертируй условие вручную.
-- [ ] **Баг сначала в тесте** (`test-bug-first`): В истории тест падал.
-- [ ] **Много unit, мало e2e** (`test-pyramid`): Время прогона и соотношение файлов.
-- [ ] **Тестируй поведение, не внутренности** (`test-public-interface`): Рефакторинг без изменения поведения не красит тесты.
-- [ ] **Интеграционные тесты на стыках** (`test-integration-boundaries`): У каждого стыка есть тест.
-- [ ] **Ищи элементы по роли и имени** (`query-by-role`): grep по CSS-селекторам в тестах.
-- [ ] **Ожидания с автоповтором** (`e2e-web-first`): Линтер `no-floating-promises`.
-- [ ] **Без sleep в тестах** (`no-sleep-in-tests`): grep `waitForTimeout|sleep`.
-- [ ] **E2E на главные сценарии** (`e2e-critical-only`): Нет e2e, повторяющих unit.
-- [ ] **Тесты не зависят друг от друга** (`isolated-tests`): Запусти один тест и в случайном порядке.
-- [ ] **Не тестируй чужие сервисы** (`no-external-in-tests`): Прогон без интернета.
-- [ ] **Не чини тест удалением проверки** (`never-weaken-tests`): Дифф тестов: не стало ли меньше проверок.
-- [ ] **Тест не повторяет реализацию** (`no-tautological-tests`): В assert нет вызова проверяемой логики.
+- [ ] **Test in the same change** (`test-new-logic`): The diff contains tests.
+- [ ] **A test must be able to fail** (`test-would-fail`): Invert a condition by hand.
+- [ ] **Bug in a test first** (`test-bug-first`): In history the test was failing.
+- [ ] **Many unit, few e2e** (`test-pyramid`): Run time and file ratio.
+- [ ] **Test behavior, not internals** (`test-public-interface`): A refactor without behavior change does not turn tests red.
+- [ ] **Integration tests at the seams** (`test-integration-boundaries`): Every seam has a test.
+- [ ] **Find elements by role and name** (`query-by-role`): grep tests for CSS selectors.
+- [ ] **Auto-retrying expectations** (`e2e-web-first`): The `no-floating-promises` lint rule.
+- [ ] **No sleep in tests** (`no-sleep-in-tests`): grep `waitForTimeout|sleep`.
+- [ ] **E2E for main scenarios** (`e2e-critical-only`): No e2e that repeats unit tests.
+- [ ] **Tests do not depend on each other** (`isolated-tests`): Run one test alone and in random order.
+- [ ] **Do not test other people's services** (`no-external-in-tests`): Run without internet.
+- [ ] **Do not fix a test by removing the check** (`never-weaken-tests`): Test diff: are there fewer checks now.
+- [ ] **A test does not repeat the implementation** (`no-tautological-tests`): The assert has no call to the logic under test.

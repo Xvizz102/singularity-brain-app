@@ -1,6 +1,6 @@
 ---
 id: no-invented-api
-title: "Не пиши API по памяти"
+title: "Do not write APIs from memory"
 category: 09-architecture
 kind: dont
 tags: ["code", "ai-slop", "agent"]
@@ -8,20 +8,20 @@ links: ["agent-read-first", "verify-dependency-exists"]
 sources: []
 ---
 
-## Правило
-Проверь метод и параметр в документации или типах установленной версии.
+## Rule
+Check the method and parameter in the docs or types of the installed version.
 
-## Почему
-Модели уверенно выдумывают опции.
+## Why
+Models confidently invent options.
 
-## Хорошо
-Открыл `node_modules/<pkg>/*.d.ts`.
+## Good
+Opened `node_modules/<pkg>/*.d.ts`.
 
-## Плохо
+## Bad
 `fs.readFile(path, { retry: 3 })`.
 
-## Как проверить
-`tsc` и один настоящий запуск.
+## How to check
+`tsc` and one real run.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

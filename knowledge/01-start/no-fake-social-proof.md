@@ -1,6 +1,6 @@
 ---
 id: no-fake-social-proof
-title: "Не выдумывай отзывы и цифры"
+title: "Do not invent reviews or numbers"
 category: 01-start
 kind: dont
 tags: ["start", "ai-slop", "ethics"]
@@ -8,17 +8,17 @@ links: ["no-lorem-ipsum", "store-no-rank-claims"]
 sources: ["https://support.google.com/googleplay/android-developer/answer/13393723?hl=en"]
 ---
 
-## Правило
-Никаких придуманных цитат, логотипов клиентов, рейтингов и «10 000+ пользователей».
+## Rule
+No made-up quotes, customer logos, ratings or "10,000+ users".
 
-## Почему
-Это обман пользователя; в Google Play анонимные отзывы в листинге запрещены.
+## Why
+It deceives the user; Google Play forbids anonymous testimonials in listings.
 
-## Хорошо
-Блока отзывов нет, пока нет отзывов.
+## Good
+No reviews block until there are reviews.
 
-## Плохо
-«★★★★★ Anna K.: изменило мою жизнь».
+## Bad
+"★★★★★ Anna K.: changed my life".
 
-## Как проверить
-У каждой цифры и цитаты есть источник, который можно показать.
+## How to check
+Every number and quote has a source you can show.

@@ -1,6 +1,6 @@
 ---
 id: ref-error-screen
-title: "Эталон: экран ошибки"
+title: "Reference: error screen"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["safe-error-responses", "copy-error-message", "copy-no-blame"]
 sources: []
 ---
 
-## Структура сверху вниз
-Что случилось, что с данными, «Повторить», путь назад, код обращения.
+## Structure, top to bottom
+What happened, what about the data, "Retry", way back, reference code.
 
-## Размеры и отступы
-До 28rem, по центру.
+## Sizes and spacing
+Up to 28rem, centered.
 
-## Шрифты
-H1 28px, код 14px muted.
+## Fonts
+H1 28px, code 14px muted.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ H1 28px, код 14px muted.
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Варианты: нет сети (повторить), 404 (на главную), 500 (повторить и код). Без stack trace.
+## States
+Variants: no network (retry), 404 (go home), 500 (retry and code). No stack trace.
 
-## Телефон и компьютер
-Одинаково на 375 и 1440.
+## Phone and desktop
+Same at 375 and 1440.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -62,8 +61,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Есть действие и видно, что пропало или сохранилось.
+## How to check
+There is an action, and it is clear what was lost or saved.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

@@ -1,6 +1,6 @@
 ---
 id: copy-no-blame
-title: "Без «ой», «пожалуйста» и обвинений в ошибках"
+title: "No \"oops\", \"please\" or blame in errors"
 category: 07-ux-copy
 kind: dont
 tags: ["copy"]
@@ -8,17 +8,17 @@ links: ["copy-error-message"]
 sources: ["https://design-system.service.gov.uk/components/error-message/"]
 ---
 
-## Правило
-Убери «oops», «sorry», «please», «неверный ввод».
+## Rule
+Remove "oops", "sorry", "please", "invalid input".
 
-## Почему
-GOV.UK советует прямое описание.
+## Why
+GOV.UK advises direct description.
 
-## Хорошо
-«Введите сумму цифрами».
+## Good
+"Enter the amount in digits".
 
-## Плохо
-«Упс! Вы ввели что-то не то 😅».
+## Bad
+"Oops! You typed something wrong 😅".
 
-## Как проверить
-Поиск этих слов в строках.
+## How to check
+Search the strings for these words.

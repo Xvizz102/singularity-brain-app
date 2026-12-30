@@ -1,6 +1,6 @@
 ---
 id: disabled-avoid
-title: "Избегай disabled-кнопок"
+title: "Avoid disabled buttons"
 category: 05-components
 kind: do
 tags: ["components", "states", "a11y"]
@@ -8,17 +8,17 @@ links: ["all-states"]
 sources: ["https://design-system.service.gov.uk/components/button/"]
 ---
 
-## Правило
-Лучше активная кнопка, которая объясняет, чего не хватает.
+## Rule
+Prefer an active button that explains what is missing.
 
-## Почему
-Серая кнопка не говорит, почему.
+## Why
+A gray button does not say why.
 
-## Хорошо
-Нажатие показывает незаполненные поля.
+## Good
+Clicking shows the unfilled fields.
 
-## Плохо
-«Отправить» серая без объяснений.
+## Bad
+"Submit" grayed out with no explanation.
 
-## Как проверить
-Для каждого disabled есть видимая причина.
+## How to check
+Every disabled has a visible reason.

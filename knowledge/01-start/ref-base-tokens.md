@@ -1,6 +1,6 @@
 ---
 id: ref-base-tokens
-title: "Эталон: базовые токены интерфейса"
+title: "Reference: base interface tokens"
 category: 01-start
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["design-tokens", "semantic-tokens", "spacing-scale", "type-scale", "text
 sources: []
 ---
 
-## Структура сверху вниз
-Токены цвета, отступов, радиуса; затем базовые стили body, кнопки, поля, фокуса. Остальные эталоны используют ровно эту основу.
+## Structure, top to bottom
+Color, spacing and radius tokens; then base styles for body, buttons, fields, focus. Other references use exactly this base.
 
-## Размеры и отступы
-Отступы 4/8/12/16/24/32/48. Радиус 8px. Кнопки и поля от 44px.
+## Sizes and spacing
+Spacing 4/8/12/16/24/32/48. Radius 8px. Buttons and fields at least 44px.
 
-## Шрифты
-system-ui; 14, 16, 20, 28px (в rem).
+## Fonts
+system-ui; 14, 16, 20, 28px (in rem).
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ system-ui; 14, 16, 20, 28px (в rem).
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Фокус: outline 2px accent. Отключённые состояния не используются без объяснения.
+## States
+Focus: 2px accent outline. Do not use disabled states without explanation.
 
-## Телефон и компьютер
-Одна основа для 375 и 1440; контейнер `.wrap` до 72rem.
+## Phone and desktop
+One base for 375 and 1440; `.wrap` container up to 72rem.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -65,8 +64,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-В компонентах нет сырых hex, только `var(--...)`.
+## How to check
+Components have no raw hex, only `var(--...)`.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

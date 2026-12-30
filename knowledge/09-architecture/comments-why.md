@@ -1,6 +1,6 @@
 ---
 id: comments-why
-title: "Комментарий объясняет почему"
+title: "A comment explains why"
 category: 09-architecture
 kind: do
 tags: ["code"]
@@ -8,17 +8,17 @@ links: ["no-narrating-comments"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Причины, ограничения, ссылки; не пересказ строки.
+## Rule
+Reasons, constraints, links; not a retelling of the line.
 
-## Почему
-Что делает код, видно из кода.
+## Why
+What the code does is visible from the code.
 
-## Хорошо
+## Good
 `// API отдаёт секунды, а не мс`.
 
-## Плохо
+## Bad
 `// увеличиваем i на 1`.
 
-## Как проверить
-Удали комментарий: потерялось ли что-то.
+## How to check
+Delete the comment: was anything lost.

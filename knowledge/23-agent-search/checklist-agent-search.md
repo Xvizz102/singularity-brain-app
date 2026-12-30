@@ -1,6 +1,6 @@
 ---
 id: checklist-agent-search
-title: "Чек-лист: Как агенту искать"
+title: "Checklist: How an agent searches"
 category: 23-agent-search
 kind: checklist
 tags: ["checklist"]
@@ -8,36 +8,36 @@ links: ["kb-task-to-query", "kb-short-stems", "kb-pick-tool", "kb-run-brief", "k
 sources: []
 ---
 
-- [ ] **Задачу разбирай на короткие запросы** (`kb-task-to-query`): Первые три результата относятся к задаче.
-- [ ] **Ищи основой слова и на двух языках** (`kb-short-stems`): Сравни выдачу двух языков: наборы id различаются.
-- [ ] **Выбирай инструмент базы по вопросу** (`kb-pick-tool`): Каждое применённое правило прочитано через `get_note` или `brief`.
-- [ ] **Для новой задачи запускай brief** (`kb-run-brief`): В начале задачи есть вызов `brief` или объяснение, почему он недоступен.
-- [ ] **Пустая выдача: меняй запрос, потом скажи** (`kb-empty-result`): Есть минимум два разных запроса до вывода «нет».
-- [ ] **Широкая выдача: сужай фильтром** (`kb-broad-result`): В работу взято не больше нескольких самых близких.
-- [ ] **Пустой ответ чек-листа: бери из available** (`kb-checklist-trap`): В конце задачи пройден чек-лист с подходящим заголовком или сказано, что его нет.
-- [ ] **Ссылайся на id заметки** (`kb-cite-id`): Каждый названный id открывается без ошибки.
-- [ ] **По имени: сначала файлы, потом строки** (`code-find-by-name`): Перед чтением есть список кандидатов.
-- [ ] **По ошибке: ищи неизменяемую часть** (`code-find-by-error`): Найдено место, где сообщение формируется.
-- [ ] **Перед правкой найди все вызовы** (`code-find-callers`): Число найденных мест совпадает с числом проверенных.
-- [ ] **Когда и зачем: история git** (`code-git-history`): Назван коммит, который её добавил.
-- [ ] **Сужай по пути и типу** (`code-narrow-scope`): Выдача помещается на экран или сведена к списку файлов.
-- [ ] **Знай, когда остановиться** (`code-stop-rule`): У поиска есть записанный вывод.
-- [ ] **Запрос из предмета, версии и признака** (`web-phrase-query`): В запросе есть имя продукта и признак проблемы.
-- [ ] **Операторы: кавычки, site:, минус, даты** (`web-operators`): Операторы работают не во всех поисковых инструментах: проверь, что домены в выдаче те.
-- [ ] **Первоисточник вместо пересказа** (`web-primary-source`): Ссылка ведёт на того, кто отвечает за факт.
-- [ ] **Проверь дату и версию** (`web-check-date`): В ответе названы версия или дата.
-- [ ] **Спорное сверяй по двум независимым** (`web-two-sources`): У источников разные авторы и они не ссылаются друг на друга как на единственное основание.
-- [ ] **Документацию ищи от корня проекта** (`web-official-docs`): Домен подтверждён пакетом или репозиторием.
-- [ ] **Ошибку библиотеки ищи в issues** (`web-issues-search`): Прочитаны конец обсуждения и версия с исправлением.
-- [ ] **Пакет проверяй через реестр** (`web-package-search`): Репозиторий из реестра существует и совпадает с ожидаемым.
-- [ ] **Картинки и шрифты: сначала лицензия** (`web-asset-license`): У каждого файла есть ссылка на лицензию.
-- [ ] **Сначала список и поиск, потом чтение** (`files-list-then-read`): Перед чтением большого файла есть номер нужной строки.
-- [ ] **Длинный документ: оглавление и окно** (`files-read-window`): Вывод «нет» сделан после поиска по всему файлу.
-- [ ] **В логе ищи первую ошибку и окружение** (`logs-search`): Названа первая ошибка по времени.
-- [ ] **MCP: сначала список инструментов и схема** (`mcp-discover-tools`): Каждый вызов соответствует объявленной схеме.
-- [ ] **Не выдумывай ссылки** (`search-no-invented-links`): Открой каждую ссылку перед отправкой.
-- [ ] **Не отвечай по заголовку из выдачи** (`search-read-page`): Можешь показать место на странице.
-- [ ] **Не повторяй тот же запрос** (`search-change-query`): В истории нет двух одинаковых неудачных запросов.
-- [ ] **Эталон поиска: правило в базе** (`ref-search-in-base`): Пройди ход по шагам.
-- [ ] **Эталон поиска: откуда ошибка** (`ref-search-in-code`): Пройди ход по шагам.
-- [ ] **Эталон поиска: факт из интернета** (`ref-search-on-web`): Пройди ход по шагам.
+- [ ] **Split the task into short queries** (`kb-task-to-query`): The first three results relate to the task.
+- [ ] **Search by word stem and in two languages** (`kb-short-stems`): Compare the results of the two languages: the id sets differ.
+- [ ] **Pick the knowledge tool by the question** (`kb-pick-tool`): Every applied rule was read via `get_note` or `brief`.
+- [ ] **Run brief for a new task** (`kb-run-brief`): There is a `brief` call at the start of the task, or an explanation why it is unavailable.
+- [ ] **Empty results: change the query, then say so** (`kb-empty-result`): At least two different queries before concluding "no".
+- [ ] **Broad results: narrow with a filter** (`kb-broad-result`): No more than a few of the closest are taken into work.
+- [ ] **Empty checklist reply: pick from available** (`kb-checklist-trap`): At the end of the task a checklist with a fitting title is gone through, or it is stated that there is none.
+- [ ] **Cite the note id** (`kb-cite-id`): Every named id opens without error.
+- [ ] **By name: files first, then lines** (`code-find-by-name`): There is a candidate list before reading.
+- [ ] **By error: search the invariant part** (`code-find-by-error`): The place where the message is formed is found.
+- [ ] **Find all callers before editing** (`code-find-callers`): The number of places found equals the number checked.
+- [ ] **When and why: git history** (`code-git-history`): The commit that added it is named.
+- [ ] **Narrow by path and type** (`code-narrow-scope`): Output fits on a screen or is reduced to a file list.
+- [ ] **Know when to stop** (`code-stop-rule`): The search has a written conclusion.
+- [ ] **Query from subject, version and symptom** (`web-phrase-query`): The query has the product name and the symptom.
+- [ ] **Operators: quotes, site:, minus, dates** (`web-operators`): Operators do not work in every search tool: check that the domains in results are right.
+- [ ] **Primary source instead of a retelling** (`web-primary-source`): The link leads to whoever is responsible for the fact.
+- [ ] **Check date and version** (`web-check-date`): The answer names a version or date.
+- [ ] **Verify disputed things in two independent sources** (`web-two-sources`): The sources have different authors and do not cite each other as the sole basis.
+- [ ] **Find docs from the project root** (`web-official-docs`): The domain is confirmed by the package or repository.
+- [ ] **Search a library error in issues** (`web-issues-search`): The end of the discussion and the version with the fix were read.
+- [ ] **Check a package via the registry** (`web-package-search`): The repository from the registry exists and matches the expected one.
+- [ ] **Images and fonts: license first** (`web-asset-license`): Every file has a link to its license.
+- [ ] **List and search first, then read** (`files-list-then-read`): Before reading a big file you have the line number you need.
+- [ ] **Long document: outline and window** (`files-read-window`): A "no" conclusion is made after searching the whole file.
+- [ ] **In a log, find the first error and its surroundings** (`logs-search`): The first error by time is named.
+- [ ] **MCP: tool list and schema first** (`mcp-discover-tools`): Every call matches the declared schema.
+- [ ] **Do not invent links** (`search-no-invented-links`): Open every link before sending.
+- [ ] **Do not answer from a result title** (`search-read-page`): You can show the place on the page.
+- [ ] **Do not repeat the same query** (`search-change-query`): History has no two identical failed queries.
+- [ ] **Search reference: a rule in the base** (`ref-search-in-base`): Walk through the steps.
+- [ ] **Search reference: where an error comes from** (`ref-search-in-code`): Walk through the steps.
+- [ ] **Search reference: a fact from the internet** (`ref-search-on-web`): Walk through the steps.

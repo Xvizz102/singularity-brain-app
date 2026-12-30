@@ -1,6 +1,6 @@
 ---
 id: ref-game-store-page
-title: "Эталон: страница игры в сторе"
+title: "Reference: game store page"
 category: 21-game-store-page
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["store-screens-gameplay", "store-first-three-screens", "store-video-shor
 sources: []
 ---
 
-## Структура сверху вниз
-Иконка, название до 30 символов, подзаголовок, «Получить»; 3 скриншота геймплея (цикл, прогресс, особенность); что делаешь в игре; что за деньги; возраст и доступность.
+## Structure, top to bottom
+Icon, name up to 30 characters, subtitle, "Get"; 3 gameplay screenshots (loop, progress, special feature); what you do in the game; what costs money; age rating and accessibility.
 
-## Размеры и отступы
-Скриншоты 9:16 в прокручиваемой ленте; в сторе грузи размеры из его документации.
+## Sizes and spacing
+9:16 screenshots in a scrolling strip; for the store upload the sizes from its documentation.
 
-## Шрифты
-Подписи на скриншотах крупные, до 5 слов.
+## Fonts
+Large screenshot captions, up to 5 words.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Демо помечено словом; без рейтингов, «#1» и скидок в графике.
+## States
+A demo is labeled with a word; no ratings, "#1" or discounts in the art.
 
-## Телефон и компьютер
-375: лента листается. 1440: три в ряд.
+## Phone and desktop
+375: the strip scrolls. 1440: three in a row.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -63,8 +62,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-По трём кадрам понятно, что делать в игре.
+## How to check
+From three frames it is clear what to do in the game.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

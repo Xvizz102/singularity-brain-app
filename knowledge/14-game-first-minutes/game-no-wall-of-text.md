@@ -1,6 +1,6 @@
 ---
 id: game-no-wall-of-text
-title: "Без простыней текста"
+title: "No walls of text"
 category: 14-game-first-minutes
 kind: dont
 tags: ["games", "onboarding", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["game-teach-by-doing"]
 sources: ["https://gameaccessibilityguidelines.com/basic/"]
 ---
 
-## Правило
-Одна подсказка за раз, листается в темпе игрока.
+## Rule
+One hint at a time, advanced at the player's pace.
 
-## Почему
-Стену текста пролистывают.
+## Why
+A wall of text gets skipped.
 
-## Хорошо
-Короткая фраза рядом с объектом.
+## Good
+A short phrase next to the object.
 
-## Плохо
-Окно на 200 слов с таймером.
+## Bad
+A 200-word window with a timer.
 
-## Как проверить
-Нет подсказки длиннее двух строк, и она не исчезает сама.
+## How to check
+No hint longer than two lines, and it does not disappear by itself.

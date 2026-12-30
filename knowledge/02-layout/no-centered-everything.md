@@ -1,6 +1,6 @@
 ---
 id: no-centered-everything
-title: "Не центрируй весь текст"
+title: "Do not center all text"
 category: 02-layout
 kind: dont
 tags: ["layout", "ai-slop", "typography"]
@@ -8,20 +8,20 @@ links: ["line-length", "alignment-grid"]
 sources: []
 ---
 
-## Правило
-По центру только короткие заголовки и пустые состояния; абзацы и списки по левому краю.
+## Rule
+Center only short headings and empty states; paragraphs and lists align left.
 
-## Почему
-У центрированного абзаца каждая строка начинается в новом месте.
+## Why
+In a centered paragraph every line starts at a new place.
 
-## Хорошо
-Заголовок по центру, три абзаца слева.
+## Good
+Heading centered, three paragraphs left.
 
-## Плохо
-Весь лендинг, включая списки, по центру.
+## Bad
+The whole landing page centered, lists included.
 
-## Как проверить
-Есть ли центрированный текст длиннее трёх строк.
+## How to check
+Is there centered text longer than three lines.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

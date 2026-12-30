@@ -1,6 +1,6 @@
 ---
 id: no-external-in-tests
-title: "Не тестируй чужие сервисы"
+title: "Do not test other people's services"
 category: 12-testing
 kind: dont
 tags: ["testing"]
@@ -8,17 +8,17 @@ links: ["isolated-tests"]
 sources: ["https://playwright.dev/docs/best-practices"]
 ---
 
-## Правило
-Сторонние ответы мокай.
+## Rule
+Mock third-party responses.
 
-## Почему
-Их сбой красит твой CI.
+## Why
+Their outage turns your CI red.
 
-## Хорошо
-`page.route` с ответом.
+## Good
+`page.route` with a response.
 
-## Плохо
-Тест ходит в настоящий платёжный API.
+## Bad
+A test calls the real payment API.
 
-## Как проверить
-Прогон без интернета.
+## How to check
+Run without internet.

@@ -1,6 +1,6 @@
 ---
 id: game-season-pacing
-title: "Сезон около месяца с паузой"
+title: "A season of about a month with a pause"
 category: 19-game-retention-social
 kind: do
 tags: ["games", "retention", "liveops"]
@@ -8,17 +8,17 @@ links: ["game-mission-optional-spend"]
 sources: ["https://create.roblox.com/docs/production/game-design/season-pass-design"]
 ---
 
-## Правило
-Старт: месяц, 10 уровней, между сезонами минимум неделя.
+## Rule
+To start: a month, 10 levels, at least a week between seasons.
 
-## Почему
-Ориентиры Roblox.
+## Why
+Roblox guidelines.
 
-## Хорошо
-Ежедневные задания трёх типов.
+## Good
+Daily tasks of three types.
 
-## Плохо
-Сезоны встык без отдыха.
+## Bad
+Seasons back to back without rest.
 
-## Как проверить
-Календарь с паузами.
+## How to check
+A calendar with pauses.

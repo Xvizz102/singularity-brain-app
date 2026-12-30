@@ -1,6 +1,6 @@
 ---
 id: rate-limit-login
-title: "Тормози перебор по аккаунту"
+title: "Throttle guessing per account"
 category: 10-security
 kind: do
 tags: ["security", "auth"]
@@ -8,17 +8,17 @@ links: ["uniform-auth-errors"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"]
 ---
 
-## Правило
-Счётчик неудач на аккаунт, растущая задержка.
+## Rule
+A failure counter per account, growing delay.
 
-## Почему
-Лимит только по IP обходится ботнетом.
+## Why
+An IP-only limit is bypassed by a botnet.
 
-## Хорошо
-Задержка удваивается.
+## Good
+The delay doubles.
 
-## Плохо
-Бесконечные попытки.
+## Bad
+Unlimited attempts.
 
-## Как проверить
-20 неверных паролей подряд.
+## How to check
+20 wrong passwords in a row.

@@ -1,6 +1,6 @@
 ---
 id: checklist-performance
-title: "Чек-лист: Производительность"
+title: "Checklist: Performance"
 category: 11-performance
 kind: checklist
 tags: ["checklist"]
@@ -8,16 +8,16 @@ links: ["lcp-25", "inp-200", "cls-01", "cls-reserve-space", "lcp-image-priority"
 sources: []
 ---
 
-- [ ] **LCP не больше 2.5 s** (`lcp-25`): PageSpeed Insights, field data.
-- [ ] **INP не больше 200 ms** (`inp-200`): web-vitals `onINP` в проде.
-- [ ] **CLS не больше 0.1** (`cls-01`): DevTools, Layout shifts.
-- [ ] **Резервируй место** (`cls-reserve-space`): Медленная сеть, смотри прыжки.
-- [ ] **LCP-картинку грузи первой** (`lcp-image-priority`): Waterfall: hero стартует сразу.
-- [ ] **Lazy только ниже первого экрана** (`lazy-below-fold`): Network при открытии без скролла.
-- [ ] **Дроби задачи длиннее 50 ms** (`long-tasks`): Performance панель, красные long tasks.
-- [ ] **Меньше JavaScript на старте** (`less-js`): Coverage в DevTools.
-- [ ] **Бюджет в CI** (`performance-budget`): CI показывает размер бандла.
-- [ ] **Мерь у настоящих пользователей** (`measure-p75`): Есть дашборд с p75.
-- [ ] **Большие списки порциями** (`paginate-lists`): Засей 100 000 записей.
-- [ ] **Без запросов в цикле** (`no-n-plus-one`): Включи лог SQL и посчитай.
-- [ ] **Эталон: загрузка экрана** (`ref-loading`): Замена заглушек не сдвигает макет.
+- [ ] **LCP at most 2.5 s** (`lcp-25`): PageSpeed Insights, field data.
+- [ ] **INP at most 200 ms** (`inp-200`): web-vitals `onINP` in production.
+- [ ] **CLS at most 0.1** (`cls-01`): DevTools, Layout shifts.
+- [ ] **Reserve space** (`cls-reserve-space`): Slow network, watch for jumps.
+- [ ] **Load the LCP image first** (`lcp-image-priority`): Waterfall: the hero starts immediately.
+- [ ] **Lazy only below the first screen** (`lazy-below-fold`): Network on open without scrolling.
+- [ ] **Split tasks longer than 50 ms** (`long-tasks`): Performance panel, red long tasks.
+- [ ] **Less JavaScript at startup** (`less-js`): Coverage in DevTools.
+- [ ] **Budget in CI** (`performance-budget`): CI shows the bundle size.
+- [ ] **Measure on real users** (`measure-p75`): There is a p75 dashboard.
+- [ ] **Big lists in pages** (`paginate-lists`): Seed 100,000 records.
+- [ ] **No queries in a loop** (`no-n-plus-one`): Turn on the SQL log and count.
+- [ ] **Reference: screen loading** (`ref-loading`): Replacing placeholders does not shift the layout.

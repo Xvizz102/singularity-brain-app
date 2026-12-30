@@ -1,6 +1,6 @@
 ---
 id: files-read-window
-title: "Длинный документ: оглавление и окно"
+title: "Long document: outline and window"
 category: 23-agent-search
 kind: do
 tags: ["search", "files", "docs"]
@@ -8,20 +8,20 @@ links: ["files-list-then-read"]
 sources: []
 ---
 
-## Правило
-Вытащи заголовки, открой нужный раздел с запасом; если обрезано, дочитай по смещению.
+## Rule
+Pull the headings, open the needed section with margin; if truncated, read on by offset.
 
-## Почему
-Обрезанный документ легко принять за целый.
+## Why
+A truncated document is easily taken for a whole one.
 
-## Хорошо
-«Прочитано 1-400 из 1200 строк, про лимиты в разделе 7, открываю его».
+## Good
+"Read 1-400 of 1200 lines, limits are in section 7, opening it".
 
-## Плохо
-«В документе этого нет» после первой страницы.
+## Bad
+"The document does not have it" after the first page.
 
-## Как проверить
-Вывод «нет» сделан после поиска по всему файлу.
+## How to check
+A "no" conclusion is made after searching the whole file.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

@@ -1,6 +1,6 @@
 ---
 id: ref-form
-title: "Эталон: форма с ошибками"
+title: "Reference: form with errors"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["form-single-column", "error-next-to-field", "keep-input-on-error", "val
 sources: []
 ---
 
-## Структура сверху вниз
-Заголовок, сводка ошибок со ссылками, поля в одну колонку, подсказка под подписью, кнопка слева.
+## Structure, top to bottom
+Heading, error summary with links, fields in one column, hint under the label, button on the left.
 
-## Размеры и отступы
-Колонка 30rem, промежуток 16px; ширина поля по длине ответа.
+## Sizes and spacing
+Column 30rem, gap 16px; field width follows answer length.
 
-## Шрифты
-Подпись 16px, подсказка 14px muted, ошибка 14px danger.
+## Fonts
+Label 16px, hint 14px muted, error 14px danger.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Ошибка: рамка danger, текст с «Ошибка:», `aria-invalid`, `aria-describedby`. Введённое сохраняется.
+## States
+Error: danger border, text starting with "Error:", `aria-invalid`, `aria-describedby`. Entered values are kept.
 
-## Телефон и компьютер
-Одинаково на 375 и 1440.
+## Phone and desktop
+Same at 375 and 1440.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -69,8 +68,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Отправь пустую: фокус на сводке, ссылка ведёт к полю.
+## How to check
+Submit empty: focus lands on the summary, the link leads to the field.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

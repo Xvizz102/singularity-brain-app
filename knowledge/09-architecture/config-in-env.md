@@ -1,6 +1,6 @@
 ---
 id: config-in-env
-title: "Конфиг вне кода"
+title: "Config outside the code"
 category: 09-architecture
 kind: do
 tags: ["code", "config"]
@@ -8,17 +8,17 @@ links: ["no-secrets-in-repo"]
 sources: ["https://12factor.net/config"]
 ---
 
-## Правило
-Всё, что различается между окружениями, из переменных окружения.
+## Rule
+Everything that differs between environments comes from environment variables.
 
-## Почему
-Тест Twelve-Factor: можно ли открыть репозиторий прямо сейчас.
+## Why
+Twelve-Factor test: could the repository be made public right now.
 
-## Хорошо
+## Good
 `process.env.DATABASE_URL`.
 
-## Плохо
-Адрес прод-базы в коде.
+## Bad
+A production database address in code.
 
-## Как проверить
-grep по `http://`, `key`, `password`.
+## How to check
+grep for `http://`, `key`, `password`.

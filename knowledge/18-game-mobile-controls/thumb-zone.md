@@ -1,6 +1,6 @@
 ---
 id: thumb-zone
-title: "Движение слева, камера справа"
+title: "Movement left, camera right"
 category: 18-game-mobile-controls
 kind: do
 tags: ["games", "mobile", "controls"]
@@ -8,17 +8,17 @@ links: ["touch-target-44", "safe-areas"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/game-controls"]
 ---
 
-## Правило
-Привычная раскладка под большие пальцы, меню сверху.
+## Rule
+The familiar thumb layout, menu at the top.
 
-## Почему
-Так ожидают игроки и советует Apple.
+## Why
+Players expect it and Apple advises it.
 
-## Хорошо
-Стик слева, действия справа, пауза вверху.
+## Good
+Stick left, actions right, pause at the top.
 
-## Плохо
-Пауза под большим пальцем.
+## Bad
+Pause under the thumb.
 
-## Как проверить
-Сыграй, держа телефон двумя руками.
+## How to check
+Play holding the phone with two hands.

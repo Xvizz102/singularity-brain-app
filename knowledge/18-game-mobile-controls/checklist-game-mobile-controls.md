@@ -1,6 +1,6 @@
 ---
 id: checklist-game-mobile-controls
-title: "Чек-лист: Игры: мобильное управление"
+title: "Checklist: Games: mobile controls"
 category: 18-game-mobile-controls
 kind: checklist
 tags: ["checklist"]
@@ -8,12 +8,12 @@ links: ["touch-target-44", "thumb-zone", "game-safe-area", "game-button-press-st
 sources: []
 ---
 
-- [ ] **Игровые кнопки от 44x44 pt** (`touch-target-44`): Измерь на самом маленьком экране.
-- [ ] **Движение слева, камера справа** (`thumb-zone`): Сыграй, держа телефон двумя руками.
-- [ ] **Управление вне выреза и жестов** (`game-safe-area`): Симулятор с вырезом, обе ориентации.
-- [ ] **У виртуальной кнопки есть нажатие** (`game-button-press-state`): Нажми и посмотри на края кнопки.
-- [ ] **На кнопке значок действия** (`game-action-icons`): Новичок угадывает действие.
-- [ ] **Кнопки по контексту** (`game-contextual-controls`): Пройди уровень и отметь никогда не нажатые.
-- [ ] **Настраиваемое управление** (`game-remap-settings`): Переназначь и перезапусти игру.
-- [ ] **На ПК мышь и клавиатура как родные** (`game-controller-keyboard`): Пройди меню без касаний.
-- [ ] **Эталон: настройки игры** (`ref-game-settings`): Перезапусти игру: настройки на месте.
+- [ ] **Game buttons at least 44x44 pt** (`touch-target-44`): Measure on the smallest screen.
+- [ ] **Movement left, camera right** (`thumb-zone`): Play holding the phone with two hands.
+- [ ] **Controls outside cutout and gestures** (`game-safe-area`): Simulator with a cutout, both orientations.
+- [ ] **A virtual button has a pressed state** (`game-button-press-state`): Press and look at the edges of the button.
+- [ ] **Action icon on the button** (`game-action-icons`): A newcomer guesses the action.
+- [ ] **Buttons by context** (`game-contextual-controls`): Clear a level and mark the ones never pressed.
+- [ ] **Configurable controls** (`game-remap-settings`): Remap and restart the game.
+- [ ] **On PC, mouse and keyboard feel native** (`game-controller-keyboard`): Go through the menu without touches.
+- [ ] **Reference: game settings** (`ref-game-settings`): Restart the game: settings are still there.

@@ -1,6 +1,6 @@
 ---
 id: mobile-first-scope
-title: "Начинай с узкого экрана"
+title: "Start with the narrow screen"
 category: 01-start
 kind: do
 tags: ["start", "responsive"]
@@ -8,17 +8,17 @@ links: ["breakpoints", "reflow-320"]
 sources: ["https://www.w3.org/TR/WCAG22/#reflow"]
 ---
 
-## Правило
-Сначала раскладка на 320 CSS px, потом расширения для планшета и десктопа.
+## Rule
+Lay out for 320 CSS px first, then extend to tablet and desktop.
 
-## Почему
-WCAG требует работы без потерь на ширине 320 CSS px, а сузить готовый десктоп труднее.
+## Why
+WCAG requires no loss at 320 CSS px width, and narrowing a finished desktop layout is harder.
 
-## Хорошо
-Одна колонка, сетка добавляется через `min-width`.
+## Good
+One column; add the grid via `min-width`.
 
-## Плохо
-Фиксированная ширина 1200px и горизонтальный скролл на телефоне.
+## Bad
+Fixed 1200px width and horizontal scroll on a phone.
 
-## Как проверить
-Открой на 320px: нет горизонтального скролла и обрезанных действий.
+## How to check
+Open at 320px: no horizontal scroll, no clipped actions.

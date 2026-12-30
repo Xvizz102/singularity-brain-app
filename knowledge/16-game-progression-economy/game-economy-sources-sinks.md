@@ -1,6 +1,6 @@
 ---
 id: game-economy-sources-sinks
-title: "Считай источники и траты"
+title: "Count sources and sinks"
 category: 16-game-progression-economy
 kind: do
 tags: ["games", "economy"]
@@ -8,17 +8,17 @@ links: ["game-economy-model", "game-track-currency"]
 sources: ["https://create.roblox.com/docs/production/game-design/balance-virtual-economies"]
 ---
 
-## Правило
-Для каждой валюты выпиши, откуда берётся и куда уходит.
+## Rule
+For each currency write down where it comes from and where it goes.
 
-## Почему
-Без трат валюта обесценивается.
+## Why
+Without sinks currency loses value.
 
-## Хорошо
-Доход с рыбы, траты на удочки и наживку.
+## Good
+Income from fish, spending on rods and bait.
 
-## Плохо
-Монеты копятся и не нужны.
+## Bad
+Coins pile up and are not needed.
 
-## Как проверить
-Баланс игрока по дням в симуляции.
+## How to check
+Player balance by day in a simulation.

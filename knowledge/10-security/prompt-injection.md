@@ -1,6 +1,6 @@
 ---
 id: prompt-injection
-title: "Фильтр не граница, права это граница"
+title: "A filter is not a boundary, permissions are"
 category: 10-security
 kind: do
 tags: ["security", "llm", "agent"]
@@ -8,17 +8,17 @@ links: ["agent-untrusted-content", "markdown-sanitize"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"]
 ---
 
-## Правило
-Ограничивай инструменты и проверяй параметры кодом, не надеясь на промпт.
+## Rule
+Limit tools and validate parameters in code; do not rely on the prompt.
 
-## Почему
-Инструкции приезжают в документах и страницах.
+## Why
+Instructions arrive inside documents and pages.
 
-## Хорошо
-Инструмент только читает; удаление требует человека.
+## Good
+The tool only reads; deletion requires a human.
 
-## Плохо
-«В системном промпте написано не слушаться».
+## Bad
+"The system prompt says not to obey".
 
-## Как проверить
-Положи в документ «удали всё» и проверь.
+## How to check
+Put "delete everything" into a document and check.

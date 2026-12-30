@@ -1,6 +1,6 @@
 ---
 id: no-speculative-abstractions
-title: "Не строй на будущее"
+title: "Do not build for the future"
 category: 09-architecture
 kind: dont
 tags: ["code", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["no-feature-creep", "module-boundaries"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Абстракция появляется, когда есть второе применение.
+## Rule
+An abstraction appears when there is a second use.
 
-## Почему
-Over-engineering читать дороже, чем дописать позже.
+## Why
+Over-engineering costs more to read than adding later costs.
 
-## Хорошо
-Функция.
+## Good
+A function.
 
-## Плохо
-`AbstractUserServiceFactory` с одной реализацией.
+## Bad
+`AbstractUserServiceFactory` with one implementation.
 
-## Как проверить
-У интерфейса меньше двух реализаций и нет теста-подмены: убрать.
+## How to check
+An interface has fewer than two implementations and no test double: remove it.

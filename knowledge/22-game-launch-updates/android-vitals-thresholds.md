@@ -1,6 +1,6 @@
 ---
 id: android-vitals-thresholds
-title: "Пороги Android vitals"
+title: "Android vitals thresholds"
 category: 22-game-launch-updates
 kind: reference
 tags: ["games", "release", "quality"]
@@ -8,17 +8,17 @@ links: ["game-track-crashes"]
 sources: ["https://developer.android.com/google/play/vitals"]
 ---
 
-## Правило
-Плохо: user-perceived crash от 1.09%, ANR от 0.47%; на модели телефона 8%.
+## Rule
+Bad: user-perceived crash from 1.09%, ANR from 0.47%; on a single phone model 8%.
 
-## Почему
-Выше порога Play снижает видимость.
+## Why
+Above the threshold Play lowers visibility.
 
-## Хорошо
+## Good
 Crash 0.3%.
 
-## Плохо
-ANR 1% «и так сойдёт».
+## Bad
+ANR 1% "good enough".
 
-## Как проверить
-Play Console, Android vitals, окно 28 дней.
+## How to check
+Play Console, Android vitals, 28-day window.

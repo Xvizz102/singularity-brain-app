@@ -4,7 +4,9 @@ import { readFileSync, watchFile } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { KnowledgeBase } from '../knowledge/base';
+import { KnowledgeStore, overlayKey } from '../knowledge/store';
+import { KNOWLEDGE_EVENT, type KnowledgeEvent } from '../shared/knowledge-ipc';
+import { registerKnowledgeIpc } from './knowledge-ipc';
 import { ChatHistory } from '../chat/history';
 import { ChatService } from '../chat/session';
 import { errorKind, NO_KEY } from '../chat/errors';
@@ -18,7 +20,7 @@ import { openrouterProvider } from '../chat/providers/openrouter';
 import { McpHub, serverConfigSchema, type McpSecrets } from '../mcp/hub';
 import { ScriptStore } from '../scripts/store';
 import { preview } from '../shared/preview';
-import { activityPath, scriptsDir, sharedConfigPath } from '../shared/paths';
+import { activityPath, overlayDir, scriptsDir, sharedConfigPath } from '../shared/paths';
 import type { AppConfig, KeyedProvider, ProviderId } from '../shared/types';
 import { Toolbox, type Approve } from '../tools/toolbox';
 import { readJson, Secrets, writeJson } from './store';
@@ -35,7 +37,7 @@ const providerId = z.enum(['claude-code', ...KEYED, 'ollama']);
 const uuid = z.string().regex(/^[0-9a-f-]{36}$/);
 
 let window: BrowserWindow | undefined;
-let base: KnowledgeBase;
+let knowledge: KnowledgeStore;
 
 function main(): void {
   const data = app.getPath('userData');
@@ -46,9 +48,10 @@ function main(): void {
   const hub = new McpHub();
   const store = new ScriptStore(scriptsDir());
   const chosenDir = () => process.env.SINGULARITY_KNOWLEDGE || config.knowledgeDir;
-  const loadBase = () => KnowledgeBase.load(chosenDir() || bundled('knowledge'), Boolean(chosenDir()));
-  const graphState = () => ({ graph: base.graph(), errors: base.errors });
-  base = loadBase();
+  const loadStore = () =>
+    new KnowledgeStore(chosenDir() || bundled('knowledge'), overlayDir(overlayKey(chosenDir())), Boolean(chosenDir()));
+  const graphState = () => ({ graph: knowledge.base().graph(), errors: knowledge.base().errors });
+  knowledge = loadStore();
 
   const saveConfig = () => {
     writeJson(configPath, config);
@@ -60,6 +63,7 @@ function main(): void {
   void connectServers();
 
   // Подтверждение показывает главный процесс: страница не может ни подделать его, ни нажать за человека.
+  const knowledgeChanged = (event: KnowledgeEvent) => window?.webContents.send(KNOWLEDGE_EVENT, event);
   const approve: Approve = async (server, tool, args, signal) => {
     if (!window || signal.aborted) return false;
     const shown = preview(JSON.stringify(args, null, 2) ?? '');
@@ -84,7 +88,14 @@ function main(): void {
     return true;
   };
 
-  const toolbox = () => new Toolbox({ base: () => base, store, workerPath: workerPath(), external: hub, scripts: true, canSave: true, approve });
+  const toolbox = () => new Toolbox({
+    base: () => knowledge.base(),
+    propose: (args) => {
+      const proposal = knowledge.propose(args, 'chat');
+      knowledgeChanged({ noteIds: [], proposals: knowledge.proposals().length });
+      return proposal;
+    },
+    store, workerPath: workerPath(), external: hub, scripts: true, canSave: true, approve });
 
   const provider = (id: ProviderId): Provider => {
     if (id === 'claude-code') return claudeCodeProvider();
@@ -127,7 +138,7 @@ function main(): void {
 
   handle('graph:get', z.undefined(), graphState);
   handle('graph:reload', z.undefined(), () => {
-    base = loadBase();
+    knowledge = loadStore();
     return graphState();
   });
   // Путь приходит только из системного диалога: страница не может подставить свой.
@@ -142,11 +153,23 @@ function main(): void {
       delete config.knowledgeDir;
     }
     saveConfig();
-    base = loadBase();
+    knowledge = loadStore();
     return { ...graphState(), knowledgeDir: config.knowledgeDir };
   });
-  handle('note:get', z.string(), (id) => base.get(id) ?? null);
-  handle('note:search', z.string().max(500), (q) => base.search(q));
+  // Человеку отдаётся русский текст.
+  handle('note:get', z.string(), (id) => {
+    const note = knowledge.base().get(id);
+    return note ? { ...note, ...note.ru } : null;
+  });
+  handle('note:search', z.string().max(500), (q) => knowledge.base().search(q, { lang: 'ru' }));
+  registerKnowledgeIpc(handle, { store: () => knowledge, provider, providerId, changed: knowledgeChanged });
+  // Предложения от внешнего MCP-агента появляются на диске: сообщаем странице.
+  let proposalsSeen = knowledge.proposals().length;
+  const proposalsTimer = setInterval(() => {
+    const count = knowledge.proposals().length;
+    if (count !== proposalsSeen) knowledgeChanged({ noteIds: [], proposals: (proposalsSeen = count) });
+  }, 3000);
+  app.on('will-quit', () => clearInterval(proposalsTimer));
   handle('chat:list', z.undefined(), () => history.list());
   handle('chat:new', z.undefined(), () => history.create());
   handle('chat:open', uuid, (id) => history.get(id) ?? null);

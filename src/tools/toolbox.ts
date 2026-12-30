@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { KnowledgeBase } from '../knowledge/base';
+import { proposalSchema } from '../knowledge/store';
 import type { ToolOutput, ToolSpec } from '../shared/types';
 import { callKnowledgeTool, knowledgeToolSpecs, toInputSchema } from './knowledge';
 import { runScript, type Limits, type ScriptHost } from '../scripts/runner';
@@ -34,8 +35,17 @@ export const scriptToolSpecs = (canSave: boolean): ToolSpec[] => [
     : []),
 ];
 
+export const proposeSpec: ToolSpec = {
+  name: 'propose_note',
+  description:
+    'Propose a new knowledge note or an edit of one. Nothing changes until the human approves it. Write en as short imperative instructions and ru for the human.',
+  inputSchema: toInputSchema(proposalSchema),
+};
+
 export interface ToolboxOptions {
   base: () => KnowledgeBase;
+  /** Кладёт предложение в очередь на согласование. Без него инструмента нет. */
+  propose?: (args: unknown) => { id: string };
   store: ScriptStore;
   workerPath: string | URL;
   external: ExternalTools;
@@ -50,13 +60,25 @@ export class Toolbox {
   constructor(private o: ToolboxOptions) {}
 
   specs(): ToolSpec[] {
-    return this.o.scripts ? [...knowledgeToolSpecs, ...scriptToolSpecs(this.o.canSave)] : [...knowledgeToolSpecs];
+    return [
+      ...knowledgeToolSpecs,
+      ...(this.o.propose ? [proposeSpec] : []),
+      ...(this.o.scripts ? scriptToolSpecs(this.o.canSave) : []),
+    ];
   }
 
   async call(name: string, args: unknown, signal: AbortSignal = new AbortController().signal): Promise<ToolOutput> {
     const fail = (text: string): ToolOutput => ({ text, readIds: [], isError: true });
     if (knowledgeToolSpecs.some((s) => s.name === name)) return callKnowledgeTool(this.o.base(), name, args);
     if (!this.specs().some((s) => s.name === name)) return fail(`Нет инструмента «${name}»`);
+    if (name === 'propose_note') {
+      try {
+        this.o.propose!(args);
+        return { text: 'Предложение отправлено человеку на согласование. В базе пока ничего не изменилось.', readIds: [] };
+      } catch (e) {
+        return fail(e instanceof z.ZodError ? z.prettifyError(e) : (e as Error).message);
+      }
+    }
     if (name === 'list_scripts') {
       const scripts = this.o.store.list().map(({ name: n, description, params }) => ({ name: n, description, params }));
       return { text: `${JSON.stringify(scripts)}\n\n${describeWrappers(this.servers())}`, readIds: [] };

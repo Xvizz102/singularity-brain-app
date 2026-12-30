@@ -1,6 +1,6 @@
 ---
 id: lockfile
-title: "Lockfile в репозитории"
+title: "Lockfile in the repository"
 category: 10-security
 kind: do
 tags: ["security", "supply-chain"]
@@ -8,20 +8,20 @@ links: ["verify-dependency-exists"]
 sources: []
 ---
 
-## Правило
-Коммить lockfile, в CI `npm ci`.
+## Rule
+Commit the lockfile, use `npm ci` in CI.
 
-## Почему
-Сборка берёт те же версии.
+## Why
+The build takes the same versions.
 
-## Хорошо
+## Good
 `npm ci`.
 
-## Плохо
-`npm install` без lock.
+## Bad
+`npm install` without a lock.
 
-## Как проверить
-CI падает при расхождении.
+## How to check
+CI fails on mismatch.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

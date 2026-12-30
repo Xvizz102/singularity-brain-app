@@ -1,6 +1,6 @@
 ---
 id: game-currency-no-expiry
-title: "Купленная валюта не сгорает"
+title: "Purchased currency does not expire"
 category: 20-game-monetization
 kind: do
 tags: ["games", "monetization"]
@@ -8,17 +8,17 @@ links: ["game-restore-purchases"]
 sources: ["https://developer.apple.com/app-store/review/guidelines/"]
 ---
 
-## Правило
-Кредиты за настоящие деньги без срока.
+## Rule
+Credits bought with real money have no expiry.
 
-## Почему
+## Why
 App Review 3.1.1.
 
-## Хорошо
-Кристаллы лежат всегда.
+## Good
+Crystals stay forever.
 
-## Плохо
-«Сгорят через 30 дней».
+## Bad
+"Expires in 30 days".
 
-## Как проверить
-Нет даты истечения у купленного.
+## How to check
+Purchased currency has no expiry date.

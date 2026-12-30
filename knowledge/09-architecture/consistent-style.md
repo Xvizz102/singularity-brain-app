@@ -1,6 +1,6 @@
 ---
 id: consistent-style
-title: "Стиль задаёт линтер"
+title: "The linter sets the style"
 category: 09-architecture
 kind: do
 tags: ["code", "process"]
@@ -8,17 +8,17 @@ links: ["named-exports", "agent-follow-conventions"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Форматтер и линтер в CI; массовое переформатирование отдельным коммитом.
+## Rule
+Formatter and linter in CI; mass reformatting as a separate commit.
 
-## Почему
-Споры о стиле прячут смысл диффа.
+## Why
+Style arguments hide the meaning of a diff.
 
-## Хорошо
-`npm run lint` в CI.
+## Good
+`npm run lint` in CI.
 
-## Плохо
-Фича вместе с переформатированием всего файла.
+## Bad
+A feature together with reformatting the whole file.
 
-## Как проверить
-Дифф содержит только смысловые строки.
+## How to check
+The diff contains only meaningful lines.

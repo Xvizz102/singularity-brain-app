@@ -1,6 +1,6 @@
 ---
 id: checklist-game-art
-title: "Чек-лист: Игры: вид мира и ассеты"
+title: "Checklist: Games: world look and assets"
 category: 17-game-art
 kind: checklist
 tags: ["checklist"]
@@ -8,11 +8,11 @@ links: ["game-readable-silhouettes", "game-color-not-only", "game-art-bible", "g
 sources: []
 ---
 
-- [ ] **Различимые силуэты** (`game-readable-silhouettes`): Залей спрайты чёрным.
-- [ ] **Команды различаются не только цветом** (`game-color-not-only`): Сыграй в grayscale.
-- [ ] **Короткий арт-гайд до ассетов** (`game-art-bible`): Новый ассет ставится рядом с эталоном.
-- [ ] **Не смешивай стили ассетов** (`game-no-mixed-styles`): Скриншот похож на одну игру.
-- [ ] **HUD читается поверх мира** (`game-ui-readable`): Скриншоты на самых светлом и тёмном уровнях.
-- [ ] **В HUD только нужное сейчас** (`game-hud-minimal`): Убери элемент: кто-нибудь заметит?
-- [ ] **Права на каждый ассет** (`game-credit-licenses`): У каждого файла есть строка в списке.
-- [ ] **Эталон: HUD мобильной игры** (`ref-game-hud`): В grayscale всё читается.
+- [ ] **Distinct silhouettes** (`game-readable-silhouettes`): Fill the sprites with black.
+- [ ] **Teams differ by more than color** (`game-color-not-only`): Play in grayscale.
+- [ ] **A short art guide before assets** (`game-art-bible`): A new asset is placed next to the reference.
+- [ ] **Do not mix asset styles** (`game-no-mixed-styles`): A screenshot looks like one game.
+- [ ] **HUD readable over the world** (`game-ui-readable`): Screenshots on the lightest and darkest levels.
+- [ ] **Only what is needed now in the HUD** (`game-hud-minimal`): Remove an element: would anyone notice?
+- [ ] **Rights for every asset** (`game-credit-licenses`): Every file has a line in the list.
+- [ ] **Reference: mobile game HUD** (`ref-game-hud`): Everything is readable in grayscale.

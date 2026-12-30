@@ -1,6 +1,6 @@
 ---
 id: autocomplete-tokens
-title: "Правильные autocomplete"
+title: "Correct autocomplete"
 category: 08-accessibility
 kind: do
 tags: ["a11y", "forms"]
@@ -8,17 +8,17 @@ links: ["form-labels", "accessible-auth"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete"]
 ---
 
-## Правило
+## Rule
 `email`, `current-password`, `new-password`, `one-time-code`, `street-address`.
 
-## Почему
-Автозаполнение и WCAG 1.3.5.
+## Why
+Autofill and WCAG 1.3.5.
 
-## Хорошо
-`autocomplete="new-password"` при регистрации.
+## Good
+`autocomplete="new-password"` at sign-up.
 
-## Плохо
-`autocomplete="off"` на всей форме.
+## Bad
+`autocomplete="off"` on the whole form.
 
-## Как проверить
-Браузер предлагает заполнить.
+## How to check
+The browser offers to fill in.

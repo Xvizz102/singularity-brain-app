@@ -1,6 +1,6 @@
 ---
 id: file-upload
-title: "Загрузки: allowlist и своё имя"
+title: "Uploads: allowlist and your own file name"
 category: 10-security
 kind: do
 tags: ["security", "upload"]
@@ -8,17 +8,17 @@ links: ["validate-input-boundary"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"]
 ---
 
-## Правило
-Разрешённые расширения, проверка сигнатуры, UUID-имя, хранение вне webroot, лимит размера.
+## Rule
+Allowed extensions, signature check, UUID name, storage outside webroot, size limit.
 
-## Почему
-Content-Type подделывается.
+## Why
+Content-Type can be forged.
 
-## Хорошо
+## Good
 `uploads-bucket/<uuid>.png`.
 
-## Плохо
-`public/uploads/` + оригинальное имя.
+## Bad
+`public/uploads/` + the original name.
 
-## Как проверить
-Загрузи `.html` и `shell.php.png`.
+## How to check
+Upload `.html` and `shell.php.png`.

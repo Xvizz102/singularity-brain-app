@@ -1,6 +1,6 @@
 ---
 id: less-js
-title: "Меньше JavaScript на старте"
+title: "Less JavaScript at startup"
 category: 11-performance
 kind: do
 tags: ["performance", "js"]
@@ -8,17 +8,17 @@ links: ["inp-200", "performance-budget"]
 sources: ["https://web.dev/articles/top-cwv", "https://web.dev/articles/optimize-inp"]
 ---
 
-## Правило
-Code splitting, удаление неиспользуемого, без лишних библиотек.
+## Rule
+Code splitting, remove unused code, no extra libraries.
 
-## Почему
-Разбор и выполнение блокируют ввод.
+## Why
+Parsing and execution block input.
 
-## Хорошо
-`import()` для редкого экрана.
+## Good
+`import()` for a rare screen.
 
-## Плохо
-Вся lodash и moment ради одной даты.
+## Bad
+All of lodash and moment for one date.
 
-## Как проверить
-Coverage в DevTools.
+## How to check
+Coverage in DevTools.

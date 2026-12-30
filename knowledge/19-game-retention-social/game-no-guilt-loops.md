@@ -1,6 +1,6 @@
 ---
 id: game-no-guilt-loops
-title: "Не держи игрока виной"
+title: "Do not hold the player by guilt"
 category: 19-game-retention-social
 kind: dont
 tags: ["games", "ethics", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["game-push-optin", "game-no-fake-timers"]
 sources: []
 ---
 
-## Правило
-Без наказаний за перерыв и плачущих персонажей.
+## Rule
+No punishment for a break and no crying characters.
 
-## Почему
-Удерживает страх, а не игра.
+## Why
+Fear retains, not the game.
 
-## Хорошо
-«С возвращением, вот что нового».
+## Good
+"Welcome back, here is what's new".
 
-## Плохо
-Серия из 90 дней сгорает, спасти за деньги.
+## Bad
+A 90-day streak burns, pay to save it.
 
-## Как проверить
-Перерыв в неделю не отнимает прогресс.
+## How to check
+A week's break takes no progress away.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

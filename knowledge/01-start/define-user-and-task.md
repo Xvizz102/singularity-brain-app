@@ -1,6 +1,6 @@
 ---
 id: define-user-and-task
-title: "Сначала назови пользователя и его главную задачу"
+title: "Name the user and their main task first"
 category: 01-start
 kind: do
 tags: ["start", "planning"]
@@ -8,20 +8,20 @@ links: ["one-primary-action", "small-steps"]
 sources: []
 ---
 
-## Правило
-До первого экрана запиши одной фразой: кто пользуется, что делает за один визит, по чему видно успех.
+## Rule
+Before the first screen, write one sentence: who uses it, what they do in one visit, how success shows.
 
-## Почему
-Без этой фразы нечем отсеивать лишние блоки.
+## Why
+Without this sentence there is nothing to filter out extra blocks with.
 
-## Хорошо
-«Курьер отмечает доставку одной рукой, успех: 1 тап из списка».
+## Good
+"A courier marks a delivery with one hand; success: 1 tap from the list".
 
-## Плохо
-«Удобное приложение для всех».
+## Bad
+"A convenient app for everyone".
 
-## Как проверить
-В описании задачи есть роль, действие и измеримый признак успеха.
+## How to check
+The task description has a role, an action and a measurable success sign.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

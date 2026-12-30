@@ -1,6 +1,6 @@
 ---
 id: named-exports
-title: "Именованные экспорты и const"
+title: "Named exports and const"
 category: 09-architecture
 kind: do
 tags: ["code", "typescript"]
@@ -8,17 +8,17 @@ links: ["consistent-style"]
 sources: ["https://google.github.io/styleguide/tsguide.html"]
 ---
 
-## Правило
-`export function`, `const` по умолчанию, без `var`.
+## Rule
+`export function`, `const` by default, no `var`.
 
-## Почему
-Так требует Google TS Style; имя не расползается при импорте.
+## Why
+Google TS Style requires it; the name does not drift on import.
 
-## Хорошо
+## Good
 `export const parse = ...`.
 
-## Плохо
-`export default` и `var`.
+## Bad
+`export default` and `var`.
 
-## Как проверить
+## How to check
 ESLint `no-var`, `prefer-const`, `import/no-default-export`.

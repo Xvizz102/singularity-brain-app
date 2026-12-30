@@ -1,6 +1,6 @@
 ---
 id: game-remap-settings
-title: "Настраиваемое управление"
+title: "Configurable controls"
 category: 18-game-mobile-controls
 kind: do
 tags: ["games", "a11y", "controls"]
@@ -8,17 +8,17 @@ links: ["game-save-everything"]
 sources: ["https://gameaccessibilityguidelines.com/basic/"]
 ---
 
-## Правило
-Переназначение, чувствительность, крупные разнесённые элементы.
+## Rule
+Remapping, sensitivity, large spaced elements.
 
-## Почему
-Одна из самых частых жалоб на доступность.
+## Why
+One of the most frequent accessibility complaints.
 
-## Хорошо
-Кнопки двигаются по экрану.
+## Good
+Buttons can be moved around the screen.
 
-## Плохо
-Жёсткая раскладка.
+## Bad
+A rigid layout.
 
-## Как проверить
-Переназначь и перезапусти игру.
+## How to check
+Remap and restart the game.

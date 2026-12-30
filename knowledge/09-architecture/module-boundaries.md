@@ -1,6 +1,6 @@
 ---
 id: module-boundaries
-title: "Логика отдельно от UI и ввода-вывода"
+title: "Logic separate from UI and I/O"
 category: 09-architecture
 kind: do
 tags: ["code", "architecture"]
@@ -8,17 +8,17 @@ links: ["no-speculative-abstractions", "test-public-interface"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Расчёты в чистых функциях, побочные эффекты на краях.
+## Rule
+Calculations in pure functions, side effects at the edges.
 
-## Почему
-Тестируется без браузера и базы.
+## Why
+Testable without a browser or database.
 
-## Хорошо
-`calcTotal(items)` отдельно от компонента.
+## Good
+`calcTotal(items)` separate from the component.
 
-## Плохо
-Компонент на 600 строк с fetch и формулами.
+## Bad
+A 600-line component with fetch and formulas.
 
-## Как проверить
-Можно ли тестировать правило без рендера.
+## How to check
+Can the rule be tested without rendering.

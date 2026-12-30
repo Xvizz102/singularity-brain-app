@@ -1,6 +1,6 @@
 ---
 id: web-primary-source
-title: "Первоисточник вместо пересказа"
+title: "Primary source instead of a retelling"
 category: 23-agent-search
 kind: do
 tags: ["search", "web"]
@@ -8,20 +8,20 @@ links: ["web-two-sources", "web-official-docs"]
 sources: []
 ---
 
-## Правило
-Спецификация, официальная документация, репозиторий автора; статья только как указатель.
+## Rule
+Specification, official documentation, the author's repository; an article only as a pointer.
 
-## Почему
-Пересказы устаревают и искажают числа.
+## Why
+Retellings go stale and distort numbers.
 
-## Хорошо
-Порог контраста взят из WCAG.
+## Good
+The contrast threshold is taken from WCAG.
 
-## Плохо
-Взят из списка «10 советов».
+## Bad
+Taken from a "10 tips" list.
 
-## Как проверить
-Ссылка ведёт на того, кто отвечает за факт.
+## How to check
+The link leads to whoever is responsible for the fact.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

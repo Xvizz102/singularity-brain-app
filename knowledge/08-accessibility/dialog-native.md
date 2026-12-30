@@ -1,6 +1,6 @@
 ---
 id: dialog-native
-title: "Модалка через dialog.showModal()"
+title: "Modal via dialog.showModal()"
 category: 08-accessibility
 kind: do
 tags: ["a11y", "components"]
@@ -8,17 +8,17 @@ links: ["no-keyboard-trap"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"]
 ---
 
-## Правило
-Нативный `<dialog>` с явной кнопкой закрытия.
+## Rule
+Native `<dialog>` with an explicit close button.
 
-## Почему
-Фон становится inert, Escape работает сам.
+## Why
+The background becomes inert and Escape works by itself.
 
-## Хорошо
+## Good
 `dlg.showModal()`.
 
-## Плохо
-`div` с z-index, фон всё ещё фокусируется.
+## Bad
+A `div` with z-index, the background still focusable.
 
-## Как проверить
-Tab в открытой модалке не уходит на фон; Escape закрывает.
+## How to check
+Tab in an open modal does not go to the background; Escape closes it.

@@ -1,6 +1,6 @@
 ---
 id: isolated-tests
-title: "Тесты не зависят друг от друга"
+title: "Tests do not depend on each other"
 category: 12-testing
 kind: do
 tags: ["testing"]
@@ -8,17 +8,17 @@ links: ["no-external-in-tests"]
 sources: ["https://playwright.dev/docs/best-practices"]
 ---
 
-## Правило
-Каждый готовит своё состояние.
+## Rule
+Each one prepares its own state.
 
-## Почему
-Порядок и параллель ломают зависимые.
+## Why
+Ordering and parallelism break dependent tests.
 
-## Хорошо
-`beforeEach` создаёт пользователя.
+## Good
+`beforeEach` creates a user.
 
-## Плохо
-Второй тест ждёт данные первого.
+## Bad
+The second test waits for data from the first.
 
-## Как проверить
-Запусти один тест и в случайном порядке.
+## How to check
+Run one test alone and in random order.

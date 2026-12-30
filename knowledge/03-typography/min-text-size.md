@@ -1,6 +1,6 @@
 ---
 id: min-text-size
-title: "Не меньше платформенного минимума"
+title: "Never below the platform minimum"
 category: 03-typography
 kind: do
 tags: ["typography", "mobile", "games"]
@@ -8,17 +8,17 @@ links: ["body-size-16", "game-ui-readable"]
 sources: ["https://developer.apple.com/design/human-interface-guidelines/designing-for-games"]
 ---
 
-## Правило
-iOS/iPadOS минимум 11pt (по умолчанию 17), macOS 10pt, tvOS 23pt.
+## Rule
+iOS/iPadOS minimum 11pt (default 17), macOS 10pt, tvOS 23pt.
 
-## Почему
-Это цифры из Apple HIG.
+## Why
+These are Apple HIG figures.
 
-## Хорошо
-Подпись в HUD 13pt.
+## Good
+A 13pt caption in a HUD.
 
-## Плохо
-Подпись 8pt на телефоне.
+## Bad
+An 8pt caption on a phone.
 
-## Как проверить
-Проверь самый мелкий текст на реальном устройстве.
+## How to check
+Check the smallest text on a real device.

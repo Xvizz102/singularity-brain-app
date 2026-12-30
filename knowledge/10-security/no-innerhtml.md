@@ -1,6 +1,6 @@
 ---
 id: no-innerhtml
-title: "Не вставляй чужое через innerHTML"
+title: "Never insert foreign data via innerHTML"
 category: 10-security
 kind: dont
 tags: ["security", "xss"]
@@ -8,17 +8,17 @@ links: ["csp-strict", "markdown-sanitize"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"]
 ---
 
-## Правило
-`textContent`; если нужен HTML, DOMPurify.
+## Rule
+`textContent`; if HTML is needed, DOMPurify.
 
-## Почему
-Прямой путь к XSS.
+## Why
+A direct path to XSS.
 
-## Хорошо
+## Good
 `el.textContent = name`.
 
-## Плохо
+## Bad
 `el.innerHTML = comment`.
 
-## Как проверить
+## How to check
 grep `innerHTML|dangerouslySetInnerHTML`.

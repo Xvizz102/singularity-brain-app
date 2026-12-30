@@ -1,6 +1,6 @@
 ---
 id: agent-small-steps
-title: "Шаги, после каждого из которых всё собирается"
+title: "Steps that each leave a working build"
 category: 13-agent
 kind: do
 tags: ["agent"]
@@ -8,17 +8,17 @@ links: ["small-changes"]
 sources: ["https://google.github.io/eng-practices/review/developer/small-cls.html"]
 ---
 
-## Правило
-Изменил, проверил, дальше.
+## Rule
+Change, check, move on.
 
-## Почему
-Легко найти, что сломало.
+## Why
+Easy to find what broke it.
 
-## Хорошо
-Миграция по одному модулю.
+## Good
+Migration one module at a time.
 
-## Плохо
-30 файлов и первая сборка в конце.
+## Bad
+30 files and the first build at the end.
 
-## Как проверить
-Каждый коммит проходит CI.
+## How to check
+Every commit passes CI.

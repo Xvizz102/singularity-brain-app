@@ -1,6 +1,6 @@
 ---
 id: store-first-three-screens
-title: "Главное в первых трёх скриншотах"
+title: "Lead with the first three screenshots"
 category: 21-game-store-page
 kind: do
 tags: ["games", "store", "marketing"]
@@ -8,17 +8,17 @@ links: ["store-screens-gameplay", "store-video-short"]
 sources: ["https://developer.apple.com/app-store/product-page/"]
 ---
 
-## Правило
-До 10 штук, первые 1-3 видны в поиске.
+## Rule
+Up to 10, the first 1-3 show in search.
 
-## Почему
-Дальше листают немногие.
+## Why
+Few scroll further.
 
-## Хорошо
-Кадр 1 показывает основной цикл.
+## Good
+Frame 1 shows the core loop.
 
-## Плохо
-Кадр 1 с логотипом.
+## Bad
+Frame 1 is a logo.
 
-## Как проверить
-Покажи только три: понятен ли жанр.
+## How to check
+Show only three: is the genre clear.

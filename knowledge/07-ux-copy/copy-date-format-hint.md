@@ -1,6 +1,6 @@
 ---
 id: copy-date-format-hint
-title: "Формат ввода виден заранее"
+title: "Input format visible in advance"
 category: 07-ux-copy
 kind: do
 tags: ["copy", "forms"]
@@ -8,17 +8,17 @@ links: ["copy-error-message"]
 sources: ["https://www.nngroup.com/articles/web-form-design/"]
 ---
 
-## Правило
-Покажи правила до ошибки: формат, длину, требования к паролю.
+## Rule
+Show the rules before the error: format, length, password requirements.
 
-## Почему
-Иначе человек угадывает.
+## Why
+Otherwise the person guesses.
 
-## Хорошо
-«Минимум 15 символов» под полем пароля.
+## Good
+"At least 15 characters" under the password field.
 
-## Плохо
-Требования появляются после отказа.
+## Bad
+Requirements appear after rejection.
 
-## Как проверить
-Открой форму: правила видны.
+## How to check
+Open the form: the rules are visible.

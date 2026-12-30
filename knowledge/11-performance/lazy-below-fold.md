@@ -1,6 +1,6 @@
 ---
 id: lazy-below-fold
-title: "Lazy только ниже первого экрана"
+title: "Lazy only below the first screen"
 category: 11-performance
 kind: do
 tags: ["performance", "images"]
@@ -8,17 +8,17 @@ links: ["lcp-image-priority"]
 sources: ["https://web.dev/articles/browser-level-image-lazy-loading"]
 ---
 
-## Правило
-`loading="lazy"` вне первого экрана, с размерами.
+## Rule
+`loading="lazy"` outside the first screen, with dimensions.
 
-## Почему
-Экономит трафик, но на первом экране замедляет.
+## Why
+It saves traffic but slows things on the first screen.
 
-## Хорошо
-Галерея внизу lazy.
+## Good
+The gallery at the bottom is lazy.
 
-## Плохо
-Lazy на всём подряд.
+## Bad
+Lazy on everything.
 
-## Как проверить
-Network при открытии без скролла.
+## How to check
+Network on open without scrolling.

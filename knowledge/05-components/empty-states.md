@@ -1,6 +1,6 @@
 ---
 id: empty-states
-title: "Пустое состояние ведёт к действию"
+title: "An empty state leads to action"
 category: 05-components
 kind: do
 tags: ["components", "states", "copy"]
@@ -8,20 +8,20 @@ links: ["all-states", "copy-empty-state"]
 sources: []
 ---
 
-## Правило
-Скажи, что тут будет, почему пусто и дай кнопку начать.
+## Rule
+Say what will be here, why it is empty, and give a button to start.
 
-## Почему
-Пустой белый блок выглядит поломкой.
+## Why
+A blank white block looks broken.
 
-## Хорошо
-«Пока нет проектов» и «Создать проект».
+## Good
+"No projects yet" and "Create project".
 
-## Плохо
-Пустая таблица с заголовками.
+## Bad
+An empty table with headers.
 
-## Как проверить
-Зайди новым пользователем.
+## How to check
+Log in as a new user.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

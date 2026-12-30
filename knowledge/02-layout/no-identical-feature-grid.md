@@ -1,6 +1,6 @@
 ---
 id: no-identical-feature-grid
-title: "Не строй сетку из трёх одинаковых «фич»"
+title: "No grid of three identical \"features\""
 category: 02-layout
 kind: dont
 tags: ["layout", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["no-card-soup", "no-emoji-icons"]
 sources: []
 ---
 
-## Правило
-Не ставь по умолчанию три карточки «иконка, два слова, туманное предложение».
+## Rule
+Do not default to three cards of "icon, two words, vague sentence".
 
-## Почему
-Это самый узнаваемый шаблон сгенерированного лендинга.
+## Why
+It is the most recognizable template of a generated landing page.
 
-## Хорошо
-Один настоящий скриншот с подписями того, что на нём делается.
+## Good
+One real screenshot with captions of what is being done on it.
 
-## Плохо
-«Быстро», «Надёжно», «Удобно» с ракетой, щитом и искрами.
+## Bad
+"Fast", "Reliable", "Convenient" with rocket, shield and sparkles.
 
-## Как проверить
-Если поменять название продукта и блок всё ещё подходит, переделай.
+## How to check
+If you change the product name and the block still fits, redo it.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

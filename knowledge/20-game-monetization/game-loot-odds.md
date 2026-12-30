@@ -1,6 +1,6 @@
 ---
 id: game-loot-odds
-title: "Показывай шансы лутбоксов до покупки"
+title: "Show loot box odds before purchase"
 category: 20-game-monetization
 kind: do
 tags: ["games", "monetization", "ethics"]
@@ -8,17 +8,17 @@ links: ["game-economy-model"]
 sources: ["https://developer.apple.com/app-store/review/guidelines/"]
 ---
 
-## Правило
-Шанс каждого типа предмета виден перед оплатой.
+## Rule
+The odds of every item type are visible before payment.
 
-## Почему
-Требование App Review 3.1.1.
+## Why
+App Review 3.1.1 requirement.
 
-## Хорошо
-«Легендарный 1%» на экране покупки.
+## Good
+"Legendary 1%" on the purchase screen.
 
-## Плохо
-«Шанс на эпик!».
+## Bad
+"A chance at epic!".
 
-## Как проверить
-Шансы в UI совпадают с конфигом.
+## How to check
+The odds in the UI match the config.

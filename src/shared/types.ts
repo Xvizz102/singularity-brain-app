@@ -1,9 +1,13 @@
 export type NoteKind = 'do' | 'dont' | 'reference' | 'checklist';
 export const NOTE_KINDS: NoteKind[] = ['do', 'dont', 'reference', 'checklist'];
 
+/** title и body английские: их читают модели. ru: то, что видит человек; без <slug>.ru.md совпадает с ними. */
 export interface Note {
   id: string; title: string; category: string; kind: NoteKind;
   tags: string[]; links: string[]; sources: string[]; body: string;
+  ru: { title: string; body: string };
+  /** Русский текст правили, а английский нет. */
+  stale?: boolean;
 }
 
 /** Контракт между базой и сценой (docs/PLAN.md). */

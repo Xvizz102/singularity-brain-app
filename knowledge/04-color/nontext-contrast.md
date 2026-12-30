@@ -1,6 +1,6 @@
 ---
 id: nontext-contrast
-title: "Контраст элементов управления 3:1"
+title: "Control contrast 3:1"
 category: 04-color
 kind: do
 tags: ["color", "a11y"]
@@ -8,17 +8,17 @@ links: ["text-contrast", "focus-visible"]
 sources: ["https://www.w3.org/TR/WCAG22/#non-text-contrast"]
 ---
 
-## Правило
-Границы полей, иконки-кнопки, индикаторы состояния и части графиков минимум 3:1 к соседнему цвету.
+## Rule
+Field borders, icon buttons, state indicators and chart parts at least 3:1 against the adjacent color.
 
-## Почему
+## Why
 WCAG 1.4.11.
 
-## Хорошо
-Видимая рамка поля.
+## Good
+A visible field border.
 
-## Плохо
-Поле с рамкой `#eee` на белом.
+## Bad
+A field with an `#eee` border on white.
 
-## Как проверить
-Измерь рамку, иконку и фокус.
+## How to check
+Measure border, icon and focus.

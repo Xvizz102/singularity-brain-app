@@ -1,6 +1,6 @@
 ---
 id: web-official-docs
-title: "Документацию ищи от корня проекта"
+title: "Find docs from the project root"
 category: 23-agent-search
 kind: do
 tags: ["search", "web", "docs"]
@@ -8,20 +8,20 @@ links: ["web-package-search", "web-primary-source"]
 sources: []
 ---
 
-## Правило
-Домен проекта берёшь из реестра пакета или репозитория, дальше `site:`.
+## Rule
+Take the project domain from the package registry or repository, then `site:`.
 
-## Почему
-Поддельные и зеркальные сайты стоят высоко в выдаче.
+## Why
+Fake and mirror sites rank high.
 
-## Хорошо
-`npm view zod homepage`, затем `site:zod.dev`.
+## Good
+`npm view zod homepage`, then `site:zod.dev`.
 
-## Плохо
-Первый сайт с похожим названием.
+## Bad
+The first site with a similar name.
 
-## Как проверить
-Домен подтверждён пакетом или репозиторием.
+## How to check
+The domain is confirmed by the package or repository.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

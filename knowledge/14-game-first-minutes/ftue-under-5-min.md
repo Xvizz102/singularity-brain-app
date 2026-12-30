@@ -1,6 +1,6 @@
 ---
 id: ftue-under-5-min
-title: "Обучение в пределах 5 минут"
+title: "Onboarding within 5 minutes"
 category: 14-game-first-minutes
 kind: do
 tags: ["games", "onboarding"]
@@ -8,17 +8,17 @@ links: ["game-play-before-menus", "game-joy-moment"]
 sources: ["https://create.roblox.com/docs/production/analytics/retention"]
 ---
 
-## Правило
-Первый пользовательский опыт укладывай в 5 минут или меньше.
+## Rule
+Fit the first-time user experience into 5 minutes or less.
 
-## Почему
-Это ориентир Roblox; длинное вступление теряет людей.
+## Why
+This is Roblox's guideline; a long intro loses people.
 
-## Хорошо
-За 3 минуты игрок прошёл уровень и получил награду.
+## Good
+In 3 minutes the player cleared a level and got a reward.
 
-## Плохо
-12 минут диалогов.
+## Bad
+12 minutes of dialogue.
 
-## Как проверить
-Засеки время нового тестера до первой награды.
+## How to check
+Time a new tester up to the first reward.

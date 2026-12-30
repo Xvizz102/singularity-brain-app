@@ -1,6 +1,6 @@
 ---
 id: no-narrating-comments
-title: "Без комментариев-рассказов агента"
+title: "No agent narration comments"
 category: 09-architecture
 kind: dont
 tags: ["code", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["comments-why", "no-dead-code"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Не оставляй «Now we...», «Updated to fix», разделители из `====`.
+## Rule
+Do not leave "Now we...", "Updated to fix", `====` separators.
 
-## Почему
-Это переписка с заказчиком, а не документация.
+## Why
+That is correspondence with the requester, not documentation.
 
-## Хорошо
-История в сообщении коммита.
+## Good
+History in the commit message.
 
-## Плохо
+## Bad
 `// ✅ FIXED: теперь всё работает`.
 
-## Как проверить
-grep по `FIXED|Updated|Now we`.
+## How to check
+grep for `FIXED|Updated|Now we`.

@@ -1,6 +1,6 @@
 ---
 id: game-ui-readable
-title: "HUD читается поверх мира"
+title: "HUD readable over the world"
 category: 17-game-art
 kind: do
 tags: ["games", "ui"]
@@ -8,17 +8,17 @@ links: ["min-text-size", "text-contrast", "game-hud-minimal"]
 sources: ["https://gameaccessibilityguidelines.com/basic/", "https://developer.apple.com/design/human-interface-guidelines/designing-for-games"]
 ---
 
-## Правило
-Крупный шрифт по умолчанию, контраст к фону, подложка или обводка.
+## Rule
+Large font by default, contrast with the background, backing plate or outline.
 
-## Почему
-Мир под текстом всё время меняется.
+## Why
+The world behind the text keeps changing.
 
-## Хорошо
-Здоровье на тёмной плашке.
+## Good
+Health on a dark plate.
 
-## Плохо
-Тонкий белый текст на снегу.
+## Bad
+Thin white text on snow.
 
-## Как проверить
-Скриншоты на самых светлом и тёмном уровнях.
+## How to check
+Screenshots on the lightest and darkest levels.

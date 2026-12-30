@@ -1,6 +1,6 @@
 ---
 id: code-narrow-scope
-title: "Сужай по пути и типу"
+title: "Narrow by path and type"
 category: 23-agent-search
 kind: do
 tags: ["search", "code"]
@@ -8,17 +8,17 @@ links: ["code-find-by-name", "code-stop-rule"]
 sources: ["https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md"]
 ---
 
-## Правило
-`-g '*.md'`, `-t ts`, путь в конце; `-l` только имена файлов, `-c` счётчики.
+## Rule
+`-g '*.md'`, `-t ts`, path at the end; `-l` file names only, `-c` counts.
 
-## Почему
-Тысяча строк выдачи съедает контекст.
+## Why
+A thousand output lines eat the context.
 
-## Хорошо
+## Good
 `rg -l 'kind: dont' knowledge -g '*.md'`.
 
-## Плохо
+## Bad
 `grep -r . /`.
 
-## Как проверить
-Выдача помещается на экран или сведена к списку файлов.
+## How to check
+Output fits on a screen or is reduced to a file list.

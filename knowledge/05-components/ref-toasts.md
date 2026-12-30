@@ -1,6 +1,6 @@
 ---
 id: ref-toasts
-title: "Эталон: уведомления"
+title: "Reference: notifications"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["status-messages", "undo-over-confirm", "color-not-only"]
 sources: []
 ---
 
-## Структура сверху вниз
-Контейнер `role="status"` внизу; тост: значок, текст, действие, «Закрыть». Ошибки отдельным `role="alert"`.
+## Structure, top to bottom
+A `role="status"` container at the bottom; toast: icon, text, action, "Close". Errors go in a separate `role="alert"`.
 
-## Размеры и отступы
-Ширина до 24rem, padding 12px 16px, отступ 16px от края.
+## Sizes and spacing
+Width up to 24rem, padding 12px 16px, 16px from the edge.
 
-## Шрифты
+## Fonts
 16px.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Успех с «Отменить» живёт не меньше 6 секунд и не пропадает под фокусом; ошибка не исчезает сама.
+## States
+A success with "Undo" lives at least 6 seconds and does not disappear while focused; an error does not vanish by itself.
 
-## Телефон и компьютер
-375: во всю ширину снизу. 1440: справа снизу.
+## Phone and desktop
+375: full width at the bottom. 1440: bottom right.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -67,8 +66,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Скринридер зачитывает текст без смены фокуса.
+## How to check
+A screen reader reads the text without focus moving.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

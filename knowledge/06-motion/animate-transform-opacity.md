@@ -1,6 +1,6 @@
 ---
 id: animate-transform-opacity
-title: "Анимируй transform и opacity"
+title: "Animate transform and opacity"
 category: 06-motion
 kind: do
 tags: ["motion", "performance"]
@@ -8,17 +8,17 @@ links: ["no-layout-animation", "cls-reserve-space"]
 sources: ["https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance", "https://web.dev/articles/optimize-cls"]
 ---
 
-## Правило
-Не анимируй `top`, `left`, `width`, `height`, `margin`.
+## Rule
+Do not animate `top`, `left`, `width`, `height`, `margin`.
 
-## Почему
-Transform может идти мимо main thread и не вызывает сдвигов макета.
+## Why
+Transform can run off the main thread and causes no layout shifts.
 
-## Хорошо
+## Good
 `transform: translateY(8px)`.
 
-## Плохо
-`transition: all .3s` с изменением `height`.
+## Bad
+`transition: all .3s` with a changing `height`.
 
-## Как проверить
-Performance панель: нет Layout на каждом кадре.
+## How to check
+Performance panel: no Layout on every frame.

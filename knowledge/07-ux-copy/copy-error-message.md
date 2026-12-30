@@ -1,6 +1,6 @@
 ---
 id: copy-error-message
-title: "Ошибка: что случилось и что сделать"
+title: "Error: what happened and what to do"
 category: 07-ux-copy
 kind: do
 tags: ["copy", "forms"]
@@ -8,17 +8,17 @@ links: ["error-next-to-field", "copy-no-blame"]
 sources: ["https://design-system.service.gov.uk/components/error-message/"]
 ---
 
-## Правило
-Конкретная причина и следующий шаг словами пользователя.
+## Rule
+A specific cause and the next step, in the user's words.
 
-## Почему
-«Что-то пошло не так» не помогает.
+## Why
+"Something went wrong" does not help.
 
-## Хорошо
-«Карта отклонена банком. Попробуйте другую».
+## Good
+"The bank declined the card. Try another one".
 
-## Плохо
-«Error 0x80004005».
+## Bad
+"Error 0x80004005".
 
-## Как проверить
-Для каждой ошибки есть действие.
+## How to check
+Every error has an action.

@@ -1,6 +1,6 @@
 ---
 id: checklist-layout
-title: "Чек-лист: Композиция"
+title: "Checklist: Layout"
 category: 02-layout
 kind: checklist
 tags: ["checklist"]
@@ -8,19 +8,19 @@ links: ["spacing-scale", "proximity-grouping", "size-classes", "breakpoints", "c
 sources: []
 ---
 
-- [ ] **Отступы только из шкалы** (`spacing-scale`): Найди в CSS значения отступов вне шкалы.
-- [ ] **Связанное ближе, чужое дальше** (`proximity-grouping`): Прищурься или размой скриншот: группы должны различаться.
-- [ ] **Раскладка по классу ширины окна** (`size-classes`): Растяни окно от узкого к широкому и смотри, переключается ли раскладка.
-- [ ] **Брейкпоинты там, где ломается контент** (`breakpoints`): Медленно тяни окно: нет ширины, где всё сжато или растянуто.
-- [ ] **Компонент подстраивается под контейнер** (`container-queries`): Положи компонент в колонку 300px при широком окне.
-- [ ] **Без горизонтального скролла на 320px** (`reflow-320`): DevTools, ширина 320: `document.documentElement.scrollWidth <= 320`.
-- [ ] **Три уровня важности, не больше** (`visual-hierarchy`): За 5 секунд посторонний называет главное на экране.
-- [ ] **Общие линии выравнивания** (`alignment-grid`): Проведи вертикальные гайды на скриншоте и посчитай их.
-- [ ] **Учитывай вырезы и системные полосы** (`safe-areas`): Проверь на устройстве или симуляторе с вырезом в обеих ориентациях.
-- [ ] **Не заворачивай всё в карточки** (`no-card-soup`): Убери рамку: если смысл не потерялся, она лишняя.
-- [ ] **Не центрируй весь текст** (`no-centered-everything`): Есть ли центрированный текст длиннее трёх строк.
-- [ ] **Не строй сетку из трёх одинаковых «фич»** (`no-identical-feature-grid`): Если поменять название продукта и блок всё ещё подходит, переделай.
-- [ ] **Эталон: лендинг** (`ref-landing`): В первом экране одна залитая кнопка; название продукта нельзя заменить на чужое без переписывания.
-- [ ] **Эталон: дашборд** (`ref-dashboard`): Изменение подписано словом или знаком, не только цветом.
-- [ ] **Эталон: навигация** (`ref-navigation`): Из клавиатуры skip-ссылка первая.
-- [ ] **Эталон: тарифы** (`ref-pricing`): Залита одна кнопка; отмена и период названы до оплаты.
+- [ ] **Spacing only from the scale** (`spacing-scale`): Search the CSS for spacing values outside the scale.
+- [ ] **Related closer, unrelated farther** (`proximity-grouping`): Squint or blur the screenshot: groups must be distinguishable.
+- [ ] **Lay out by window width class** (`size-classes`): Stretch the window from narrow to wide and watch whether the layout switches.
+- [ ] **Put breakpoints where content breaks** (`breakpoints`): Drag the window slowly: no width where things are squashed or stretched.
+- [ ] **Component adapts to its container** (`container-queries`): Put the component in a 300px column inside a wide window.
+- [ ] **No horizontal scroll at 320px** (`reflow-320`): DevTools, width 320: `document.documentElement.scrollWidth <= 320`.
+- [ ] **Three levels of importance at most** (`visual-hierarchy`): In 5 seconds an outsider names the main thing on screen.
+- [ ] **Shared alignment lines** (`alignment-grid`): Draw vertical guides on a screenshot and count them.
+- [ ] **Respect cutouts and system bars** (`safe-areas`): Check on a device or simulator with a cutout in both orientations.
+- [ ] **Do not wrap everything in cards** (`no-card-soup`): Remove the border: if no meaning is lost, it was extra.
+- [ ] **Do not center all text** (`no-centered-everything`): Is there centered text longer than three lines.
+- [ ] **No grid of three identical "features"** (`no-identical-feature-grid`): If you change the product name and the block still fits, redo it.
+- [ ] **Reference: landing page** (`ref-landing`): One filled button on the first screen; the product name cannot be swapped for another without rewriting.
+- [ ] **Reference: dashboard** (`ref-dashboard`): Change is labeled with a word or sign, not color alone.
+- [ ] **Reference: navigation** (`ref-navigation`): From the keyboard the skip link comes first.
+- [ ] **Reference: pricing** (`ref-pricing`): One button is filled; cancellation and period are stated before payment.

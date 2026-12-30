@@ -1,6 +1,6 @@
 ---
 id: game-ad-placement
-title: "Реклама не под пальцем"
+title: "Ads not under the finger"
 category: 20-game-monetization
 kind: do
 tags: ["games", "monetization", "ux"]
@@ -8,17 +8,17 @@ links: ["game-no-midlevel-ads"]
 sources: ["https://developer.android.com/quality/user-experience"]
 ---
 
-## Правило
-Размер и место исключают случайный тап; доля соразмерна контенту.
+## Rule
+Size and position rule out accidental taps; the share is proportional to the content.
 
-## Почему
-Случайные клики это обман.
+## Why
+Accidental clicks are deception.
 
-## Хорошо
-Награда за просмотр по желанию.
+## Good
+Optional reward for watching.
 
-## Плохо
-Баннер вплотную к кнопке прыжка.
+## Bad
+A banner right against the jump button.
 
-## Как проверить
-Сыграй быстро и посчитай случайные открытия.
+## How to check
+Play fast and count accidental opens.

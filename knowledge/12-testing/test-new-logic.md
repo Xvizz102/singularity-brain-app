@@ -1,6 +1,6 @@
 ---
 id: test-new-logic
-title: "Тест в том же изменении"
+title: "Test in the same change"
 category: 12-testing
 kind: do
 tags: ["testing"]
@@ -8,17 +8,17 @@ links: ["small-changes", "test-would-fail"]
 sources: ["https://google.github.io/eng-practices/review/developer/small-cls.html"]
 ---
 
-## Правило
-Новая или изменённая логика приходит с тестом.
+## Rule
+New or changed logic arrives with a test.
 
-## Почему
-«Потом» не наступает.
+## Why
+"Later" never comes.
 
-## Хорошо
-PR: код и тест.
+## Good
+PR: code and test.
 
-## Плохо
-«Тесты отдельной задачей».
+## Bad
+"Tests as a separate task".
 
-## Как проверить
-Дифф содержит тесты.
+## How to check
+The diff contains tests.

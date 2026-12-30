@@ -1,6 +1,6 @@
 ---
 id: game-fast-retry
-title: "Быстрый повтор после проигрыша"
+title: "Quick retry after losing"
 category: 15-game-core-loop
 kind: do
 tags: ["games", "feel"]
@@ -8,20 +8,20 @@ links: ["game-input-feedback"]
 sources: []
 ---
 
-## Правило
-От смерти до новой попытки пара секунд и один тап.
+## Rule
+A couple of seconds and one tap from death to the next attempt.
 
-## Почему
-Долгий рестарт рвёт цикл. Эвристика жанра.
+## Why
+A long restart breaks the loop. A genre heuristic.
 
-## Хорошо
-«Ещё раз» сразу под пальцем.
+## Good
+"Again" right under the finger.
 
-## Плохо
-Реклама, анимация, меню, загрузка.
+## Bad
+Ad, animation, menu, loading.
 
-## Как проверить
-Секундомер от смерти до управления.
+## How to check
+Stopwatch from death to control.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

@@ -1,6 +1,6 @@
 ---
 id: ref-landing
-title: "Эталон: лендинг"
+title: "Reference: landing page"
 category: 02-layout
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["one-primary-action", "no-identical-feature-grid", "real-content-first",
 sources: []
 ---
 
-## Структура сверху вниз
-Шапка (название, «Войти»). Hero: заголовок из факта, одна строка пояснения, одна главная кнопка, настоящий скриншот. Три неодинаковых блока «задача и как решается». Цена. Футер.
+## Structure, top to bottom
+Header (name, "Sign in"). Hero: a factual headline, one explanatory line, one primary button, a real screenshot. Three unequal "problem and how it is solved" blocks. Price. Footer.
 
-## Размеры и отступы
-Секции 48px; hero в две колонки от 52rem; текст до 60ch.
+## Sizes and spacing
+Sections 48px; two-column hero from 52rem; text up to 60ch.
 
-## Шрифты
-H1 `clamp(1.75rem, 1.2rem + 2.4vw, 3rem)`, текст 16px.
+## Fonts
+H1 `clamp(1.75rem, 1.2rem + 2.4vw, 3rem)`, text 16px.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ H1 `clamp(1.75rem, 1.2rem + 2.4vw, 3rem)`, текст 16px.
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Скриншот с зарезервированным местом (aspect-ratio); без отзывов, пока их нет.
+## States
+Screenshot with reserved space (aspect-ratio); no testimonials until there are some.
 
-## Телефон и компьютер
-375: одна колонка, скриншот под кнопкой. 1440: текст слева, скриншот справа.
+## Phone and desktop
+375: one column, screenshot below the button. 1440: text left, screenshot right.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -80,8 +79,8 @@ header.top{display:flex;justify-content:space-between;align-items:center}
 </html>
 ```
 
-## Как проверить
-В первом экране одна залитая кнопка; название продукта нельзя заменить на чужое без переписывания.
+## How to check
+One filled button on the first screen; the product name cannot be swapped for another without rewriting.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

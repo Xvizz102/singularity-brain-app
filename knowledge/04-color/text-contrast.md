@@ -1,6 +1,6 @@
 ---
 id: text-contrast
-title: "Контраст текста 4.5:1"
+title: "Text contrast 4.5:1"
 category: 04-color
 kind: do
 tags: ["color", "a11y"]
@@ -8,17 +8,17 @@ links: ["nontext-contrast", "no-gray-on-gray"]
 sources: ["https://www.w3.org/TR/WCAG22/#contrast-minimum"]
 ---
 
-## Правило
-Обычный текст минимум 4.5:1, крупный (18pt или 14pt bold) 3:1.
+## Rule
+Normal text at least 4.5:1, large (18pt or 14pt bold) 3:1.
 
-## Почему
+## Why
 WCAG 1.4.3.
 
-## Хорошо
-`#1f2328` на белом.
+## Good
+`#1f2328` on white.
 
-## Плохо
-`#999999` на белом (около 2.8:1).
+## Bad
+`#999999` on white (about 2.8:1).
 
-## Как проверить
-Contrast checker по каждой паре токенов, в обеих темах.
+## How to check
+Contrast checker on every token pair, in both themes.

@@ -1,6 +1,6 @@
 ---
 id: game-hud-minimal
-title: "В HUD только нужное сейчас"
+title: "Only what is needed now in the HUD"
 category: 17-game-art
 kind: do
 tags: ["games", "ui"]
@@ -8,20 +8,20 @@ links: ["game-ui-readable", "visual-hierarchy"]
 sources: []
 ---
 
-## Правило
-Постоянно только то, что влияет на решение в этот момент.
+## Rule
+Permanently only what affects the decision at this moment.
 
-## Почему
-HUD отъедает экран телефона.
+## Why
+A HUD eats the phone screen.
 
-## Хорошо
-Патроны видны в бою.
+## Good
+Ammo visible in combat.
 
-## Плохо
-14 значков и баннер акции.
+## Bad
+14 icons and a promo banner.
 
-## Как проверить
-Убери элемент: кто-нибудь заметит?
+## How to check
+Remove an element: would anyone notice?
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

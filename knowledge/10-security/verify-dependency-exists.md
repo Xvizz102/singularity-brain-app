@@ -1,6 +1,6 @@
 ---
 id: verify-dependency-exists
-title: "Проверяй пакет перед установкой"
+title: "Check a package before installing it"
 category: 10-security
 kind: do
 tags: ["security", "supply-chain", "agent"]
@@ -8,20 +8,20 @@ links: ["lockfile", "no-invented-api"]
 sources: []
 ---
 
-## Правило
-Имя, автор, репозиторий, возраст и загрузки в реестре.
+## Rule
+Name, author, repository, age and downloads in the registry.
 
-## Почему
-Выдуманное моделью имя может занять злоумышленник.
+## Why
+A name invented by a model can be claimed by an attacker.
 
-## Хорошо
-`npm view <pkg>` и открыть репозиторий.
+## Good
+`npm view <pkg>` and open the repository.
 
-## Плохо
-Установить первое похожее имя.
+## Bad
+Install the first similar name.
 
-## Как проверить
-Для каждой новой зависимости есть ссылка на репозиторий.
+## How to check
+Every new dependency has a link to its repository.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

@@ -1,6 +1,6 @@
 ---
 id: ssrf-guard
-title: "Защита от SSRF"
+title: "SSRF protection"
 category: 10-security
 kind: do
 tags: ["security", "ssrf"]
@@ -8,17 +8,17 @@ links: ["validate-input-boundary"]
 sources: ["https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"]
 ---
 
-## Правило
-Только http/https, без редиректов, блок приватных и metadata адресов после резолва DNS.
+## Rule
+Only http/https, no redirects, block private and metadata addresses after DNS resolution.
 
-## Почему
-Сервер сходит во внутреннюю сеть за атакующего.
+## Why
+The server visits the internal network on the attacker's behalf.
 
-## Хорошо
-Проверен каждый IP и соединение идёт на него.
+## Good
+Every IP is checked and the connection goes to that IP.
 
-## Плохо
+## Bad
 `fetch(req.body.url)`.
 
-## Как проверить
-Подай `http://169.254.169.254/`.
+## How to check
+Submit `http://169.254.169.254/`.

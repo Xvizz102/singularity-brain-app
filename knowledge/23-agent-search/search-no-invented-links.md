@@ -1,6 +1,6 @@
 ---
 id: search-no-invented-links
-title: "Не выдумывай ссылки"
+title: "Do not invent links"
 category: 23-agent-search
 kind: dont
 tags: ["search", "ai-slop"]
@@ -8,20 +8,20 @@ links: ["no-invented-api", "search-read-page"]
 sources: []
 ---
 
-## Правило
-Давай только адрес, который пришёл из поиска, инструмента или человека и открылся.
+## Rule
+Give only an address that came from search, a tool or a person and that opened.
 
-## Почему
-Правдоподобный URL часто не существует.
+## Why
+A plausible URL often does not exist.
 
-## Хорошо
-«Открыл страницу, там написано...».
+## Good
+"Opened the page, it says...".
 
-## Плохо
-Адрес, собранный по догадке из названия раздела.
+## Bad
+An address guessed from a section name.
 
-## Как проверить
-Открой каждую ссылку перед отправкой.
+## How to check
+Open every link before sending.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

@@ -1,6 +1,6 @@
 ---
 id: game-event-ev
-title: "Ивент сравни с обычным днём"
+title: "Compare an event with a normal day"
 category: 16-game-progression-economy
 kind: do
 tags: ["games", "economy", "liveops"]
@@ -8,17 +8,17 @@ links: ["game-economy-model", "game-event-currency"]
 sources: ["https://create.roblox.com/docs/production/game-design/balance-virtual-economies"]
 ---
 
-## Правило
-До запуска сравни EV ивента с обычным доходом.
+## Rule
+Before launch compare event EV with normal income.
 
-## Почему
-Щедрый ивент ломает экономику.
+## Why
+A generous event breaks the economy.
 
-## Хорошо
-Ивент даёт на 20% больше, посчитано заранее.
+## Good
+The event gives 20% more, calculated in advance.
 
-## Плохо
-Редкий предмет ×100 цены без расчёта.
+## Bad
+A rare item at ×100 price without calculation.
 
-## Как проверить
-Расчёт EV лежит рядом с конфигом.
+## How to check
+The EV calculation sits next to the config.

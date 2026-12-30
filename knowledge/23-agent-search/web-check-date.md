@@ -1,6 +1,6 @@
 ---
 id: web-check-date
-title: "Проверь дату и версию"
+title: "Check date and version"
 category: 23-agent-search
 kind: do
 tags: ["search", "web"]
@@ -8,20 +8,20 @@ links: ["web-primary-source", "no-invented-api"]
 sources: []
 ---
 
-## Правило
-Найди дату страницы и версию продукта, сверь со своей.
+## Rule
+Find the page date and product version, compare with yours.
 
-## Почему
-Ответ для прошлой мажорной версии выглядит правдоподобно.
+## Why
+An answer for the previous major version looks plausible.
 
-## Хорошо
-«Страница про v11, у нас v11».
+## Good
+"The page is about v11, we have v11".
 
-## Плохо
-Флаг из поста пятилетней давности.
+## Bad
+A flag from a five-year-old post.
 
-## Как проверить
-В ответе названы версия или дата.
+## How to check
+The answer names a version or date.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

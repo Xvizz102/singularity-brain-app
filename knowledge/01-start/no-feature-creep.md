@@ -1,6 +1,6 @@
 ---
 id: no-feature-creep
-title: "Не добавляй то, чего не просили"
+title: "Do not add what was not asked"
 category: 01-start
 kind: dont
 tags: ["start", "ai-slop"]
@@ -8,17 +8,17 @@ links: ["define-user-and-task", "no-speculative-abstractions"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Делай запрошенное; идеи сверх задачи называй отдельно, не встраивай.
+## Rule
+Do what was requested; name extra ideas separately, do not build them in.
 
-## Почему
-Лишнее надо проверять и поддерживать, и оно прячет главное.
+## Why
+Extras must be tested and maintained, and they bury the main thing.
 
-## Хорошо
-Просили форму входа: форма входа.
+## Good
+Asked for a login form: a login form.
 
-## Плохо
-Форма входа плюс дашборд, тёмная тема и чат.
+## Bad
+Login form plus dashboard, dark theme and chat.
 
-## Как проверить
-Каждый элемент диффа объясняется словами из задачи.
+## How to check
+Every element of the diff is explained by words from the task.

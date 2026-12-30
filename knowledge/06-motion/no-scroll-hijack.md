@@ -1,6 +1,6 @@
 ---
 id: no-scroll-hijack
-title: "Не перехватывай скролл"
+title: "Do not hijack scroll"
 category: 06-motion
 kind: dont
 tags: ["motion", "ux"]
@@ -8,20 +8,20 @@ links: ["no-fade-everything"]
 sources: []
 ---
 
-## Правило
-Не меняй скорость и направление прокрутки.
+## Rule
+Do not change scroll speed or direction.
 
-## Почему
-Ломает привычку, клавиатуру и тачпад.
+## Why
+It breaks habit, keyboard and touchpad.
 
-## Хорошо
-Обычный скролл и при нужде `position: sticky`.
+## Good
+Normal scroll and, if needed, `position: sticky`.
 
-## Плохо
-Колесо листает слайды по своим правилам.
+## Bad
+The wheel flips slides by its own rules.
 
-## Как проверить
-PageDown, пробел и тачпад работают как везде.
+## How to check
+PageDown, space and touchpad work as everywhere.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

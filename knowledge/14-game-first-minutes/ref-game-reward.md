@@ -1,6 +1,6 @@
 ---
 id: ref-game-reward
-title: "Эталон: экран награды"
+title: "Reference: reward screen"
 category: 14-game-first-minutes
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-joy-moment", "reduced-motion", "flash-limit", "game-claim-autoawar
 sources: []
 ---
 
-## Структура сверху вниз
-Заголовок, что получено (значок, название, число), следующая цель, одна кнопка «Забрать».
+## Structure, top to bottom
+Heading, what was received (icon, name, number), next goal, one "Claim" button.
 
-## Размеры и отступы
-Колонка 22rem, значок 96px.
+## Sizes and spacing
+22rem column, 96px icon.
 
-## Шрифты
-H1 28px, число 28px.
+## Fonts
+H1 28px, number 28px.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ H1 28px, число 28px.
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Анимация появления до 300 мс, при reduce без движения. Ошибка сети: награда сохраняется и выдаётся позже.
+## States
+Appear animation up to 300 ms, no motion on reduce. Network error: the reward is saved and granted later.
 
-## Телефон и компьютер
-Одинаково на 375 и 1440.
+## Phone and desktop
+Same at 375 and 1440.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -62,8 +61,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Двойной тап не выдаёт награду дважды.
+## How to check
+A double tap does not grant the reward twice.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

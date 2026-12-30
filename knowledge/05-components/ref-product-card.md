@@ -1,6 +1,6 @@
 ---
 id: ref-product-card
-title: "Эталон: карточка товара"
+title: "Reference: product card"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["alt-text", "cls-reserve-space", "one-primary-action", "long-strings", "
 sources: []
 ---
 
-## Структура сверху вниз
-Фото, название, цена, наличие, выбор варианта, «В корзину».
+## Structure, top to bottom
+Photo, name, price, availability, variant choice, "Add to cart".
 
-## Размеры и отступы
-Карточка 20rem, padding 16px, фото 1:1.
+## Sizes and spacing
+Card 20rem, padding 16px, photo 1:1.
 
-## Шрифты
-Название 20px, цена 28px tabular.
+## Fonts
+Name 20px, price 28px tabular.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Нет в наличии: кнопка «Сообщить о поступлении». Добавлено: статус и ссылка в корзину. Нет фото: заглушка того же размера.
+## States
+Out of stock: "Notify me when available" button. Added: status and a cart link. No photo: a placeholder of the same size.
 
-## Телефон и компьютер
-375: на всю ширину. 1440: сетка `auto-fill minmax(16rem,1fr)`.
+## Phone and desktop
+375: full width. 1440: grid `auto-fill minmax(16rem,1fr)`.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -71,8 +70,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Длинное название переносится, цена не уезжает.
+## How to check
+A long name wraps, the price does not drift.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

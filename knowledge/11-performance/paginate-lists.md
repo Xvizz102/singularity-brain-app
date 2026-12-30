@@ -1,6 +1,6 @@
 ---
 id: paginate-lists
-title: "Большие списки порциями"
+title: "Big lists in pages"
 category: 11-performance
 kind: do
 tags: ["performance", "data"]
@@ -8,20 +8,20 @@ links: ["inp-200", "no-n-plus-one"]
 sources: []
 ---
 
-## Правило
-Пагинация или виртуализация; API с лимитом.
+## Rule
+Pagination or virtualization; an API with a limit.
 
-## Почему
-10 000 узлов тормозят всё.
+## Why
+10,000 nodes slow everything down.
 
-## Хорошо
+## Good
 `limit=50&cursor=...`.
 
-## Плохо
-Вернуть всю таблицу.
+## Bad
+Return the whole table.
 
-## Как проверить
-Засей 100 000 записей.
+## How to check
+Seed 100,000 records.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

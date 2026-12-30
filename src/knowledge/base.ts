@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import MiniSearch from 'minisearch';
 import type { Graph, Note, NoteKind } from '../shared/types';
 import { loadKnowledge, type CategoryMeta } from './load';
+import { normalize, stem } from './stem';
 
 const COLORS = ['#c084fc', '#60a5fa', '#34d399', '#f472b6', '#fbbf24', '#22d3ee', '#fb7185', '#a3e635', '#818cf8', '#f97316'];
 
@@ -10,7 +11,8 @@ export const categoryTitle = (id: string): string => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
-const normalize = (term: string): string => term.toLowerCase().replaceAll('ё', 'е');
+/** en: для моделей, ru: для человека. */
+export type Lang = 'en' | 'ru';
 
 export interface SearchHit { id: string; title: string; category: string; kind: NoteKind; snippet: string }
 
@@ -21,9 +23,10 @@ export class KnowledgeBase {
   constructor(readonly notes: Note[], readonly errors: string[] = [], private meta: CategoryMeta = {}) {
     this.byId = new Map(notes.map((n) => [n.id, n]));
     this.index = new MiniSearch<Note>({
-      fields: ['title', 'tags', 'body'],
-      processTerm: normalize,
-      searchOptions: { boost: { title: 4, tags: 3 }, prefix: true, fuzzy: 0.15 },
+      fields: ['title', 'titleRu', 'tags', 'body', 'bodyRu'],
+      extractField: (n, field) => (field === 'titleRu' ? n.ru.title : field === 'bodyRu' ? n.ru.body : n[field as 'id']),
+      processTerm: (term) => stem(normalize(term)),
+      searchOptions: { boost: { title: 4, titleRu: 4, tags: 3 }, prefix: true, fuzzy: 0.15 },
     });
     this.index.addAll(notes);
   }
@@ -37,14 +40,15 @@ export class KnowledgeBase {
 
   get(id: string): Note | undefined { return this.byId.get(id); }
 
-  categories(): { id: string; title: string; color: string; count: number }[] {
+  categories(lang: Lang = 'en'): { id: string; title: string; color: string; count: number }[] {
     const counts = new Map<string, number>();
     for (const n of this.notes) counts.set(n.category, (counts.get(n.category) ?? 0) + 1);
     return [...counts.keys()].sort().map((id, i) => ({
-      id, title: this.meta[id]?.title ?? categoryTitle(id), color: this.meta[id]?.color ?? COLORS[i % COLORS.length], count: counts.get(id)!,
+      id, title: (lang === 'ru' ? this.meta[id]?.titleRu : undefined) ?? this.meta[id]?.title ?? categoryTitle(id), color: this.meta[id]?.color ?? COLORS[i % COLORS.length], count: counts.get(id)!,
     }));
   }
 
+  /** Граф видит только человек, поэтому названия русские. */
   graph(): Graph {
     const edges = new Map<string, { from: string; to: string }>();
     for (const n of this.notes) {
@@ -55,19 +59,20 @@ export class KnowledgeBase {
     }
     return {
       center: { id: 'center', title: 'Singularity Brain' },
-      categories: this.categories(),
-      nodes: this.notes.map(({ id, title, category, kind }) => ({ id, title, category, kind })),
+      categories: this.categories('ru'),
+      nodes: this.notes.map(({ id, ru, category, kind }) => ({ id, title: ru.title, category, kind })),
       edges: [...edges.values()],
     };
   }
 
-  search(query: string, opts: { limit?: number; kind?: NoteKind; category?: string } = {}): SearchHit[] {
+  search(query: string, opts: { limit?: number; kind?: NoteKind; category?: string; lang?: Lang } = {}): SearchHit[] {
     const hits: SearchHit[] = [];
     for (const result of this.index.search(query.slice(0, 500))) {
       const n = this.byId.get(result.id as string)!;
       if (opts.kind && n.kind !== opts.kind) continue;
       if (opts.category && n.category !== opts.category) continue;
-      hits.push({ id: n.id, title: n.title, category: n.category, kind: n.kind, snippet: n.body.replace(/\s+/g, ' ').slice(0, 200) });
+      const text = opts.lang === 'ru' ? n.ru : n;
+      hits.push({ id: n.id, title: text.title, category: n.category, kind: n.kind, snippet: text.body.replace(/\s+/g, ' ').slice(0, 200) });
       if (hits.length >= (opts.limit ?? 10)) break;
     }
     return hits;

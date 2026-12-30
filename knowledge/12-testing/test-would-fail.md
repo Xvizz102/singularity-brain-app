@@ -1,6 +1,6 @@
 ---
 id: test-would-fail
-title: "Тест обязан уметь падать"
+title: "A test must be able to fail"
 category: 12-testing
 kind: do
 tags: ["testing"]
@@ -8,17 +8,17 @@ links: ["test-bug-first", "no-tautological-tests"]
 sources: ["https://google.github.io/eng-practices/review/reviewer/looking-for.html"]
 ---
 
-## Правило
-Сломай код и убедись, что тест красный.
+## Rule
+Break the code and make sure the test turns red.
 
-## Почему
-Зелёный всегда ничего не проверяет.
+## Why
+Always green checks nothing.
 
-## Хорошо
-Убрал проверку, тест упал.
+## Good
+Removed the check, the test failed.
 
-## Плохо
-Тест без assert.
+## Bad
+A test without assert.
 
-## Как проверить
-Инвертируй условие вручную.
+## How to check
+Invert a condition by hand.

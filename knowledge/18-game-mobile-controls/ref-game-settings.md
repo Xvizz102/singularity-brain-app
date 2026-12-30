@@ -1,6 +1,6 @@
 ---
 id: ref-game-settings
-title: "Эталон: настройки игры"
+title: "Reference: game settings"
 category: 18-game-mobile-controls
 kind: reference
 tags: ["reference", "games"]
@@ -8,19 +8,18 @@ links: ["game-remap-settings", "game-save-everything", "game-difficulty-options"
 sources: []
 ---
 
-## Структура сверху вниз
-Звук (музыка, эффекты, речь раздельно), управление, доступность (субтитры, меньше тряски, сложность), уведомления.
+## Structure, top to bottom
+Sound (music, effects, speech separately), controls, accessibility (subtitles, less shake, difficulty), notifications.
 
-## Размеры и отступы
-Строка от 44px, колонка 32rem, группы 24px.
+## Sizes and spacing
+Row at least 44px, column 32rem, groups 24px.
 
-## Шрифты
+## Fonts
 16px.
 
-## Цвета
-Тема тёмная игровая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Dark game theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #f2f4f8 | `--bg` #12151c | 16.59:1 | 4.5:1 |
 | `--text` #f2f4f8 | `--surface` #1e2430 | 14.12:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #7ee2a0 | `--bg` #12151c | 11.54:1 | 4.5:1 |
 | `--line` #76819c | `--bg` #12151c | 4.69:1 | 3:1 |
 
-## Состояния
-Применяется сразу и сохраняется; «Вернуть по умолчанию».
+## States
+Applied immediately and saved; "Restore defaults".
 
-## Телефон и компьютер
-Одна колонка везде.
+## Phone and desktop
+One column everywhere.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -63,8 +62,8 @@ h1{font-size:1.75rem;line-height:1.2;margin:0}h2{font-size:1.25rem;line-height:1
 </html>
 ```
 
-## Как проверить
-Перезапусти игру: настройки на месте.
+## How to check
+Restart the game: settings are still there.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.

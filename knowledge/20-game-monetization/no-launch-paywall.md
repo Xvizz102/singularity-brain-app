@@ -1,6 +1,6 @@
 ---
 id: no-launch-paywall
-title: "Не проси денег на старте"
+title: "Do not ask for money at launch"
 category: 20-game-monetization
 kind: dont
 tags: ["games", "monetization", "ux"]
@@ -8,17 +8,17 @@ links: ["game-no-midlevel-ads"]
 sources: ["https://developer.android.com/quality/user-experience"]
 ---
 
-## Правило
-Никакого окна оплаты сразу после запуска.
+## Rule
+No payment window right after launch.
 
-## Почему
-Google называет это в ожиданиях качества.
+## Why
+Google names this in its quality expectations.
 
-## Хорошо
-Магазин открывает сам игрок.
+## Good
+The player opens the shop themselves.
 
-## Плохо
-Скидка до первого уровня.
+## Bad
+A discount before the first level.
 
-## Как проверить
-Чистый запуск без платёжных окон.
+## How to check
+A clean launch without payment windows.

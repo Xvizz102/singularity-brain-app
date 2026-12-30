@@ -1,6 +1,6 @@
 ---
 id: game-credit-licenses
-title: "Права на каждый ассет"
+title: "Rights for every asset"
 category: 17-game-art
 kind: do
 tags: ["games", "art", "legal"]
@@ -8,20 +8,20 @@ links: ["game-art-bible"]
 sources: []
 ---
 
-## Правило
-Веди список: файл, автор, лицензия.
+## Rule
+Keep a list: file, author, license.
 
-## Почему
-Без прав игру снимают. Практика, не юридическая консультация.
+## Why
+A game gets pulled without rights. Practice, not legal advice.
 
-## Хорошо
+## Good
 `CREDITS.md`.
 
-## Плохо
-Картинки из поиска.
+## Bad
+Pictures from a search.
 
-## Как проверить
-У каждого файла есть строка в списке.
+## How to check
+Every file has a line in the list.
 
-## Источник
-Эвристика или практика команды, первичным источником не подтверждена.
+## Source
+Heuristic or team practice, not confirmed by a primary source.

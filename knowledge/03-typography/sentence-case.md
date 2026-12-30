@@ -1,6 +1,6 @@
 ---
 id: sentence-case
-title: "Sentence case в кнопках и заголовках"
+title: "Sentence case in buttons and headings"
 category: 03-typography
 kind: do
 tags: ["typography", "copy"]
@@ -8,17 +8,17 @@ links: ["button-verb"]
 sources: ["https://design-system.service.gov.uk/components/button/"]
 ---
 
-## Правило
-Пиши с заглавной только первое слово и имена собственные.
+## Rule
+Capitalize only the first word and proper nouns.
 
-## Почему
-Читается быстрее капса; так делает GOV.UK.
+## Why
+It reads faster than caps; GOV.UK does this.
 
-## Хорошо
-«Сохранить и продолжить».
+## Good
+"Save and continue".
 
-## Плохо
-«СОХРАНИТЬ И ПРОДОЛЖИТЬ».
+## Bad
+"SAVE AND CONTINUE".
 
-## Как проверить
-Поиск `text-transform: uppercase` на длинных подписях.
+## How to check
+Search for `text-transform: uppercase` on long labels.

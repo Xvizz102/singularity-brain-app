@@ -1,6 +1,6 @@
 ---
 id: ref-table
-title: "Эталон: таблица"
+title: "Reference: table"
 category: 05-components
 kind: reference
 tags: ["reference", "web"]
@@ -8,19 +8,18 @@ links: ["tabular-numbers", "paginate-lists", "empty-states", "reflow-320", "alig
 sources: []
 ---
 
-## Структура сверху вниз
-Заголовок, поиск, таблица с caption, пагинация.
+## Structure, top to bottom
+Heading, search, table with caption, pagination.
 
-## Размеры и отступы
-Ячейки 12px 16px, строка от 44px.
+## Sizes and spacing
+Cells 12px 16px, row at least 44px.
 
-## Шрифты
-14px, числа по правому краю tabular-nums.
+## Fonts
+14px, numbers right-aligned tabular-nums.
 
-## Цвета
-Тема светлая.
-
-| Цвет | Фон | Контраст | Нужно |
+## Colors
+Light theme.
+| Color | Background | Contrast | Required |
 |---|---|---|---|
 | `--text` #1f2328 | `--bg` #ffffff | 15.80:1 | 4.5:1 |
 | `--text` #1f2328 | `--surface` #f6f8fa | 14.84:1 | 4.5:1 |
@@ -32,13 +31,13 @@ sources: []
 | `--success` #146c2e | `--bg` #ffffff | 6.53:1 | 4.5:1 |
 | `--line` #818b98 | `--bg` #ffffff | 3.45:1 | 3:1 |
 
-## Состояния
-Пусто: «Ничего не найдено» и «Сбросить фильтр». Загрузка: строки-заглушки. Ошибка: строка с «Повторить».
+## States
+Empty: "Nothing found" and "Reset filter". Loading: placeholder rows. Error: a row with "Retry".
 
-## Телефон и компьютер
-375: таблица скроллится внутри обёртки с `tabindex="0"`, страница не ездит. 1440: вся ширина.
+## Phone and desktop
+375: the table scrolls inside a wrapper with `tabindex="0"`, the page does not move. 1440: full width.
 
-## Фрагмент
+## Snippet
 ```html
 <!doctype html>
 <html lang="ru">
@@ -75,8 +74,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}caption{text-align:
 </html>
 ```
 
-## Как проверить
-На 375 нет горизонтального скролла страницы.
+## How to check
+No horizontal page scroll at 375.
 
-## Источник
-Эталон собран по правилам из `links`; это образец команды, а не стандарт.
+## Source
+Template built from the rules in `links`; it is a team sample, not a standard.
