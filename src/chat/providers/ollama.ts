@@ -1,7 +1,7 @@
 import { MAX_TOOL_ROUNDS, TOO_MANY_ROUNDS, type Provider, type RunOptions } from '../types';
 
 interface ToolCall { function: { name: string; arguments: unknown } }
-interface OllamaMessage { role: string; content: string; thinking?: string; tool_calls?: ToolCall[]; tool_name?: string }
+interface OllamaMessage { role: string; content: string; images?: string[]; thinking?: string; tool_calls?: ToolCall[]; tool_name?: string }
 
 export function ollamaProvider(baseURL = 'http://127.0.0.1:11434'): Provider {
   return {
@@ -45,10 +45,13 @@ export function ollamaProvider(baseURL = 'http://127.0.0.1:11434'): Provider {
         consume(buffer);
         if (!reply.tool_calls!.length) return;
         messages.push(reply);
+        const pictures: string[] = [];
         for (const call of reply.tool_calls!) {
           const result = await o.callTool(call.function.name, call.function.arguments);
           messages.push({ role: 'tool', tool_name: call.function.name, content: result.text });
+          pictures.push(...(result.images ?? []).map((i) => i.data));
         }
+        if (pictures.length) messages.push({ role: 'user', content: 'Images returned by the tools above:', images: pictures });
       }
       throw new Error(TOO_MANY_ROUNDS);
     },

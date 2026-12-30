@@ -36,7 +36,9 @@ export function anthropicProvider(apiKey: string, baseURL?: string): Provider {
         for (const block of reply.content) {
           if (block.type !== 'tool_use') continue;
           const result = await o.callTool(block.name, block.input);
-          results.push({ type: 'tool_result', tool_use_id: block.id, content: result.text, is_error: result.isError });
+          results.push({ type: 'tool_result', tool_use_id: block.id, is_error: result.isError, content: result.images?.length
+              ? [{ type: 'text', text: result.text }, ...result.images.map((i) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: i.mime as 'image/jpeg', data: i.data } }))]
+              : result.text });
         }
         messages.push({ role: 'user', content: results });
       }

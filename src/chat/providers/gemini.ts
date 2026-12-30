@@ -46,11 +46,13 @@ export function geminiProvider(apiKey: string, baseUrl?: string): Provider {
         }
         contents.push({ role: 'model', parts });
         const responses: Part[] = [];
+        const pictures: Part[] = [];
         for (const call of calls) {
           const result = await o.callTool(call.name ?? '', call.args);
           responses.push({ functionResponse: { id: call.id, name: call.name, response: result.isError ? { error: result.text } : { result: result.text } } });
+          for (const i of result.images ?? []) pictures.push({ inlineData: { mimeType: i.mime, data: i.data } });
         }
-        contents.push({ role: 'user', parts: responses });
+        contents.push({ role: 'user', parts: [...responses, ...pictures] });
       }
       throw new Error(TOO_MANY_ROUNDS);
     },

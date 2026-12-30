@@ -52,8 +52,14 @@ export interface AppConfig {
   knowledgeDir?: string;
 }
 
-export interface ToolSpec { name: string; description: string; inputSchema: Record<string, unknown> }
-export interface ToolOutput { text: string; readIds: string[]; isError?: boolean; exitCode?: number }
+export interface ToolSpec {
+  name: string; description: string; inputSchema: Record<string, unknown>;
+  /** Результат это картинка: моделям без зрения инструмент не показывается. */
+  needsVision?: boolean;
+}
+/** data: base64. В историю агента картинки не сохраняются. */
+export interface ToolImage { mime: string; data: string }
+export interface ToolOutput { text: string; readIds: string[]; isError?: boolean; exitCode?: number; images?: ToolImage[] }
 
 /** По виду ошибки интерфейс решает, какую кнопку предложить. */
 export type ErrorKind = 'no-key' | 'bad-key' | 'no-claude' | 'claude-login' | 'no-ollama' | 'limit' | 'network' | 'other'
