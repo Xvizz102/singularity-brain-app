@@ -1,7 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { AgentEvent } from '../shared/agents';
+import type { AgentEvent, AgentInfo } from '../shared/agents';
 import { AGENT_EVENT, type AgentChannels } from '../shared/ipc';
 import { KNOWLEDGE_EVENT, type KnowledgeChannels, type KnowledgeEvent } from '../shared/knowledge-ipc';
+import { PACK_EVENT, type PackChannels, type PackEvent } from '../shared/packs';
 import type { ErrorKind, Graph, KeyedProvider, McpServerConfig, Note, NoteKind, ProviderId, UpdateState } from '../shared/types';
 
 export interface Settings {
@@ -16,7 +17,7 @@ const invoke = <T>(channel: string, input?: unknown): Promise<T> => ipcRenderer.
 const on = <T>(channel: string, listener: (value: T) => void) => { ipcRenderer.on(channel, (_e, value: T) => listener(value)); };
 
 /** Каналы с общими типами. Страница получает только перечисленные здесь функции, а не доступ к любому каналу. */
-type Channels = AgentChannels & KnowledgeChannels;
+type Channels = AgentChannels & KnowledgeChannels & PackChannels;
 const typed = <K extends keyof Channels>(channel: K) => (...input: Channels[K]['input'] extends undefined ? [] : [Channels[K]['input']]) =>
   invoke<Channels[K]['output']>(channel, input[0]);
 
@@ -26,7 +27,9 @@ const api = {
   updateProject: typed('project:update'),
   deleteProject: typed('project:delete'),
   chooseFolder: typed('project:chooseFolder'),
-  agents: typed('agent:list'),
+  /** Без id: агенты всех проектов. */
+  agents: (projectId?: string) => invoke<AgentInfo[]>('agent:list', projectId),
+  approvals: typed('approval:list'),
   openAgent: typed('agent:open'),
   newThread: typed('agent:newThread'),
   sendTo: typed('agent:send'),
@@ -54,6 +57,33 @@ const api = {
   acceptProposal: typed('proposal:accept'),
   rejectProposal: typed('proposal:reject'),
   onKnowledge: (listener: (event: KnowledgeEvent) => void) => on(KNOWLEDGE_EVENT, listener),
+  skills: typed('skill:list'),
+  skill: typed('skill:get'),
+  saveSkill: typed('skill:save'),
+  acceptSkill: typed('skill:accept'),
+  rejectSkill: typed('skill:reject'),
+  rollbackSkill: typed('skill:rollback'),
+  setSkillState: typed('skill:state'),
+  removeSkill: typed('skill:remove'),
+  setSkillSettings: typed('skill:settings'),
+  packs: typed('pack:list'),
+  previewPack: typed('pack:preview'),
+  addPack: typed('pack:add'),
+  packNotes: typed('pack:notes'),
+  checkPack: typed('pack:checkUpdate'),
+  updatePack: typed('pack:applyUpdate'),
+  setPackProjects: typed('pack:projects'),
+  allowPackScripts: typed('pack:scripts'),
+  removePack: typed('pack:remove'),
+  searchPlugins: typed('plugin:search'),
+  cancelPlugins: typed('plugin:cancel'),
+  comparePlugins: typed('plugin:compare'),
+  planInstall: typed('install:plan'),
+  runInstall: typed('install:run'),
+  cancelInstall: typed('install:cancel'),
+  installs: typed('install:history'),
+  rollbackInstall: typed('install:rollback'),
+  onPack: (listener: (event: PackEvent) => void) => on(PACK_EVENT, listener),
   graph: () => invoke<{ graph: Graph; errors: string[] }>('graph:get'),
   reload: () => invoke<{ graph: Graph; errors: string[] }>('graph:reload'),
   chooseKnowledge: (builtIn: boolean) => invoke<{ graph: Graph; errors: string[]; knowledgeDir?: string } | null>('knowledge:choose', builtIn),
