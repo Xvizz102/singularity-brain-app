@@ -6,25 +6,29 @@
   <title>Singularity Brain</title>
 </head>
 <body>
-  <header id="top">
-    <div id="searchbox" role="search">
-      <input id="search" type="text" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" placeholder="Найти правило" autocomplete="off" spellcheck="false" aria-label="Поиск по базе" />
-      <kbd id="search-key"></kbd>
-      <ul id="results" role="listbox" aria-label="Найденные заметки" hidden></ul>
-      <p id="search-status" role="status" class="sr"></p>
-    </div>
-    <button id="open-settings" class="icon"></button>
-  </header>
   <main id="galaxy"></main>
+  <nav id="side" class="panel" aria-label="Проекты и разделы">
+    <div class="grip" role="separator" aria-orientation="vertical" aria-label="Ширина списка проектов" tabindex="0"></div>
+    <div class="bar">
+      <button id="jump" type="button"></button>
+      <button id="toggle-side" type="button" class="icon"></button>
+    </div>
+    <div id="waiting"></div>
+    <div id="tree" class="scroll"></div>
+    <div id="places"></div>
+  </nav>
+  <header id="top"></header>
+  <section id="work" class="panel" aria-label="Рабочая область" hidden></section>
   <div id="dock">
     <div id="notices"></div>
     <div id="camera"></div>
   </div>
   <aside id="note" class="panel" aria-labelledby="note-title" hidden>
-    <div class="grip" role="separator" aria-orientation="vertical" aria-label="Ширина заметки" tabindex="0"></div>
+    <div class="grip" role="separator" aria-orientation="vertical" aria-label="Ширина скилла" tabindex="0"></div>
     <div class="bar">
       <p id="note-meta"></p>
-      <button id="close-note" class="icon"></button>
+      <button id="edit-note" type="button"></button>
+      <button id="close-note" type="button" class="icon"></button>
     </div>
     <div class="scroll">
       <h1 id="note-title" tabindex="-1"></h1>
@@ -32,28 +36,29 @@
       <div id="note-extra"></div>
     </div>
   </aside>
-  <aside id="chat" class="panel" aria-label="Чат">
+  <aside id="chat" class="panel" aria-label="Чат с агентом">
     <div class="grip" role="separator" aria-orientation="vertical" aria-label="Ширина чата" tabindex="0"></div>
-    <div class="bar">
-      <button id="chat-list-toggle" class="titled" aria-expanded="false" aria-controls="chat-list"></button>
-      <button id="new-chat" class="icon"></button>
-      <button id="hide-chat" class="icon"></button>
-    </div>
-    <div id="chat-list" hidden></div>
+    <div id="chat-bar" class="bar"></div>
+    <div id="crew"></div>
     <div id="messages" class="scroll" role="log" aria-live="off" aria-label="Переписка" tabindex="0"></div>
-    <button id="to-end" hidden></button>
+    <button id="to-end" type="button" hidden></button>
+    <div id="attention"></div>
     <form id="composer">
-      <textarea id="input" rows="1" placeholder="Спросите о правиле или опишите задачу" aria-label="Сообщение"></textarea>
+      <div id="swarm-row" class="swarm-set" hidden></div>
+      <textarea id="input" rows="1" aria-label="Сообщение"></textarea>
       <div class="tools">
-        <button id="model-button" type="button" aria-haspopup="dialog" popovertarget="model-picker"></button>
+        <button id="model-button" type="button" aria-haspopup="dialog"></button>
+        <div id="mode"></div>
         <button id="send" type="submit" class="round"></button>
         <button id="stop" type="button" class="round" hidden></button>
       </div>
     </form>
     <p id="status" role="status" class="sr"></p>
   </aside>
-  <button id="show-chat" hidden></button>
+  <button id="show-chat" type="button" hidden></button>
   <div id="model-picker" popover="auto" role="dialog" aria-label="Выбор модели"></div>
+  <dialog id="palette" aria-label="Быстрый переход"></dialog>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
   <dialog id="settings" aria-labelledby="settings-title"></dialog>
   <dialog id="welcome" aria-labelledby="welcome-title"></dialog>
   <script type="module" src="./main.ts"></script>

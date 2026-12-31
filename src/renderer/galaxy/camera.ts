@@ -86,6 +86,12 @@ export class CameraRig {
     this.pace = how as Pace;
   }
 
+  /** Ведёт точку вращения за движущейся целью, угол и расстояние остаются за человеком. */
+  track(at: Vector3): void {
+    if (this.mode === 'free' || this.mode === 'cinema') return;
+    this.tx.goal = at.x; this.ty.goal = at.y; this.tz.goal = at.z;
+  }
+
   /** Человек взялся за управление: полёт гаснет там, где застали, без рывка. */
   grab(): void {
     this.spinning = false;

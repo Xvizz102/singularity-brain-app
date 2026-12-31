@@ -1,6 +1,6 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
 
-export type LabelKind = 'center' | 'category' | 'ring' | 'note';
+export type LabelKind = 'center' | 'category' | 'ring' | 'note' | 'agent';
 export type LabelSpec = {
   key: string;
   kind: LabelKind;
@@ -13,6 +13,12 @@ export type LabelSpec = {
   /** Больше значит важнее: при нехватке места остаётся важная. */
   priority: number;
   active?: boolean;
+  /** Подпись может встать с любой стороны: так спутники подписаны, даже когда тесно. */
+  loose?: boolean;
+  /** Подпись уходит под орбиты этого радиуса. */
+  reach?: number;
+  /** Для центра: 0 плоский диск, 1 шар. */
+  round?: number;
 };
 
 type Side = 'above' | 'below' | 'right' | 'left' | 'over';
@@ -22,6 +28,7 @@ export type Block = { key: string; at: Vector3; radius: number; /** Закрыв
 /** Поверх своего скопления подпись встаёт, только когда вокруг занято. */
 const SIDE_COST: Record<Side, number> = { above: 0, below: 0.05, right: 0.2, left: 0.2, over: 0.45 };
 const SIDES: Side[] = ['above', 'below', 'right', 'left', 'over'];
+const SHIP_SIDES: Side[] = ['below', 'above', 'right', 'left'];
 export type Rect = { l: number; t: number; r: number; b: number };
 
 const CSS = `
@@ -30,18 +37,19 @@ const CSS = `
 .gx-root.gx-drag{cursor:grabbing}.gx-root.gx-hit{cursor:pointer}
 .gx-root canvas{display:block;width:100%;height:100%}
 .gx-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.gx-l{position:absolute;left:0;top:0;margin:0;padding:3px 7px;border:0;border-radius:8px;background:none;color:#efe8ff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.25;text-align:center;white-space:nowrap;opacity:0;transition:opacity .22s;cursor:inherit;will-change:transform;text-shadow:0 0 3px #07040f,0 0 6px #07040f,0 1px 12px #07040f}
+.gx-l{position:absolute;left:0;top:0;margin:0;padding:3px 7px;border:0;border-radius:8px;background:none;color:#efe8ff;font-family:inherit;font-size:13px;font-weight:500;line-height:1.25;text-align:center;white-space:nowrap;opacity:0;transition:opacity .22s;cursor:inherit;will-change:transform;text-shadow:0 0 2px #07040f,0 0 4px #07040f,0 0 8px #07040f,0 0 14px #07040f}
 .gx-intro .gx-l{opacity:0!important}
 .gx-stick{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:rgba(150,110,255,.16);box-shadow:inset 0 0 0 1.5px rgba(214,190,255,.5);pointer-events:none}.gx-stick[hidden]{display:none}
 .gx-stick i{position:absolute;left:24px;top:24px;width:44px;height:44px;border-radius:50%;background:rgba(220,200,255,.75)}
 .gx-hint{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:rgba(24,12,54,.9);color:#fff;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}.gx-hint.gx-on{opacity:1}
 .gx-l.gx-on{opacity:1;pointer-events:auto;cursor:pointer}
-.gx-l small{display:block;font-size:12px;font-weight:400;color:#c9bce8}
+.gx-l small{display:block;font-size:12px;font-weight:500;color:#ddd2f4}
 .gx-l:focus-visible{outline:2px solid #fff}
 .gx-category{font-size:14px;font-weight:650;white-space:normal;width:max-content;max-width:168px;text-wrap:balance}
 .gx-compact .gx-category{font-size:12px;max-width:128px;padding:2px 4px}.gx-compact .gx-category small{display:none}
 .gx-center{font-size:14px;font-weight:600;padding:5px 13px;border-radius:99px;background:rgba(38,18,84,.86);color:#fff;text-shadow:none}
 .gx-note,.gx-ring{padding:1px 6px;background:rgba(9,5,22,.5);max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.gx-agent{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(16,9,36,.86);max-width:190px;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
 .gx-l.gx-active{background:rgba(24,12,54,.92);color:#fff;text-shadow:none;max-width:280px;white-space:normal;padding:5px 11px}
 @media(max-width:600px){.gx-l{font-size:12px}.gx-category{font-size:13px}.gx-center{font-size:13px}.gx-note,.gx-ring{max-width:150px}}
 @media(prefers-reduced-motion:reduce){.gx-l{transition:none}}
@@ -101,7 +109,7 @@ export class Labels {
       if (at && !hidden(spec.anchor)) {
         const now = item.side;
         let best: { side: Side; box: Rect; cost: number } | null = null;
-        for (const side of spec.kind === 'category' ? SIDES : (['below'] as const)) {
+        for (const side of spec.kind === 'category' ? SIDES : spec.kind === 'agent' || spec.loose ? SHIP_SIDES : (['below'] as const)) {
           item.side = side;
           const [x, y] = this.place(item, camera, w, h)!;
           const box = { l: x - 5, t: y - 3, r: x + item.w + 5, b: y + item.h + 3 };
@@ -109,7 +117,7 @@ export class Labels {
           if (taken.some((t) => box.l < t.r && box.r > t.l && box.t < t.b && box.b > t.t)) continue;
           // Прежняя сторона получает фору: иначе подпись прыгает, пока сцена вращается.
           let cost = (side === now && item.on ? -0.35 : 0) + SIDE_COST[side];
-          for (const d of discs) if (d.key !== spec.key) { const c = cover(box, d); cost += d.solid && c > 0.04 && !spec.active ? 9 : c; }
+          for (const d of discs) if (d.key !== spec.key) { const c = cover(box, d); cost += d.solid && c > 0.04 && !spec.active && spec.kind !== 'agent' ? 9 : c; }
           if (cost > 8) continue;
           if (spec.kind === 'ring' && cost > 0.15) continue;
           if (!best || cost < best.cost) best = { side, box, cost };
@@ -133,6 +141,8 @@ export class Labels {
     for (const item of this.items.values()) {
       if (!item.on) continue;
       const at = this.place(item, camera, w, h);
+      // Точка ушла за край кадра: замершая подпись потом прыгнула бы к ней.
+      item.el.style.visibility = at ? '' : 'hidden';
       if (at) item.el.style.transform = `translate(${at[0].toFixed(1)}px,${at[1].toFixed(1)}px)`;
     }
   }
@@ -164,12 +174,19 @@ export class Labels {
     const raw = (spec.lift * camera.projectionMatrix.elements[5] * h * 0.5) / depth;
     if (spec.kind === 'center') {
       // Ниже ближнего края диска: чем выше камера, тем сильнее он раскрыт.
-      const away = camera.position.distanceTo(spec.anchor), up = Math.abs(camera.position.y - spec.anchor.y) / away;
+      const away = camera.position.distanceTo(spec.anchor), tilt = Math.abs(camera.position.y - spec.anchor.y) / away, up = Math.max(tilt, spec.round ?? 0);
       const near = Math.max(away - spec.lift * Math.sqrt(1 - up * up), 1), drop = (spec.lift * up * camera.projectionMatrix.elements[5] * h * 0.5) / near;
       return [sx - item.w / 2, sy + drop + 8];
     }
+    if (spec.kind === 'agent') {
+      const away = Math.min(Math.max(raw, 36), 80) * 0.55 + 3;
+      const left = item.side === 'right' ? sx + away : item.side === 'left' ? sx - away - item.w : sx - item.w / 2;
+      const top = item.side === 'above' ? sy - away - item.h : item.side === 'below' ? sy + away : sy - item.h / 2;
+      return [Math.min(Math.max(left, this.view.l + 6), this.view.r - item.w - 6), top];
+    }
     const star = spec.kind === 'note' || spec.kind === 'ring';
     const lift = star ? ((raw * MAX_STAR_PX) / (raw + MAX_STAR_PX)) * (spec.active ? 0.46 : 0.2) + 2 : Math.min(raw, h * 0.3);
+    if (spec.reach) return [Math.min(Math.max(sx - item.w / 2, this.view.l + 6), this.view.r - item.w - 6), Math.min(sy + (spec.reach * camera.projectionMatrix.elements[5] * h * 0.5) / depth * 0.86 + 8, this.view.b - item.h - 6)];
     if (sx < this.view.l || sx > this.view.r || sy < this.view.t || sy > this.view.b) return null;
     const clampX = (x: number) => Math.min(Math.max(x, this.view.l + 6), this.view.r - item.w - 6);
     if (item.side === 'right' || item.side === 'left') {

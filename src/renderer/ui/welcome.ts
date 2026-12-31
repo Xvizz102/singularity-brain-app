@@ -1,5 +1,5 @@
 import type { KeyedProvider, ProviderId } from '../../shared/types';
-import { $, brain, h, notesCount } from './dom';
+import { $, brain, h, skillsCount } from './dom';
 import { explain, type ModelPicker, PROVIDERS, isKeyed } from './models';
 import { type BaseInfo, field, KEY_PAGES } from './settings';
 
@@ -58,12 +58,12 @@ export async function welcome(picker: ModelPicker, base: BaseInfo): Promise<bool
       go.textContent = 'Начать';
       if (failed) { const t = explain(kind, id, failed); error.textContent = `${t.title}. ${t.text}`; return; }
       // У OpenAI и OpenRouter список длинный и первая модель случайна: выбирает человек.
-      picker.choose(id, id === 'claude-code' ? 'default' : id === 'ollama' || id === 'anthropic' ? models[0] ?? '' : '');
+      picker.remember({ provider: id, model: id === 'claude-code' ? 'default' : id === 'ollama' || id === 'anthropic' ? models[0] ?? '' : '' });
       ready = true;
       dialog.close();
     } } },
-    h('h1', { id: 'welcome-title' }, 'Правила, по которым работает ваш ИИ'),
-    h('p', { class: 'lead' }, `${base.notes ? `В галактике ${notesCount(base.notes)}` : 'Галактика хранит заметки'}: что делать, чего не делать и как проверить. Подключите модель, и она будет отвечать по ним.`),
+    h('h1', { id: 'welcome-title' }, 'Скиллы, по которым работает ваш ИИ'),
+    h('p', { class: 'lead' }, `${base.notes ? `В галактике ${skillsCount(base.notes)}` : 'Галактика хранит скиллы'}: пошаговые инструкции с примерами и проверкой. Подключите модель, и она будет работать по ним.`),
     h('fieldset', {}, h('legend', {}, 'Чем отвечать'), option('claude-code', 'Claude Code'), option('key', 'Модель по ключу API'), keyBox, option('ollama', 'Ollama'), again),
     error,
     h('div', { class: 'row' }, go, h('button', { type: 'button', on: { click: () => dialog.close() } }, 'Пока только посмотреть')));

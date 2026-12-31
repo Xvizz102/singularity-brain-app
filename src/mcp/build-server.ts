@@ -21,7 +21,8 @@ export function buildServer(tools: ToolProvider, onRead?: (ids: string[]) => voi
   server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     const result = await tools.call(request.params.name, request.params.arguments, extra.signal);
     if (result.readIds.length) onRead?.(result.readIds);
-    return { content: [{ type: 'text' as const, text: result.text }], isError: result.isError };
+    const images = (result.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mime }));
+    return { content: [{ type: 'text' as const, text: result.text }, ...images], isError: result.isError };
   });
   return server;
 }

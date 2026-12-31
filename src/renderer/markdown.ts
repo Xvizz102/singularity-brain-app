@@ -3,7 +3,10 @@ import { marked } from 'marked';
 import { copyButton, h } from './ui/dom';
 import { linkNotes } from './ui/notes';
 
-/** Markdown от модели и из заметок всегда проходит очистку. Картинки запрещены: через них утекают данные. */
+/** Флажки списка дел рисуются знаком: поля ввода очистка вырезает. */
+marked.use({ renderer: { checkbox: ({ checked }) => (checked ? '☑ ' : '☐ ') } });
+
+/** Markdown от модели и из базы всегда проходит очистку. Картинки запрещены: через них утекают данные. */
 export function renderMarkdown(source: string): DocumentFragment {
   const clean = DOMPurify.sanitize(marked.parse(source, { async: false }), {
     RETURN_DOM_FRAGMENT: true,

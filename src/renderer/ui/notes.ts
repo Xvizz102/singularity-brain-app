@@ -1,19 +1,26 @@
 import type { Graph, NoteKind } from '../../shared/types';
 import { h } from './dom';
 
-export interface NoteRef { id: string; title: string; kind: NoteKind; category: string; color: string }
+export interface NoteRef { id: string; title: string; kind: NoteKind; category: string; branch: string; color: string }
+
+/** Ветки базы названы по-английски, человеку они видны по-русски. Незнакомая ветка остаётся как есть. */
+const BRANCHES: Record<string, string> = { coordinator: 'Координатору', official: 'Официальное', commercial: 'Коммерческое', entertainment: 'Развлечения', shared: 'Общее для всех' };
+export const branchTitle = (id: string, title = id): string => BRANCHES[id] ?? title;
+export const localize = (graph: Graph): Graph => ({ ...graph, categories: graph.categories.map((c) => ({ ...c, title: branchTitle(c.id, c.title) })) });
 
 let refs = new Map<string, NoteRef>();
 
-/** Справочник заметок для ссылок в ответах, поиске и связях. */
+/** Справочник скиллов для ссылок в ответах, поиске и связях. */
 export function indexNotes(graph: Graph): void {
   const cats = new Map(graph.categories.map((c) => [c.id, c]));
   refs = new Map(graph.nodes.map((n) => {
     const c = cats.get(n.category);
-    return [n.id, { id: n.id, title: n.title, kind: n.kind, category: c?.title ?? n.category, color: c?.color ?? '#a98bff' }];
+    return [n.id, { id: n.id, title: n.title, kind: n.kind, category: c?.title ?? n.category, branch: n.category, color: c?.color ?? '#a98bff' }];
   }));
 }
-export const noteRef = (id: string): NoteRef | undefined => refs.get(id);
+/** Раздел без своего узла ведёт к скиллу. */
+export const noteRef = (id: string): NoteRef | undefined => refs.get(id) ?? refs.get(id.split('#')[0]);
+export const allRefs = (): NoteRef[] => [...refs.values()].sort((a, b) => a.title.localeCompare(b.title));
 
 /** Клик ловит общий обработчик в main.ts по data-note. */
 export function noteLink(ref: NoteRef, text = ref.title): HTMLButtonElement {
@@ -22,13 +29,13 @@ export function noteLink(ref: NoteRef, text = ref.title): HTMLButtonElement {
   return button;
 }
 
-/** id в скобках ссылка всегда, а голое слово только с дефисом: иначе ссылками станут обычные слова. */
-const ID = /\[([a-z0-9]+(?:-[a-z0-9]+)*)\]|(?<![\w/.-])([a-z0-9]+(?:-[a-z0-9]+)+)(?![\w/-])/g;
+/** id вида «ветка/скилл» или «ветка/скилл#раздел», в скобках или без. Пути к файлам отсеет справочник. */
+const ID = /\[([a-z0-9-]+\/[a-z0-9-]+(?:#[\w-]+)?)\]|(?<![\w/.-])([a-z0-9-]+\/[a-z0-9-]+(?:#[\w-]+)?)(?![\w/-])/g;
 
-/** Превращает id известных заметок в очищенном тексте в кнопки. */
+/** Превращает id известных скиллов в очищенном тексте в кнопки. */
 export function linkNotes(root: DocumentFragment | HTMLElement): void {
   for (const code of root.querySelectorAll('code')) {
-    const ref = code.closest('pre, a') ? undefined : refs.get(code.textContent ?? '');
+    const ref = code.closest('pre, a') ? undefined : noteRef(code.textContent ?? '');
     if (ref) code.replaceWith(chip(code, ref));
   }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -39,7 +46,7 @@ export function linkNotes(root: DocumentFragment | HTMLElement): void {
     const parts: (string | Node)[] = [];
     let from = 0;
     for (const m of text.data.matchAll(ID)) {
-      const ref = refs.get(m[1] ?? m[2]);
+      const ref = noteRef(m[1] ?? m[2]);
       if (!ref) continue;
       parts.push(text.data.slice(from, m.index), chip(text, ref));
       from = m.index + m[0].length;
