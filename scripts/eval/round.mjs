@@ -7,7 +7,7 @@
  */
 import { build } from 'esbuild';
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -31,14 +31,23 @@ async function limited(fn) {
   try { return await fn(); } finally { active--; queue.shift()?.(); }
 }
 
-const call = (model, system, input) => new Promise((ok, no) => {
-  const child = execFile('claude', ['-p', '--output-format', 'json', '--model', model, '--tools', '', '--system-prompt', system,
-    '--strict-mcp-config', '--setting-sources', '', '--no-session-persistence'], { cwd: tmpdir(), maxBuffer: 1 << 26, timeout: 900_000 },
+const TOOLS = join(import.meta.dirname, 'tools');
+/** tools: своя пустая папка с двумя скриптами; кроме них модель ничего запустить и прочитать не может. */
+function sandbox() {
+  const cwd = mkdtempSync(join(tmpdir(), 'tools-'));
+  for (const name of ['calc.mjs', 'check.mjs']) copyFileSync(join(TOOLS, name), join(cwd, name));
+  return { cwd, args: ['--tools', 'Bash', '--allowedTools', 'Bash(node calc.mjs:*)', 'Bash(node check.mjs:*)'] };
+}
+
+const call = (model, system, input, tools) => new Promise((ok, no) => {
+  const { cwd, args } = tools ? sandbox() : { cwd: tmpdir(), args: ['--tools', ''] };
+  const child = execFile('claude', ['-p', '--output-format', 'json', '--model', model, ...args, '--system-prompt', system,
+    '--strict-mcp-config', '--setting-sources', '', '--no-session-persistence'], { cwd, maxBuffer: 1 << 26, timeout: 900_000 },
   (error, stdout) => {
     let data;
     try { data = JSON.parse(stdout); } catch { return no(error ?? new Error('not JSON')); }
     if (data.is_error || error) return no(new Error(String(data.result ?? error)));
-    ok({ text: data.result, cost: data.total_cost_usd, usage: data.usage });
+    ok({ text: data.result, cost: data.total_cost_usd, usage: data.usage, turns: data.num_turns });
   });
   child.stdin.end(input);
 });
@@ -46,12 +55,12 @@ const call = (model, system, input) => new Promise((ok, no) => {
 const json = (text) => JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 
 /** Ответ из кэша или новый вызов. parse проверяет ответ до записи, чтобы мусор не осел в кэше. */
-async function cached(path, model, system, input, parse) {
+async function cached(path, model, system, input, parse, tools) {
   if (!existsSync(path)) {
     await limited(async () => {
       let last;
       for (let attempt = 0; attempt < 2; attempt++) {
-        const answer = await call(model, system, input);
+        const answer = await call(model, system, input, tools);
         try { if (parse) parse(answer.text); } catch (error) { last = error; continue; }
         writeFileSync(path, JSON.stringify(answer));
         return;
@@ -125,18 +134,38 @@ async function skillFor(task) {
   return { picked: first?.id ?? null, read: first?.read ?? [], text, tokens: text ? knowledge.tokens(text) : 0 };
 }
 
-const tasksOf = (area) => JSON.parse(readFileSync(join(OUT, area.key, 'tasks.json'), 'utf8')).tasks;
+// ONLY=1: пробный прогон на первом заказе.
+const tasksOf = (area) => JSON.parse(readFileSync(join(OUT, area.key, 'tasks.json'), 'utf8')).tasks.slice(0, Number(process.env.ONLY ?? TASKS));
+/** С инструментами есть четвёртая сторона: сильная с теми же скриптами, но без скилла. */
+const configsOf = (area) => area.tools ? [...CONFIGS, 'strong-tools'] : CONFIGS;
+const rivalsOf = (area) => area.tools ? [['strong', 'winner'], ['strong-tools', 'winner-tools']] : [['strong', 'winner']];
 
 async function runArea(area) {
   await Promise.all(tasksOf(area).map(async (t) => {
     const dir = dirOf(area, t.id);
-    const nav = await skillFor(t.task);
+    // С инструментами меряется сама формула: скилл выдаётся напрямую, мимо route.
+    const nav = area.tools ? await skillDirect(area.skill) : await skillFor(t.task);
     writeFileSync(join(dir, 'route.json'), JSON.stringify({ picked: nav.picked, right: nav.picked === area.skill, read: nav.read, tokens: nav.tokens }));
     writeFileSync(join(dir, 'skill.txt'), nav.text);
-    await Promise.all(CONFIGS.flatMap((config) => Array.from({ length: RUNS }, (_, i) => cached(
-      join(dir, `${config}.${i + 1}.json`), config === 'strong' ? STRONG : WEAK, SYSTEM,
-      config === 'weak-skill' && nav.text ? `${t.task}\n\nFollow this skill.\n\n${nav.text}` : t.task))));
+    const help = area.tools ? readFileSync(join(TOOLS, 'TOOLS.md'), 'utf8') : '';
+    const inputs = {
+      weak: [WEAK, t.task, false],
+      'weak-skill': [WEAK, [t.task, area.tools && help, nav.text && `Follow this skill.\n\n${nav.text}`].filter(Boolean).join('\n\n'), area.tools],
+      strong: [STRONG, t.task, false],
+      'strong-tools': [STRONG, `${t.task}\n\n${help}`, true],
+    };
+    await Promise.all(configsOf(area).flatMap((config) => Array.from({ length: RUNS }, (_, i) => {
+      const [model, input, tools] = inputs[config];
+      return cached(join(dir, `${config}.${i + 1}.json`), model, SYSTEM, input, undefined, tools);
+    })));
   }));
+}
+
+async function skillDirect(id) {
+  const knowledge = await loadKnowledge();
+  const base = knowledge.KnowledgeBase.load(join(ROOT, 'knowledge'), true);
+  const { text } = base.read(id);
+  return { picked: id, read: [], text, tokens: knowledge.tokens(text) };
 }
 
 const workOf = (dir, config, i) => JSON.parse(readFileSync(join(dir, `${config}.${i}.json`), 'utf8')).text;
@@ -146,22 +175,25 @@ async function judgeArea(area) {
     const dir = dirOf(area, t.id);
     return Array.from({ length: RUNS }, (_, n) => n + 1).map(async (i) => {
       const results = {};
-      await Promise.all(CONFIGS.map(async (config) => {
+      await Promise.all(configsOf(area).map(async (config) => {
         results[config] = area.kind === 'code' ? await runTests(t, workOf(dir, config, i)) : await grade(join(dir, `${config}.${i}.grade.json`), t, workOf(dir, config, i));
       }));
       writeFileSync(join(dir, `results.${i}.json`), JSON.stringify(results));
       // Пара «слабая со скиллом против сильной», дважды с переставленным порядком; расхождение — ничья.
-      const votes = await Promise.all([['weak-skill', 'strong'], ['strong', 'weak-skill']].map(async (order, k) => {
-        const verdict = await cached(join(dir, `pair.${i}.${k}.json`), STRONG, JUDGE,
-          `Task:\n${t.task}\n\nCriteria:\n${numbered(t.criteria)}\n\n<work A>\n${workOf(dir, order[0], i)}\n</work A>\n\n<work B>\n${workOf(dir, order[1], i)}\n</work B>\n\nWhich work would the client rather receive? Judge by the task and criteria; length is not merit. Reply as {"winner":"A"|"B"|"tie","reason":"under 40 words"}.`, json);
-        return verdict.winner === 'A' ? order[0] : verdict.winner === 'B' ? order[1] : 'tie';
-      }));
-      let winner = votes[0] === votes[1] ? votes[0] : 'tie';
-      if (area.kind === 'code') {
-        const rate = (c) => results[c].passed / (results[c].total || 1);
-        if (rate('weak-skill') !== rate('strong')) winner = rate('weak-skill') > rate('strong') ? 'weak-skill' : 'strong';
+      for (const [rival, name] of rivalsOf(area)) {
+        const pair = name === 'winner' ? 'pair' : 'pair-tools';
+        const votes = await Promise.all([['weak-skill', rival], [rival, 'weak-skill']].map(async (order, k) => {
+          const verdict = await cached(join(dir, `${pair}.${i}.${k}.json`), STRONG, JUDGE,
+            `Task:\n${t.task}\n\nCriteria:\n${numbered(t.criteria)}\n\n<work A>\n${workOf(dir, order[0], i)}\n</work A>\n\n<work B>\n${workOf(dir, order[1], i)}\n</work B>\n\nWhich work would the client rather receive? Judge by the task and criteria; length is not merit. Reply as {"winner":"A"|"B"|"tie","reason":"under 40 words"}.`, json);
+          return verdict.winner === 'A' ? order[0] : verdict.winner === 'B' ? order[1] : 'tie';
+        }));
+        let winner = votes[0] === votes[1] ? votes[0] : 'tie';
+        if (area.kind === 'code') {
+          const rate = (c) => results[c].passed / (results[c].total || 1);
+          if (rate('weak-skill') !== rate(rival)) winner = rate('weak-skill') > rate(rival) ? 'weak-skill' : rival;
+        }
+        writeFileSync(join(dir, `${name}.${i}.json`), JSON.stringify({ winner, votes }));
       }
-      writeFileSync(join(dir, `winner.${i}.json`), JSON.stringify({ winner, votes }));
     });
   }));
 }
@@ -174,7 +206,7 @@ function report() {
   } };
   walk(OUT);
   for (const area of areas) {
-    const score = Object.fromEntries(CONFIGS.map((c) => [c, { passed: 0, of: 0 }]));
+    const score = Object.fromEntries(configsOf(area).map((c) => [c, { passed: 0, of: 0 }]));
     const mine = { wins: 0, losses: 0, ties: 0 };
     for (const t of tasksOf(area)) {
       const dir = dirOf(area, t.id);
@@ -182,7 +214,7 @@ function report() {
       const line = [];
       for (let i = 1; i <= RUNS; i++) {
         const results = JSON.parse(readFileSync(join(dir, `results.${i}.json`), 'utf8'));
-        for (const c of CONFIGS) {
+        for (const c of configsOf(area)) {
           score[c].passed += area.kind === 'code' ? results[c].passed : results[c].passed.length;
           score[c].of += area.kind === 'code' ? results[c].total : t.criteria.length;
         }
@@ -192,8 +224,12 @@ function report() {
       }
       console.log(` ${area.key}/${t.id}: route=${route.picked}${route.right ? '' : ' (НЕ ТОТ)'} ${route.tokens}т; ${line.join(', ')}`);
     }
+    if (area.tools) {
+      const tools = tasksOf(area).flatMap((t) => [1, 2, 3].map((i) => JSON.parse(readFileSync(join(dirOf(area, t.id), `winner-tools.${i}.json`), 'utf8')).winner));
+      console.log(`${area.key} против сильной с инструментами: ${tools.join(', ')}`);
+    }
     wins += mine.wins; losses += mine.losses; ties += mine.ties;
-    console.log(area.key, JSON.stringify(mine), CONFIGS.map((c) => `${c} ${score[c].passed}/${score[c].of}`).join('; '));
+    console.log(area.key, JSON.stringify(mine), configsOf(area).map((c) => `${c} ${score[c].passed}/${score[c].of}`).join('; '));
   }
   console.log(`Итого пар: победы ${wins}, поражения ${losses}, ничьи ${ties}. Расход по счётчику CLI: $${cost.toFixed(2)}`);
 }
