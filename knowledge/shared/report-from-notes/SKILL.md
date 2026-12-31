@@ -3,6 +3,7 @@ id: shared/report-from-notes
 name: report-from-notes
 description: Turns messy, contradictory notes, messages and logs into a finished report for a named reader, such as an incident summary, handover, status report or site visit report. Use when someone must act on a report built from raw material.
 branch: shared
+outputs: [report, handover, incident summary, status update, summary of what happened, site visit report]
 inputs: [the raw notes and messages, who reads the report and what they will do with it, length and format limits]
 tokens: 1300
 sources:

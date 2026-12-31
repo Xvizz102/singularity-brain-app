@@ -3,6 +3,7 @@ id: shared/rules-to-code
 name: rules-to-code
 description: Writes a JavaScript module that implements business rules for pricing, fees, discounts, refunds, dates, time limits, eligibility or allocation from an informal description with exceptions. Use when code must follow a client's rules exactly.
 branch: shared
+outputs: [javascript module, es module, javascript function, code block, export a function]
 inputs: [export names and argument shapes, every rule and exception, rounding and units, date and time conventions, error behaviour, examples]
 tokens: 1700
 sources:

@@ -21,6 +21,8 @@ export interface Skill {
   /** «ветка/имя». */
   id: string; branch: string; name: string; title: string; description: string;
   inputs: string[]; sources: string[];
+  /** Что скилл сдаёт, как это называет заказчик: по этим словам route выбирает скилл. */
+  outputs: string[];
   /** SKILL.md целиком. */
   text: string;
   body: string;
@@ -50,7 +52,7 @@ export function readSkill(id: string, text: string, references: Part[] = []): Sk
   return {
     id, branch, name, description, text, body, references,
     title: /^# (.+)$/m.exec(body)?.[1].trim() ?? name,
-    inputs: list(meta.inputs), sources: list(meta.sources),
+    inputs: list(meta.inputs), sources: list(meta.sources), outputs: list(meta.outputs),
     tokens: tokens(body), sections: split(body),
   };
 }

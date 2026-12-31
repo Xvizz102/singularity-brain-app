@@ -3,6 +3,7 @@ id: official/public-notice
 name: public-notice
 description: Writes an official notice to customers, residents, members, parents or staff about something that affects them, such as a disruption, data incident, product recall, price or policy change, fee, closure or deadline. Use when an organisation must tell people what happened or what changes and what they must do.
 branch: official
+outputs: [notice, recall email, email to all members, letter to residents, letter to customers, letter to patients, leaflet, text message to customers, email we send, recall, announcement]
 inputs: [who sends it, who receives it, what happened or changes, dates and times, who is affected, what the reader must do, contacts, legal or contract terms that apply]
 tokens: 1900
 sources:

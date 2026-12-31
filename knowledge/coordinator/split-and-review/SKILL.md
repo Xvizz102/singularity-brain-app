@@ -3,6 +3,7 @@ id: coordinator/split-and-review
 name: split-and-review
 description: Decides whether a request should be done directly, by one worker or by several, splits it without overlap, and checks the result once. Use when a request has more than one part or before reporting a worker's result to the user.
 branch: coordinator
+outputs: [split this between agents, split the work, check each result, between agents]
 inputs: [the request, the files or areas it touches, the token or time limit]
 tokens: 1364
 sources:

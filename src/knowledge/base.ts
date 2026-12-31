@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import MiniSearch from 'minisearch';
 import type { Graph, Note, NoteKind } from '../shared/types';
 import { term } from './stem';
+import { askSentences, outputScore, words } from './ask';
 import { loadTree, tokens, type Skill, type Tree } from './tree';
 
 export const BRANCH_STYLE: Record<string, { title: string; color: string }> = {
@@ -92,29 +93,49 @@ export class KnowledgeBase {
   /** Выбор скилла под задачу без вызова модели. */
   route(task: string): Route {
     const sections = REVIEW.test(task) ? REVIEW_SECTIONS : BUILD_SECTIONS;
-    // Уверенность даёт только то, что сказано в названии, описании и inputs: в теле слова слишком общие.
-    const found = this.index.search(task.slice(0, 500)).map((r) => ({
+    // Выбирают по тому, что просят сделать; материал заказа (цифры, цитаты, заметки) только мешает.
+    const ask = askSentences(task);
+    const named = this.tree.skills
+      .map((skill) => ({ skill, ...outputScore(skill.outputs, ask) }))
+      .filter((f) => f.score > 0)
+      .sort((a, b) => b.score - a.score);
+    const picked = named.length
+      ? named.filter((f) => f.score >= 0.8 * named[0].score).slice(0, 3).map((f) => ({ skill: f.skill, why: `asks for: ${f.hits.join(', ')}` }))
+      : this.lexical(ask.join(' '));
+    if (!picked.length) {
+      return {
+        skills: [],
+        index: this.tree.index,
+        next: 'No matching skill. Do the task without one, or pick a skill id from the index if one clearly fits.',
+      };
+    }
+    return {
+      skills: picked.map(({ skill, why }) => {
+        const read = skill.sections.filter((p) => sections.includes(p.id));
+        return { id: skill.id, why, read: read.map((p) => p.id), tokens: read.reduce((sum, p) => sum + p.tokens, 0) };
+      }),
+      next: 'Call read_skill(id, sections). Omit sections to read the whole skill.',
+    };
+  }
+
+  /**
+   * Запасной путь для скиллов без outputs: совпадения в названии, описании и inputs.
+   * Одного слова хватает только короткой задаче, в длинном заказе оно случайное.
+   */
+  private lexical(ask: string): { skill: Skill; why: string }[] {
+    const found = this.index.search(ask.slice(0, 500)).map((r) => ({
       score: r.score,
       skill: this.byId.get(r.id as string)!,
       strong: Object.entries(r.match).filter(([, fields]) => fields.some((f) => f !== 'body')).map(([word]) => word),
     }));
     const top = found[0];
-    const sure = top && (top.strong.length >= 2 || (top.strong.length === 1 && top.score >= 1.5 * (found[1]?.score ?? 0)));
-    if (!sure) {
-      const branch = top && this.tree.branches.find((b) => b.id === top.skill.branch);
-      return {
-        skills: [],
-        index: branch ? `${this.tree.index}\n\n${branch.index}` : this.tree.index,
-        next: 'No confident match. Pick a skill id from the index and call read_skill, or call route again with the task in plain English.',
-      };
-    }
-    return {
-      skills: found.filter((f) => f === top || (f.strong.length >= 2 && f.score >= 0.6 * top.score)).slice(0, 3).map(({ skill, strong }) => {
-        const read = skill.sections.filter((p) => sections.includes(p.id));
-        return { id: skill.id, why: `matches: ${strong.join(', ')}`, read: read.map((p) => p.id), tokens: read.reduce((sum, p) => sum + p.tokens, 0) };
-      }),
-      next: 'Call read_skill(id, sections). Omit sections to read the whole skill.',
-    };
+    const short = words(ask).length <= 12;
+    const sure = top && (top.strong.length >= (short ? 2 : 3) || (short && top.strong.length === 1 && top.score >= 1.5 * (found[1]?.score ?? 0)));
+    if (!sure) return [];
+    return found
+      .filter((f) => f === top || (f.strong.length >= (short ? 2 : 3) && f.score >= 0.8 * top.score))
+      .slice(0, 3)
+      .map(({ skill, strong }) => ({ skill, why: `matches: ${strong.join(', ')}` }));
   }
 
   /**

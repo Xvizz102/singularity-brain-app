@@ -3,6 +3,7 @@ id: entertainment/game-first-five-minutes
 name: game-first-five-minutes
 description: Designs or repairs the first five minutes of a game so a new player acts at once, understands why, gets a first win and wants to return. Use for tutorials, onboarding, first session, early drop-off.
 branch: entertainment
+outputs: [first five minutes, game onboarding, game tutorial, players in the first, design of the game]
 inputs: [core loop, platform and input, audience age, how long loading takes, what returns a player tomorrow]
 tokens: 1914
 sources:

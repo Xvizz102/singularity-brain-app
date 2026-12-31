@@ -3,6 +3,7 @@ id: commercial/landing-page
 name: landing-page
 description: Builds a single page that gets a specific visitor to do one action, with headline, proof, form and measurement. Use for product launches, signups, bookings, downloads or ad campaigns.
 branch: commercial
+outputs: [landing page, sales page, signup page]
 inputs: [the one action, who arrives and from where, what they get, price, proof]
 tokens: 1644
 sources:

@@ -3,6 +3,7 @@ id: official/company-site
 name: company-site
 description: Builds the website of a company or organization so a stranger can tell in seconds what it does, check that it is real, and reach it. Use for corporate, institutional, clinic, bank or agency sites.
 branch: official
+outputs: [company website, home page, contacts page, website of, site footer]
 inputs: [company name, what it does and for whom, legal name and address, contacts, proof it can show, languages]
 tokens: 1878
 sources:

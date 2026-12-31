@@ -3,6 +3,7 @@ id: coordinator/write-task-brief
 name: write-task-brief
 description: Writes the task message a coordinator sends to a worker agent so that a small model can finish it without asking anything. Use before every spawn_thread or spawn_agent call.
 branch: coordinator
+outputs: [task brief, message to the worker, brief for the agent, message you will send to the worker]
 inputs: [the user's request in their words, what you already know about the project, the folder or files involved]
 tokens: 1755
 sources:
