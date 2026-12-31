@@ -14,9 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &build
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -45,7 +45,15 @@ jobs:
             dist/latest*.yml
           if-no-files-found: error
 
-  # Единственное задание с правом записи. Создаёт черновик: публикует его человек.
+  # Те же шаги на Mac. Отдельно, потому что машину Mac GitHub даёт не всегда, а выпуск её не ждёт.
+  build-macos:
+    strategy:
+      matrix:
+        os: [macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps: *build
+
+  # Право записи есть только у двух заданий выпуска. Это создаёт черновик: публикует его человек.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -55,9 +63,33 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
+          name: installer-ubuntu-latest
           path: release
-          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          name: installer-windows-latest
+          path: release
       - run: gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
-        env:
+        env: &gh
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+
+  # Докладывает файлы для Mac в тот же черновик. Опубликованный выпуск не меняет.
+  release-macos:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: installer-macos-latest
+          path: release
+      - run: |
+          if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" != true ]; then
+            echo "::error::Выпуск $GITHUB_REF_NAME уже опубликован. Файлы для Mac лежат в артефакте installer-macos-latest, добавить их может человек."
+            exit 1
+          fi
+          gh release upload "$GITHUB_REF_NAME" release/* --clobber
+        env: *gh
