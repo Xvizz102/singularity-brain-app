@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-`npm test` запускает тесты, `npm run validate:knowledge` проверяет заметки, `npm run dist` собирает установщик для вашей системы. Установщики для Windows, macOS и Linux собирает GitHub Actions. Они не подписаны, поэтому Windows и macOS предупредят при запуске.
+`npm test` запускает тесты, `npm run validate:knowledge` проверяет скиллы, `npm run dist` собирает установщик для вашей системы. Установщики для Windows, macOS и Linux собирает GitHub Actions. Они не подписаны, поэтому Windows и macOS предупредят при запуске.
 
 ## Подключить Claude Code к базе
 
@@ -57,7 +57,13 @@ claude mcp add singularity-brain --scope user -- node "$(pwd)/dist-mcp/server.mj
 }
 ```
 
-Инструменты базы: `search_knowledge`, `get_note`, `list_categories`, `get_checklist`. Они только читают.
+Инструменты базы: `route` подбирает скилл под задачу, `read_skill` отдаёт его целиком или по разделам. `propose_skill` кладёт новый скилл или правку в очередь: в базу они попадают после вашего согласия.
+
+## Скиллы и ваши правки
+
+База это дерево скиллов на английском: `knowledge/INDEX.md`, `<ветка>/INDEX.md`, `<ветка>/<скилл>/SKILL.md`. Пределы размера и обязательные разделы проверяет `npm run validate:knowledge`. Старые короткие заметки лежат в `raw-notes/` как сырьё и в приложение не входят.
+
+Встроенная база не меняется. Правки, свои скиллы, история и предложения лежат в `~/.singularity-brain/overlay` и переживают обновления. Если после вашей правки обновился исходный скилл, доступны оба варианта.
 
 ## Чат
 

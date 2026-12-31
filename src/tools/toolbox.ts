@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { KnowledgeBase } from '../knowledge/base';
+import { proposalSchema } from '../knowledge/store';
 import type { ToolOutput, ToolSpec } from '../shared/types';
 import { callKnowledgeTool, knowledgeToolSpecs, toInputSchema } from './knowledge';
 import { runScript, type Limits, type ScriptHost } from '../scripts/runner';
@@ -34,8 +35,18 @@ export const scriptToolSpecs = (canSave: boolean): ToolSpec[] => [
     : []),
 ];
 
+export const proposeSpec: ToolSpec = {
+  name: 'propose_skill',
+  description: 'Propose a new skill for the knowledge base or a replacement of one. Nothing changes until the human approves it.',
+  inputSchema: toInputSchema(proposalSchema),
+};
+
 export interface ToolboxOptions {
   base: () => KnowledgeBase;
+  /** Кладёт предложение в очередь на согласование. Без него инструмента нет. */
+  propose?: (args: unknown) => { id: string };
+  /** false: один Toolbox на всё время работы (MCP-сервер), повторы не отсекаются. */
+  dedupe?: boolean;
   store: ScriptStore;
   workerPath: string | URL;
   external: ExternalTools;
@@ -47,16 +58,31 @@ export interface ToolboxOptions {
 
 /** Все инструменты, которые видит модель: база знаний (только чтение) и скрипты. */
 export class Toolbox {
+  /** Toolbox живёт один ход, поэтому повторное чтение раздела отдаётся одной строкой. */
+  private seen = new Set<string>();
+
   constructor(private o: ToolboxOptions) {}
 
   specs(): ToolSpec[] {
-    return this.o.scripts ? [...knowledgeToolSpecs, ...scriptToolSpecs(this.o.canSave)] : [...knowledgeToolSpecs];
+    return [
+      ...knowledgeToolSpecs,
+      ...(this.o.propose ? [proposeSpec] : []),
+      ...(this.o.scripts ? scriptToolSpecs(this.o.canSave) : []),
+    ];
   }
 
   async call(name: string, args: unknown, signal: AbortSignal = new AbortController().signal): Promise<ToolOutput> {
     const fail = (text: string): ToolOutput => ({ text, readIds: [], isError: true });
-    if (knowledgeToolSpecs.some((s) => s.name === name)) return callKnowledgeTool(this.o.base(), name, args);
+    if (knowledgeToolSpecs.some((s) => s.name === name)) return callKnowledgeTool(this.o.base(), name, args, this.o.dedupe === false ? undefined : this.seen);
     if (!this.specs().some((s) => s.name === name)) return fail(`Нет инструмента «${name}»`);
+    if (name === 'propose_skill') {
+      try {
+        this.o.propose!(args);
+        return { text: 'Предложение отправлено человеку на согласование. В базе пока ничего не изменилось.', readIds: [] };
+      } catch (e) {
+        return fail(e instanceof z.ZodError ? z.prettifyError(e) : (e as Error).message);
+      }
+    }
     if (name === 'list_scripts') {
       const scripts = this.o.store.list().map(({ name: n, description, params }) => ({ name: n, description, params }));
       return { text: `${JSON.stringify(scripts)}\n\n${describeWrappers(this.servers())}`, readIds: [] };
@@ -87,7 +113,7 @@ export class Toolbox {
         if (server !== 'brain') return this.o.external.call(server, tool, callArgs, callSignal);
         const result = callKnowledgeTool(this.o.base(), tool, callArgs);
         // Подсвечиваем только прочитанное целиком: поиск внутри скрипта модель не видит.
-        if (tool !== 'search_knowledge') for (const id of result.readIds) readIds.add(id);
+        if (tool !== 'route') for (const id of result.readIds) readIds.add(id);
         return result;
       },
     };

@@ -10,13 +10,9 @@ export function renderNote(note: Note): void {
   const body = $('note-body');
   body.replaceChildren(renderMarkdown(note.body));
   body.className = `markdown ${note.kind}`;
-  for (const title of body.querySelectorAll('h2')) {
-    if (title.textContent === 'Хорошо') title.classList.add('good');
-    if (title.textContent === 'Плохо') title.classList.add('bad');
-  }
   const related = note.links.flatMap((id) => noteRef(id) ?? []);
   $('note-extra').replaceChildren(
-    ...(related.length && note.kind !== 'checklist' ? [h('h2', {}, 'Связанные заметки'), h('div', { class: 'links' }, ...related.map((r) => noteLink(r)))] : []),
+    ...(related.length ? [h('h2', {}, 'Связанные скиллы'), h('div', { class: 'links' }, ...related.map((r) => noteLink(r)))] : []),
     ...(note.sources.length ? [h('h2', {}, 'Источники'), h('ul', { class: 'sources' }, ...note.sources.map((s) => h('li', {}, h('a', { href: s }, s.replace(/^https?:\/\/(www\.)?/, '')))))] : []),
   );
   const panel = $('note');

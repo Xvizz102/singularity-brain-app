@@ -18,13 +18,15 @@ export function anthropicProvider(apiKey: string, baseURL?: string): Provider {
       const fallback = WITH_FALLBACK.test(o.model)
         ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
         : {};
-      for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      for (let round = 0; round < (o.maxRounds ?? MAX_TOOL_ROUNDS); round++) {
         const stream = client.beta.messages.stream(
-          { model: o.model, max_tokens: 16000, system: o.system, messages, tools, ...fallback },
+          { model: o.model, max_tokens: 16000, system: o.system, messages, tools, ...fallback, ...(o.effort ? { output_config: { effort: o.effort } } : {}) },
           { signal: o.signal },
         );
         stream.on('text', (delta) => o.onText(delta));
         const reply = await stream.finalMessage();
+        const u = reply.usage;
+        o.onUsage?.({ input: u.input_tokens + (u.cache_creation_input_tokens ?? 0), output: u.output_tokens, cached: u.cache_read_input_tokens ?? 0 });
         if (reply.stop_reason === 'refusal') throw new Error('Модель отказалась отвечать на этот запрос');
         if (reply.stop_reason === 'max_tokens') o.onText('\n\n_Ответ обрезан по лимиту длины._');
         if (reply.stop_reason !== 'tool_use') return;

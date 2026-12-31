@@ -10,4 +10,4 @@ const common = {
 };
 await build({ ...common, entryPoints: ['src/mcp/server.ts'], outfile: 'dist-mcp/server.mjs' });
 await build({ ...common, entryPoints: ['src/scripts/sandbox-worker.ts'], outfile: 'dist-mcp/sandbox-worker.mjs' });
-await build({ ...common, entryPoints: ['src/knowledge/load.ts'], outfile: 'dist-mcp/load.mjs' });
+await build({ ...common, entryPoints: ['src/knowledge/tree.ts'], outfile: 'dist-mcp/tree.mjs' });
