@@ -143,8 +143,8 @@ const rivalsOf = (area) => area.tools ? [['strong', 'winner'], ['strong-tools', 
 async function runArea(area) {
   await Promise.all(tasksOf(area).map(async (t) => {
     const dir = dirOf(area, t.id);
-    // С инструментами меряется сама формула: скилл выдаётся напрямую, мимо route.
-    const nav = area.tools ? await skillDirect(area.skill) : await skillFor(t.task);
+    // direct и tools: меряется сама формула, скилл выдаётся напрямую, мимо route.
+    const nav = area.tools || area.direct ? await skillDirect(area.skill) : await skillFor(t.task);
     writeFileSync(join(dir, 'route.json'), JSON.stringify({ picked: nav.picked, right: nav.picked === area.skill, read: nav.read, tokens: nav.tokens }));
     writeFileSync(join(dir, 'skill.txt'), nav.text);
     const help = area.tools ? readFileSync(join(TOOLS, 'TOOLS.md'), 'utf8') : '';

@@ -15,7 +15,7 @@ describe('поставка', () => {
     expect(checkTree(loaded)).toEqual([]);
     expect(loaded.skills.map((s) => s.id).sort()).toEqual([
       'commercial/client-quote', 'commercial/landing-page', 'coordinator/split-and-review', 'coordinator/write-task-brief', 'entertainment/game-first-five-minutes',
-      'official/company-site', 'official/public-notice', 'shared/report-from-notes', 'shared/rules-to-code',
+      'official/company-site', 'official/public-notice', 'shared/report-from-notes', 'shared/rules-to-code', 'shared/write-decision-brief',
     ]);
   });
 
